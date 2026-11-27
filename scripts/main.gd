@@ -10,6 +10,9 @@ extends Node
 
 @onready var heart: Area2D = %Heart
 @onready var ui: Control = $UI_Layer/UI
+@onready var game_over_menu: Control = $UI_Layer/GameOverMenu
+@onready var pause_menu: Control = $UI_Layer/PauseMenu
+@onready var bird_indicator: Control = $UI_Layer/BirdIndicator
 @onready var ui_coin_count_label: Control = $UI_Layer/UI/CoinCountLabel
 @onready var ui_wave_count_label: Control = $UI_Layer/UI/WaveCountLabel
 @onready var house_container: Node2D = %HouseContainer
@@ -17,6 +20,7 @@ extends Node
 @onready var enemy_spawner: Node2D = %EnemySpawner
 @onready var game_world: Node2D = %GameWorld
 @onready var sub_viewport: SubViewport = %SubViewport
+@onready var sub_viewport_container: SubViewportContainer = $SubViewportContainer
 @onready var grid_overlay: Node2D = %GridOverlay
 # camera defines the playable world bounds (floor_left / floor_right)
 @onready var camera: Camera2D = $SubViewportContainer/SubViewport/GameWorld/Camera2D
@@ -115,12 +119,26 @@ func _input(event: InputEvent) -> void:
 			_cancel_building()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	# Esc opens the pause menu (closing is handled by the pause menu itself,
+	# because main does not receive input while the tree is paused)
+	if event.is_action_pressed("pause") and GameManager.pause_game():
+		get_viewport().set_input_as_handled()
+		pause_menu.open()
+
+
 func _ready() -> void:
+	# also covers running main.tscn directly from the editor
+	GameManager.notify_game_started()
+
 	# var vp := get_viewport()
 	# vp.physics_object_picking_sort = true
 	# vp.physics_object_picking_first_only = true
 
 	grid_overlay.main = self
+	bird_indicator.sub_viewport = sub_viewport
+	bird_indicator.sub_viewport_container = sub_viewport_container
+	bird_indicator.bottom_ui_height = camera.ui_height
 
 	# initialize coin count display
 	ui_coin_count_label.text = str(coin_count)
@@ -133,6 +151,14 @@ func _ready() -> void:
 	#intersect_params = PhysicsPointQueryParameters2D.new()
 	heart.menu_item_selected.connect(_selected_menu_item)
 	heart.coin_in_heart.connect(_coin_entered_heart)
+	heart.heart_destroyed.connect(_on_heart_destroyed)
+
+	# game over menu choices are handled by the GameManager (scene changes)
+	game_over_menu.main_menu_pressed.connect(GameManager.go_to_main_menu)
+	game_over_menu.restart_pressed.connect(GameManager.start_game)
+	pause_menu.resume_pressed.connect(_on_pause_resume_pressed)
+	pause_menu.restart_pressed.connect(GameManager.start_game)
+	pause_menu.main_menu_pressed.connect(GameManager.go_to_main_menu)
 
 	for node in get_tree().get_nodes_in_group("item"):
 		print(node.is_in_group("item"))
@@ -177,6 +203,23 @@ func _on_wave_starting() -> void:
 	_update_wave_count_label()
 	_apply_cost_inflation()
 	_update_all_cost_labels()
+
+
+func _on_pause_resume_pressed() -> void:
+	pause_menu.close()
+	GameManager.resume_game()
+
+
+func _on_heart_destroyed() -> void:
+	GameManager.trigger_game_over()
+	game_over_menu.open(_get_waves_survived())
+
+
+## The current wave only counts as survived once all its enemies are defeated
+func _get_waves_survived() -> int:
+	if enemy_spawner.wave_in_progress:
+		return max(enemy_spawner.wave_number - 1, 0)
+	return enemy_spawner.wave_number
 
 
 func _update_wave_count_label() -> void:

@@ -2,6 +2,8 @@ extends Area2D
 
 signal coin_in_heart(coin)
 signal menu_item_selected(cost, menu_item_type)
+# emitted once when health reaches 0 (game over)
+signal heart_destroyed
 
 
 # id in the structures array in main.gd
@@ -34,6 +36,8 @@ var menu_item_costs = {
 }
 
 var damage_tween: Tween
+# guards heart_destroyed so it is only emitted once
+var is_destroyed : bool = false
 
 
 func _ready() -> void:
@@ -130,6 +134,10 @@ func take_damage(damage: float) -> void:
 	# set parallel to true to run both tweens at the same time
 	tween.tween_property(animated_sprite, "modulate", Color(3.0, 3.0, 3.0, 1), 0.1)
 	tween.tween_property(animated_sprite, "modulate", Color(1, 1, 1, 1), 0.1)
+
+	if health_bar.value <= 0 and not is_destroyed:
+		is_destroyed = true
+		heart_destroyed.emit()
 
 
 func initiate_health(value: float) -> void:

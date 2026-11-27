@@ -87,6 +87,20 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_menupanel"]
+content_margin_left = 70.0
+content_margin_top = 60.0
+content_margin_right = 70.0
+content_margin_bottom = 60.0
+texture = ExtResource("1_xguql")
+texture_margin_left = 51.0
+texture_margin_top = 50.0
+texture_margin_right = 45.0
+texture_margin_bottom = 54.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+region_rect = Rect2(2584, 1600, 591, 240)
+
 [resource]
 Button/colors/font_color = Color(1, 1, 1, 1)
 Button/font_sizes/font_size = 34
@@ -112,5 +126,11 @@ Label/font_sizes/font_size = 34
 Label/fonts/font = ExtResource("1_pkys1")
 Label/styles/focus = SubResource("StyleBoxFlat_xguql")
 Label/styles/normal = SubResource("StyleBoxFlat_pt20x")
+MenuPanel/base_type = &"PanelContainer"
+MenuPanel/styles/panel = SubResource("StyleBoxTexture_menupanel")
+MenuTextLabel/base_type = &"Label"
+MenuTextLabel/font_sizes/font_size = 26
+MenuTitleLabel/base_type = &"Label"
+MenuTitleLabel/font_sizes/font_size = 96
 VBoxContainer/constants/separation = 4
 VSeparator/styles/separator = null
