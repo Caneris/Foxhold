@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" uid="uid://bx271cpci77bt" path="res://scenes/enemy_spawner.tscn" id="4_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://b57d0lhm3n03w" path="res://scenes/player.tscn" id="6_tefeu"]
 [ext_resource type="Script" uid="uid://dr5on1xpq0xff" path="res://scripts/camera.gd" id="7_camera"]
-[ext_resource type="PackedScene" uid="uid://bpj2c1vlwdihr" path="res://scenes/bird_poop.tscn" id="9_85g3d"]
 [ext_resource type="PackedScene" uid="uid://d2vvy3tg7twlf" path="res://scenes/enemy_bird.tscn" id="10_choun"]
 [ext_resource type="Script" uid="uid://siare2evhv4s" path="res://scripts/grid_overlay.gd" id="10_ya4ey"]
 
@@ -23,6 +22,7 @@ base_costs = {
 "House_Upgrade": 3,
 "Knight_Foxling": 2,
 "Repair_Wall": 2,
+"Thrower_Foxling": 3,
 "Tower": 4,
 "Upgrade_Wall": 3,
 "Wall": 5
@@ -116,9 +116,6 @@ offset_bottom = 360.0
 mouse_filter = 2
 color = Color(0.94626576, 0.752794, 0.76830304, 1)
 metadata/_edit_lock_ = true
-
-[node name="bird_poop" parent="SubViewportContainer/SubViewport/GameWorld" unique_id=127767661 instance=ExtResource("9_85g3d")]
-position = Vector2(317, 74.44686)
 
 [node name="GridOverlay" type="Node2D" parent="SubViewportContainer/SubViewport/GameWorld" unique_id=1720563136]
 unique_name_in_owner = true

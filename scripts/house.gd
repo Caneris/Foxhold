@@ -28,7 +28,8 @@ signal menu_item_selected(house_id, cost, menu_item_type)
 var foxling_scenes = {
 	"Knight_Foxling": preload("res://scenes/knight_foxling.tscn"),
 	"Collector_Foxling": preload("res://scenes/collector_foxling.tscn"),
-	"Builder_Foxling": preload("res://scenes/builder_foxling.tscn")
+	"Builder_Foxling": preload("res://scenes/builder_foxling.tscn"),
+	"Thrower_Foxling": preload("res://scenes/thrower_foxling.tscn")
 }
 
 
@@ -37,7 +38,8 @@ var menu_item_ids = {
 	"Knight_Foxling": 1,
 	"Collector_Foxling": 2,
 	"House_Destroy": 3,
-	"Builder_Foxling": 4
+	"Builder_Foxling": 4,
+	"Thrower_Foxling": 5
 }
 
 
@@ -46,7 +48,8 @@ var menu_item_costs = {
 	1: 0,  # Knight Foxling cost
 	2: 0,  # Collector Foxling cost
 	3: 0,  # House Destroy cost
-	4: 0   # Builder Foxling cost
+	4: 0,  # Builder Foxling cost
+	5: 0   # Thrower Foxling cost
 }
 
 
@@ -66,6 +69,7 @@ func _initialize_costs() -> void:
 	menu_item_costs[1] = main_scene.cost_data.get_inflated_cost("Knight_Foxling", wave)   # Knight Foxling
 	menu_item_costs[2] = main_scene.cost_data.get_inflated_cost("Collector_Foxling", wave) # Collector Foxling
 	menu_item_costs[4] = main_scene.cost_data.get_inflated_cost("Builder_Foxling", wave)  # Builder Foxling
+	menu_item_costs[5] = main_scene.cost_data.get_inflated_cost("Thrower_Foxling", wave)  # Thrower Foxling
 
 
 func handle_ui_action(action_type: String) -> void:

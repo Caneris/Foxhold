@@ -37,6 +37,10 @@ var game_world: Node2D
 
 signal enemy_died
 
+# Guards against die() running twice (e.g. several physics steps in one frame
+# before queue_free() takes effect), which would emit enemy_died twice.
+var is_dead: bool = false
+
 
 func _ready() -> void:
 	main_scene = get_tree().current_scene as Node
@@ -59,16 +63,14 @@ func _on_enemy_ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_dead:
+		return
 	if health_bar.value <= 0:
 		die()
 		return
 	
 	_apply_gravity(delta)
 	_process_movement(delta)
-
-	if is_on_floor() and Engine.get_physics_frames() % 60 == 0:
-		# print y position for debugging
-		print("Enemy Y Position: ", global_position.y)
 
 
 ## Override in child classes for movement behavior
@@ -137,6 +139,9 @@ func drop_item() -> void:
 
 
 func die() -> void:
+	if is_dead:
+		return
+	is_dead = true
 	enemy_died.emit()
 	drop_item()
 	queue_free()

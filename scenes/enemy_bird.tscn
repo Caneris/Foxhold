@@ -77,14 +77,7 @@ scale = Vector2(2, 2)
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("1_bird")
-fly_speed = null
-bob_amplitude = null
-bob_frequency = null
 poop_scene = ExtResource("2_poop")
-poop_cooldown = null
-poop_threshold = null
-max_health = null
-damage_per_click = null
 drop_items = Array[PackedScene]([ExtResource("3_coin")])
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1973495580]

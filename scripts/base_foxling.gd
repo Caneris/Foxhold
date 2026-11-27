@@ -43,9 +43,6 @@ func _on_foxling_ready() -> void:
 func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
 	_process_state(delta)
-	if is_on_floor() and Engine.get_physics_frames() % 60 == 0:
-		# print y position for debugging
-		print("Foxling Y Position: ", global_position.y)
 
 
 ## Apply gravity - called every frame
@@ -117,8 +114,18 @@ func return_home(_delta: float) -> bool:
 		return false
 
 
-## Move toward a target position at full speed
+## Move toward a target position at full speed (horizontally only: foxlings walk
+## on the floor). Using the normalized 2D direction here made foxlings crawl to a
+## halt below targets that sit higher up, e.g. the center of the heart.
 func move_towards(target_position: Vector2, _delta: float) -> void:
-	var direction = (target_position - global_position).normalized()
-	velocity.x = direction.x * speed
+	var dx: float = target_position.x - global_position.x
+	if absf(dx) > 1.0:
+		velocity.x = signf(dx) * speed
+	else:
+		velocity.x = 0.0
 	move_and_slide()
+
+
+## Horizontal distance to a point (foxlings and their targets are on different heights)
+func horizontal_distance_to(target_position: Vector2) -> float:
+	return absf(target_position.x - global_position.x)

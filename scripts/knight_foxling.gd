@@ -15,7 +15,7 @@ class_name KnightFoxling
 # Knight-specific state
 enum State { IDLE, CHASING, SEARCHING, RETURNING }
 var current_state: State = State.IDLE
-var current_target: CharacterBody2D
+var current_target: BaseEnemy
 var attack_timer: float = 0.0
 
 # Search after killing an enemy
@@ -23,16 +23,25 @@ const SEARCH_DELAY: float = 0.5
 var search_timer: float = 0.0
 var is_searching: bool = false
 
+# Last non-zero horizontal direction the knight looked in. Used when an enemy is
+# exactly above/below the knight (sign() == 0 would give a zero-length ray).
+var facing: float = 1.0
+## Max vertical offset at which an enemy still counts as "in attack range"
+@export var vertical_attack_tolerance: float = 24.0
+
 
 func _on_foxling_ready() -> void:
 	# Add some randomness to attack range
-	attack_range = attack_range + randfn(0, 2.0)
+	attack_range = maxf(attack_range + randfn(0, 2.0), 4.0)
 	
 	add_to_group("knights")
 	
 	# Set up sight raycast
 	sight.collide_with_areas = false
 	sight.collide_with_bodies = true
+	# Detect enemies the knight is standing in/on (foxlings and slimes don't
+	# collide, so they overlap); without this the ray ignores them
+	sight.hit_from_inside = true
 
 
 func _process_state(delta: float) -> void:
@@ -44,7 +53,7 @@ func _process_state(delta: float) -> void:
 		State.CHASING:
 			_state_chasing(delta)
 		State.SEARCHING:
-			_state_searching()
+			_state_searching(delta)
 		State.RETURNING:
 			_state_returning(delta)
 
@@ -55,8 +64,8 @@ func _state_idle(delta: float) -> void:
 
 
 func _state_chasing(delta: float) -> void:
-	# Check if target still exists
-	if not is_instance_valid(current_target):
+	# Check if target still exists (and is not already dying)
+	if not is_instance_valid(current_target) or current_target.is_dead:
 		current_state = State.SEARCHING
 		current_target = null
 		return
@@ -70,32 +79,38 @@ func _state_chasing(delta: float) -> void:
 		current_target = null
 		return
 	
-	# Move toward enemy
-	var direction = sign(to_enemy.x)
+	# Move toward enemy (keep the old facing when exactly on top of it)
+	if not is_zero_approx(to_enemy.x):
+		facing = signf(to_enemy.x)
+	
+	# Range is measured horizontally: enemy origins sit at a different height
+	# than the knight's, so the 2D distance could stay above attack_range even
+	# when standing right on the enemy (knight stuck, never attacking).
+	var in_range: bool = absf(to_enemy.x) <= attack_range and absf(to_enemy.y) <= vertical_attack_tolerance
 	
 	# Chase until at attack range
-	if distance > attack_range:
-		velocity.x = direction * speed
+	if not in_range:
+		velocity.x = facing * speed
 	else:
 		velocity.x = 0  # Stop at attack distance
 	
 	# Attack if in range and cooldown ready
-	if distance <= attack_range and attack_timer <= 0:
+	if in_range and attack_timer <= 0:
 		_attack_enemy()
 		attack_timer = attack_cooldown
 
 	# Keep sight pointed at enemy
-	sight.target_position = Vector2(direction * sight_range, 0)
+	sight.target_position = Vector2(facing * sight_range, 0)
 	move_and_slide()
 
 
-func _state_searching() -> void:
-	# Get current direction of the raycast
-	var direction = sign(sight.target_position.x)
+func _state_searching(delta: float) -> void:
+	# Search in the direction the knight last looked
+	var direction = facing
 	
 	if is_searching:
 		_check_for_enemies(direction)
-		search_timer -= get_process_delta_time()
+		search_timer -= delta
 		if search_timer <= 0.0:
 			is_searching = false
 			current_state = State.RETURNING
@@ -108,8 +123,10 @@ func _state_searching() -> void:
 
 func _state_returning(delta: float) -> void:
 	# Check for enemies while returning
-	var direction = sign((home_position - global_position).x)
-	_check_for_enemies(direction)
+	var dx: float = (home_position - global_position).x
+	if not is_zero_approx(dx):
+		facing = signf(dx)
+	_check_for_enemies(facing)
 	
 	# Return home - if arrived, switch to IDLE
 	if return_home(delta):
@@ -117,13 +134,17 @@ func _state_returning(delta: float) -> void:
 
 
 func _check_for_enemies(check_direction: float) -> void:
-	sight.target_position = Vector2(check_direction * sight_range, 0)
+	if is_zero_approx(check_direction):
+		check_direction = facing
+	facing = signf(check_direction)
+	sight.target_position = Vector2(facing * sight_range, 0)
 	sight.force_raycast_update()
 
 	var collider = sight.get_collider()
-	if collider and collider.is_in_group("enemy"):
+	if collider is BaseEnemy and collider.is_in_group("enemy") and not collider.is_dead:
 		current_target = collider
 		current_state = State.CHASING
+		is_searching = false
 
 
 func _attack_enemy() -> void:

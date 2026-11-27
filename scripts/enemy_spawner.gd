@@ -24,6 +24,8 @@ var n_spawned : int = 0
 @export var enemy_growth_rate : float = 0.2
 
 var break_timer : Timer
+# true from start_wave() until every enemy of the wave has been spawned and killed
+var wave_in_progress : bool = false
 
 signal wave_countdown_started(duration)
 signal countdown_updated(time_remaining)
@@ -49,6 +51,8 @@ func start_wave() -> void:
 		break_timer.stop()
 	wave_number += 1
 	n_this_wave = roundi(n_base * (1+enemy_growth_rate)**(wave_number - 1))
+	n_spawned = 0
+	wave_in_progress = true
 	print("n this wave: " + str(n_this_wave))
 	wave_starting.emit()
 	spawn_timer.start()
@@ -81,10 +85,13 @@ func initiate_node_paths() -> void:
 
 func _on_spawn_timer_timeout() -> void:
 	if n_spawned < n_this_wave:
-		var spawn_index : int = randi_range(0, 1)
+		var spawn_index : int = randi_range(0, spawn_points.size() - 1)
 		spawn_enemy(spawn_index)
 		spawn_timer.wait_time = randf_range(spawn_interval_min, spawn_interval_max)
-	else:
+	# Stop right after the last enemy of the wave. If the timer kept running,
+	# a wave killed before the next tick would reset n_spawned and the timer
+	# would start spawning the next wave during the break.
+	if n_spawned >= n_this_wave:
 		spawn_timer.stop()
 
 
@@ -130,20 +137,20 @@ func spawn_enemy(spawn_index) -> void:
 				var direction = (heart.global_position - enemy.global_position).normalized()
 				animated_sprite.flip_h = direction.x >= 0
 
-	# connect death signal
-	enemy.enemy_died.connect(_on_enemy_died)
+	# connect death signal (one-shot: an enemy can only count once)
+	enemy.enemy_died.connect(_on_enemy_died, CONNECT_ONE_SHOT)
 
 
 func _on_enemy_died() -> void:
-	print("enemy died signal")
-	n_current -= 1
+	n_current = max(n_current - 1, 0)
 	var n_remaining : int = n_this_wave - n_spawned + n_current
-	if n_remaining == 0:
+	if wave_in_progress and n_remaining <= 0:
 		print("wave complete")
 		_wave_complete()
 
 
 func _wave_complete() -> void:
+	wave_in_progress = false
+	spawn_timer.stop()
 	wave_countdown_started.emit(break_timer.wait_time)
 	break_timer.start()
-	n_spawned = 0

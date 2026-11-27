@@ -6,6 +6,8 @@ class_name BuilderFoxling
 @export var heal_percentage: float = 0.1  # 10% of max health per heal tick
 @export var heal_cooldown: float = 1.0    # Heal every second
 @export var detection_radius: float = 50.0
+## Horizontal distance to a structure's center at which healing starts
+@export var heal_range: float = 70.0
 
 # Detection
 @onready var detection_area: Area2D = $DetectionArea
@@ -41,7 +43,6 @@ func _process_state(delta: float) -> void:
 			_state_idle(delta)
 		State.MOVING_TO_STRUCTURE:
 			_state_moving_to_structure(delta)
-			print("builder moving to structure")
 		State.HEAL_STRUCTURE:
 			_state_heal_structure(delta)
 		State.RETURNING_HOME:
@@ -62,8 +63,9 @@ func _state_moving_to_structure(delta: float) -> void:
 
 	move_towards(current_target.global_position, delta)
 
-	# Close enough to start healing (15-20 pixels)
-	if global_position.distance_to(current_target.global_position) < 100.0:
+	# Close enough to start healing. Horizontal distance only: the heart's
+	# center sits far above the floor, a 2D distance depends on its height.
+	if horizontal_distance_to(current_target.global_position) < heal_range:
 		current_state = State.HEAL_STRUCTURE
 		heal_timer = 0.0  # Start healing immediately
 
@@ -137,9 +139,7 @@ func _apply_heal() -> void:
 	if current_target == null or not is_instance_valid(current_target):
 		return
 
-	var heal_amount = roundi(current_target.max_health * heal_percentage)
-
-	print("trying to heal")
+	var heal_amount = maxi(roundi(current_target.max_health * heal_percentage), 1)
 
 	# Call the heal method on the structure
 	if current_target.has_method("heal"):

@@ -8,6 +8,7 @@ signal action_button_pressed(action_type: String)
 @onready var recruit_knight_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer2/RecruitKnightButton
 @onready var recruit_collector_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer3/RecruitCollectorButton
 @onready var recruit_builder_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer5/RecruitBuilderButton
+@onready var recruit_thrower_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer6/RecruitThrowerButton
 @onready var destroy_house_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer4/DestroyHouse
 
 # house menu cost labels
@@ -15,6 +16,7 @@ signal action_button_pressed(action_type: String)
 @onready var recruit_knight_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer2/HBoxContainer/Label
 @onready var recruit_collector_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer3/HBoxContainer/Label
 @onready var recruit_builder_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer5/HBoxContainer/Label
+@onready var recruit_thrower_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer6/HBoxContainer/Label
 @onready var destroy_house_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer4/HBoxContainer/Label
 
 # var focused_structure_type : String = "Heart" # Default focused structure type
@@ -57,6 +59,7 @@ func _ready() -> void:
 	recruit_knight_button.pressed.connect(func(): action_button_pressed.emit("Knight_Foxling"))
 	recruit_collector_button.pressed.connect(func(): action_button_pressed.emit("Collector_Foxling"))
 	recruit_builder_button.pressed.connect(func(): action_button_pressed.emit("Builder_Foxling"))
+	recruit_thrower_button.pressed.connect(func(): action_button_pressed.emit("Thrower_Foxling"))
 	destroy_house_button.pressed.connect(func(): action_button_pressed.emit("House_Destroy"))
 
 	# Heart action buttons

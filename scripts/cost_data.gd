@@ -9,6 +9,8 @@ extends Resource
     "House_Upgrade": 80,
     "Knight_Foxling": 120,
     "Collector_Foxling": 90,
+    "Builder_Foxling": 100,
+    "Thrower_Foxling": 110,
     "Upgrade_Wall": 60,
     "Destroy_Wall": 20,
     "Repair_Wall": 40,

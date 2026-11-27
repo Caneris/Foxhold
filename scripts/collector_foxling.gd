@@ -6,6 +6,8 @@ signal coin_deposited(coin)
 
 # Detection
 @export var detection_radius: float = 50.0
+## Horizontal distance to the heart's center at which a carried coin is deposited
+@export var deposit_distance: float = 30.0
 @onready var detection_area: Area2D = $DetectionArea
 @onready var detection_shape: CollisionShape2D = $DetectionArea/CollisionShape2D
 @onready var coin_position: Marker2D = $CoinPosition
@@ -56,6 +58,13 @@ func _state_moving_to_coin(delta: float) -> void:
 		current_coin = null
 		return
 	
+	# Coin was taken in the meantime (other collector / player drag)
+	if not _is_coin_available(current_coin):
+		available_coin.erase(current_coin)
+		current_coin = null
+		current_state = State.RETURNING_HOME
+		return
+	
 	move_towards(current_coin.global_position, delta)
 	
 	# Close enough to pick up
@@ -71,14 +80,17 @@ func _state_returning_home(delta: float) -> void:
 
 
 func _state_depositing_coin(delta: float) -> void:
-	if carried_coin == null:
+	if carried_coin == null or not is_instance_valid(carried_coin):
+		carried_coin = null
 		current_state = State.RETURNING_HOME
 		return
 	
 	move_towards(heart_position, delta)
 	
-	# Close enough to deposit
-	if global_position.distance_to(heart_position) < 30.0:
+	# Close enough to deposit. Horizontal distance only: the heart's center is
+	# ~70 px above the floor, so the 2D distance never dropped below 30 and the
+	# collector got stuck at the heart forever.
+	if horizontal_distance_to(heart_position) < deposit_distance:
 		_deposit_coin()
 
 
@@ -115,9 +127,11 @@ func _pick_up_coin() -> void:
 
 
 func _deposit_coin() -> void:
-	coin_deposited.emit(carried_coin)
-	carried_coin.queue_free()
+	var coin := carried_coin
 	carried_coin = null
+	if is_instance_valid(coin):
+		coin_deposited.emit(coin)
+		coin.queue_free()
 	current_state = State.RETURNING_HOME
 
 
@@ -129,7 +143,7 @@ func _find_nearest_coin() -> RigidBody2D:
 	var shortest_distance: float = INF
 	
 	for coin in available_coin:
-		if not is_instance_valid(coin):
+		if not _is_coin_available(coin):
 			continue
 		
 		var distance = global_position.distance_to(coin.global_position)
@@ -138,6 +152,16 @@ func _find_nearest_coin() -> RigidBody2D:
 			nearest_coin = coin
 	
 	return nearest_coin
+
+
+## A coin can be picked up if it still exists and nobody holds it
+## (carried coins are frozen, dragged coins are frozen too).
+func _is_coin_available(coin) -> bool:
+	if coin == null or not is_instance_valid(coin) or not coin.is_inside_tree():
+		return false
+	if coin.freeze or coin.get_parent() is BaseFoxling:
+		return false
+	return true
 
 
 func _on_detection_area_body_entered(body: Node) -> void:

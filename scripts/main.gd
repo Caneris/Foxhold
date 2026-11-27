@@ -49,6 +49,8 @@ var pending_build_cost: int = 0
 # overlapping variables
 var is_overlapping: bool = false
 var overlapping_areas: Array = []
+# layers a building preview must not overlap: House (5, incl. Heart) and Wall (6)
+const PREVIEW_COLLISION_MASK: int = 16 | 32
 # preview colors
 @onready var preview_normal_color: Color = Color(1, 1, 1, 0.5)
 @onready var preview_error_color: Color = Color(1, 0, 0, 0.5)
@@ -142,6 +144,8 @@ func _ready() -> void:
 	enemy_spawner.wave_starting.connect(_on_wave_starting)
 
 	_update_all_cost_labels()
+	# the first wave already started in the spawner's _ready (before we connected)
+	_update_wave_count_label()
 
 
 func _process(delta: float) -> void:
@@ -191,6 +195,7 @@ func _apply_cost_inflation() -> void:
 		house.menu_item_costs[1] = cost_data.get_inflated_cost("Knight_Foxling", wave)   # Knight Foxling
 		house.menu_item_costs[2] = cost_data.get_inflated_cost("Collector_Foxling", wave) # Collector Foxling
 		house.menu_item_costs[4] = cost_data.get_inflated_cost("Builder_Foxling", wave)   # Builder Foxling
+		house.menu_item_costs[5] = cost_data.get_inflated_cost("Thrower_Foxling", wave)   # Thrower Foxling
 
 func _update_all_cost_labels() -> void:
 	_apply_cost_inflation()
@@ -221,6 +226,7 @@ func _update_house_cost_labels() -> void:
 	var knight_cost = house_array[0].menu_item_costs[1]
 	var collector_cost = house_array[0].menu_item_costs[2]
 	var builder_cost = house_array[0].menu_item_costs[4]
+	var thrower_cost = house_array[0].menu_item_costs[5]
 
 	# Assuming you have Label nodes for each cost in the UI
 	var upgrade_cost_label: Label = ui.upgrade_house_cost_label
@@ -231,6 +237,7 @@ func _update_house_cost_labels() -> void:
 	knight_cost_label.text = str(knight_cost)
 	collector_cost_label.text = str(collector_cost)
 	ui.recruit_builder_cost_label.text = str(builder_cost)
+	ui.recruit_thrower_cost_label.text = str(thrower_cost)
 
 
 func _update_wall_cost_labels() -> void:
@@ -252,18 +259,29 @@ func _update_wall_cost_labels() -> void:
 
 
 func _on_preview_area_entered(area: Area2D):
-	print("Area entered: " + str(area))
-	if area.is_in_group("focusable_structures"):
+	if not building_preview:
+		return
+	if area.is_in_group("focusable_structures") and area not in overlapping_areas:
 		overlapping_areas.append(area)
-		is_overlapping = true
-		building_preview.get_node("Sprite2D").modulate = preview_error_color
+	_update_preview_overlap_state()
 
 
 func _on_preview_area_exited(area: Area2D):
 	overlapping_areas.erase(area)
-	if overlapping_areas.is_empty():
-		is_overlapping = false
-		building_preview.get_node("Sprite2D").modulate = preview_normal_color
+	_update_preview_overlap_state()
+
+
+func _update_preview_overlap_state() -> void:
+	is_overlapping = not overlapping_areas.is_empty()
+	if building_preview:
+		# Tint the root only (the sprite stays white): previously the sprite got
+		# the half-transparent colors on top of the root's, ending at 25% alpha
+		building_preview.modulate = preview_error_color if is_overlapping else preview_normal_color
+
+
+func _reset_preview_overlap_state() -> void:
+	overlapping_areas.clear()
+	is_overlapping = false
 
 
 # func _draw() -> void:
@@ -291,8 +309,12 @@ func snap_to_grid(x_pos: float) -> float:
 
 
 func _create_building_preview():
+	# Clear state of a previous preview (it was kept after cancel/placement, so a
+	# preview cancelled while red made every following placement fail)
+	_reset_preview_overlap_state()
 	building_preview = building_scenes[building_type].instantiate()
-	building_preview.collision_mask = 16
+	# Mask 16 only saw houses and the heart, walls could be placed on walls/houses
+	building_preview.collision_mask = PREVIEW_COLLISION_MASK
 	building_preview.collision_layer = 0
 	# building_preview.modulate.a = 0.5  # Make it semi-transparent
 	building_preview.modulate = preview_normal_color
@@ -306,14 +328,23 @@ func _create_building_preview():
 
 
 func _place_building() -> void:
+	if not building_preview:
+		return
 
+	# Re-check against the physics state instead of only trusting the signal list
+	for area in building_preview.get_overlapping_areas():
+		if area.is_in_group("focusable_structures") and area not in overlapping_areas:
+			overlapping_areas.append(area)
+	_update_preview_overlap_state()
 	if is_overlapping:
 		print("Cannot place building here, overlapping with another structure.")
 		return
 
-	print("Placing building at: " + str(building_preview.position))
 	if building_preview:
 		var final_global_position = building_preview.global_position
+		# The placed building is no longer a preview: stop reporting overlaps
+		building_preview.area_entered.disconnect(_on_preview_area_entered)
+		building_preview.area_exited.disconnect(_on_preview_area_exited)
 		
 		# reset modulate to solid
 		building_preview.modulate = Color(1, 1, 1, 1)  # Make it solid
@@ -327,6 +358,7 @@ func _place_building() -> void:
 			building_preview.reparent(house_container, true)
 			building_preview.global_position = final_global_position
 			building_preview.collision_layer = 16 # to not collide with enemies
+			building_preview.collision_mask = 17
 			building_preview.paid_cost = pending_build_cost
 			building_preview.game_world = %GameWorld
 			n_house += 1
@@ -338,6 +370,7 @@ func _place_building() -> void:
 			building_preview.reparent(wall_container, true)
 			building_preview.global_position = final_global_position
 			building_preview.collision_layer = 32 # to not collide with enemies
+			building_preview.collision_mask = 4
 			building_preview.paid_cost = pending_build_cost
 			n_wall += 1
 
@@ -354,12 +387,14 @@ func _place_building() -> void:
 		_set_ui_interactable(true)
 		_setup_focus_system()
 		pending_build_cost = 0
+		_reset_preview_overlap_state()
 
 
 func _cancel_building() -> void:
 	if building_preview:
 		building_preview.queue_free()
 		building_preview = null
+	_reset_preview_overlap_state()
 	building_mode = false
 	grid_overlay.queue_redraw()  # Clear the grid
 	# Re-enable UI after cancel
@@ -487,27 +522,35 @@ func _selected_house_menu_item(house_id: int, cost: int, menu_item_type: String)
 func _selected_wall_menu_item(wall_id: int, cost: int, menu_item_type: String) -> void:
 	print("Wall " + str(wall_id) + " selected item: " + str(menu_item_type) + " with cost: " + str(cost))
 	
-	if cost < coin_count:
-		match menu_item_type:
-			"Wall_Destroy":
-				var wall = wall_array[wall_id]
-				var health_ratio : float = float(wall.health_bar.value) / float(wall.max_health)
-				var refund : int = int(health_ratio * float(wall.paid_cost))
-				update_coin_count(refund)
-				wall.destroy()
-				wall_array.erase(wall)
-				n_wall -= 1
+	# Destroying refunds coins and costs nothing. Before, every wall action
+	# required cost < coin_count (wrong comparison, and blocked destroying).
+	if menu_item_type != "Wall_Destroy" and cost > coin_count:
+		print("Not enough coins!")
+		return
 
-				for i in range(wall_array.size()):
-					wall_array[i].wall_id = i
+	match menu_item_type:
+		"Wall_Destroy":
+			var wall = wall_array[wall_id]
+			var health_ratio : float = float(wall.health_bar.value) / float(wall.max_health)
+			var refund : int = int(health_ratio * float(wall.paid_cost))
+			update_coin_count(refund)
+			wall.destroy()
+			wall_array.erase(wall)
+			n_wall -= 1
 
-				call_deferred("_setup_focus_system")
-				call_deferred("_focus_heart_after_setup")
-			"Wall_Repair":
-				var wall = wall_array[wall_id]
-				update_coin_count(-cost)
-				wall.repair_wall()
-				call_deferred("update_focused_wall_labels")
+			for i in range(wall_array.size()):
+				wall_array[i].wall_id = i
+
+			call_deferred("_setup_focus_system")
+			call_deferred("_focus_heart_after_setup")
+		"Wall_Repair":
+			var wall = wall_array[wall_id]
+			if wall.health_bar.value >= wall.max_health:
+				print("Wall is already at full health!")
+				return
+			update_coin_count(-cost)
+			wall.repair_wall()
+			call_deferred("update_focused_wall_labels")
 
 
 func update_focused_wall_labels():
@@ -558,6 +601,11 @@ func _create_item(cost: int, type: String) -> void:
 				pending_build_cost = cost
 				_create_building_preview()
 		"Heal":
+			if coin_count < cost:
+				return
+			if heart.health_bar.value >= heart.max_health:
+				print("Heart is already at full health!")
+				return
 			heart.heal_heart()
 			update_coin_count(-cost)
 
@@ -573,7 +621,7 @@ func _create_house_item(house_id : int, cost: int, type: String) -> void:
 				house._upgrade_house()
 			else:
 				print("Not enough coins to upgrade house!")
-		"Knight_Foxling", "Collector_Foxling", "Builder_Foxling":
+		"Knight_Foxling", "Collector_Foxling", "Builder_Foxling", "Thrower_Foxling":
 			if coin_count >= cost and house.n_foxlings < house.max_foxlings:
 				update_coin_count(-cost)
 				house._spawn_foxling(type)

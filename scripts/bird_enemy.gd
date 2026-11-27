@@ -50,6 +50,9 @@ var heart_x: float
 
 signal enemy_died
 
+# Guards against die() running twice before queue_free() takes effect
+var is_dead: bool = false
+
 
 func _ready() -> void:
 	main_scene = get_tree().current_scene
@@ -75,6 +78,8 @@ func _ready() -> void:
 	_setup_health()
 	_setup_input()
 	animated_sprite.play("default")
+	add_to_group("birds")
+	debug_label.visible = false
 
 
 func _setup_health() -> void:
@@ -90,6 +95,8 @@ func _setup_input() -> void:
 
 
 func _process(delta: float) -> void:
+	if is_dead:
+		return
 	if poop_timer > 0:
 		poop_timer -= delta
 
@@ -118,19 +125,20 @@ func _state_ascending(delta: float) -> void:
 	global_position.y = move_toward(global_position.y, target_height, 3*fly_speed * delta)
 
 	# Move toward target turning point (not heart directly)
-	var dir_to_target = sign(target_x - global_position.x)
-	move_direction = dir_to_target
+	var dir_to_target: int = signi(roundi(target_x - global_position.x))
+	# Keep the last direction once the target x is reached, otherwise
+	# move_direction becomes 0 and the bird hovers forever in PATROLLING
+	if dir_to_target != 0:
+		move_direction = dir_to_target
 	global_position.x += dir_to_target * fly_speed * delta
 
 	# Flip sprite based on movement direction
-	animated_sprite.flip_h = dir_to_target > 0
+	animated_sprite.flip_h = move_direction > 0
 
 	# Transition when reached target height
 	if global_position.y <= target_height + 10:
 		base_y = global_position.y
 		current_state = State.PATROLLING
-
-	print("Ascending...")
 
 
 func wait(seconds: float) -> void:
@@ -178,8 +186,8 @@ func _spawn_poop() -> void:
 	if not poop_scene:
 		return
 	var poop = poop_scene.instantiate()
-	poop.global_position = global_position
 	game_world.add_child(poop)
+	poop.global_position = global_position
 
 
 func _on_input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> void:
@@ -187,7 +195,9 @@ func _on_input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) ->
 		take_damage(damage_per_click)
 
 
-func take_damage(amount: int) -> void:
+func take_damage(amount: float) -> void:
+	if is_dead:
+		return
 	health_bar.value = max(health_bar.value - amount, 0)
 
 
@@ -206,6 +216,9 @@ func drop_item() -> void:
 
 
 func die() -> void:
+	if is_dead:
+		return
+	is_dead = true
 	enemy_died.emit()
 	drop_item()
 	queue_free()
