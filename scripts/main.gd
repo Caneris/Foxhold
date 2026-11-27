@@ -18,6 +18,8 @@ extends Node
 @onready var game_world: Node2D = %GameWorld
 @onready var sub_viewport: SubViewport = %SubViewport
 @onready var grid_overlay: Node2D = %GridOverlay
+# camera defines the playable world bounds (floor_left / floor_right)
+@onready var camera: Camera2D = $SubViewportContainer/SubViewport/GameWorld/Camera2D
 
 
 
@@ -153,17 +155,18 @@ func _process(delta: float) -> void:
 		var mouse_pos = game_world.get_global_mouse_position()
 		# snap preview X to grid
 		var snapped_x = snap_to_grid(mouse_pos.x)
-		building_preview.position.x = snapped_x
-		# preview cannot go out of screen (house position plus half house width, get house width from building scene)
+		# preview must stay inside the world (whole floor, not just the
+		# 640 px of the default screen), on a grid point that keeps the
+		# full building width on the floor
 		var animated_sprite = building_preview.get_node("Sprite2D")
 		var current_texture = animated_sprite.sprite_frames.get_frame_texture(animated_sprite.animation, animated_sprite.frame)
 		var house_width = current_texture.get_size().x
 		var house_scale = animated_sprite.scale.x
-		var scaled_house_width = house_width * house_scale
-		if building_preview.position.x < scaled_house_width / 2:
-			building_preview.position.x = scaled_house_width / 2
-		elif building_preview.position.x > sub_viewport.size.x - scaled_house_width / 2:
-			building_preview.position.x = sub_viewport.size.x - scaled_house_width / 2
+		var half_width = house_width * house_scale / 2.0
+		var bounds := get_build_bounds()
+		var min_x: float = ceil((bounds.x + half_width) / grid_size) * grid_size
+		var max_x: float = floor((bounds.y - half_width) / grid_size) * grid_size
+		building_preview.position.x = clampf(snapped_x, min_x, max_x)
 
 		if building_mode:
 			# ensure grid is drawn while in building mode
@@ -302,6 +305,13 @@ func _reset_preview_overlap_state() -> void:
 # 		var local_x := building_preview.position.x
 # 		var highlight_pos := Vector2(local_x, house_floor_y)
 # 		draw_circle(highlight_pos, grid_dot_radius * 1.8, grid_dot_highlight_color)
+
+
+## Left and right x limits (GameWorld coordinates) for placing buildings
+func get_build_bounds() -> Vector2:
+	if camera and "floor_left" in camera:
+		return Vector2(camera.floor_left, camera.floor_right)
+	return Vector2(0.0, sub_viewport.size.x)
 
 
 func snap_to_grid(x_pos: float) -> float:

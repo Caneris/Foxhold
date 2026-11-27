@@ -6,11 +6,13 @@ func _draw() -> void:
 	if not main or not main.building_mode:
 		return
 
-	var vp_size: Vector2 = main.sub_viewport.size
-	var start_x := 0
-	var end_x := int(vp_size.x)
+	# draw over the whole buildable world, aligned to the grid
+	var bounds: Vector2 = main.get_build_bounds()
+	var grid: int = main.grid_size
+	var start_x: int = int(ceil(bounds.x / grid)) * grid
+	var end_x: int = int(bounds.y)
 
-	for x in range(start_x, end_x + 1, main.grid_size):
+	for x in range(start_x, end_x + 1, grid):
 		draw_circle(Vector2(x, main.house_floor_y), main.grid_dot_radius, main.grid_dot_color)
 
 	if main.building_preview:
