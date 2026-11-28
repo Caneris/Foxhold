@@ -23,11 +23,20 @@ var enemy_container : Node2D
 var spawn_timer : Timer
 
 var wave_number : int = 0
-var n_base : int = 2 # base number of enemies per wave
 var n_this_wave : int
 var n_current : int = 0
 var n_spawned : int = 0
-@export var enemy_growth_rate : float = 0.2
+
+@export_group("Difficulty")
+## Number of enemies in wave 1
+@export var n_base : int = 3
+## More enemies per wave (0.14 = +14 %). The most sensitive balancing value:
+## +0.02 almost doubles the difficulty of wave 30.
+@export var enemy_growth_rate : float = 0.14
+## More health per wave for every enemy (0.04 = +4 %), on top of the scene's
+## max_health (slime 10, bird 5)
+@export var hp_growth_rate : float = 0.04
+@export_group("")
 
 # true from start_wave() until every enemy of the wave has been spawned and killed
 var wave_in_progress : bool = false
@@ -75,6 +84,11 @@ func prepare_next_wave() -> void:
 			"type": ENEMY_BIRD if is_bird else ENEMY_SLIME,
 			"spawn": randi_range(0, spawn_points.size() - 1),
 		})
+
+
+## Health of an enemy with base_health (from its scene) in the given wave
+func get_enemy_health(base_health: int, wave: int) -> int:
+	return roundi(base_health * (1.0 + hp_growth_rate) ** (maxi(wave, 1) - 1))
 
 
 ## Counts the planned enemies per type and the sides they come from:
@@ -147,6 +161,8 @@ func spawn_enemy(entry: Dictionary) -> void:
 	else:
 		enemy = enemy_scene.instantiate()
 
+	# before add_child: the enemy reads max_health in _ready
+	enemy.max_health = get_enemy_health(enemy.max_health, wave_number)
 	enemy_container.add_child(enemy)
 	enemy_container.move_child(enemy, 0)
 	enemy.global_position = spawn_points[spawn_index].global_position

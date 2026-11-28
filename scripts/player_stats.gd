@@ -4,7 +4,10 @@ extends Resource
 ## change a number here (GameManager.player_stats, a fresh copy per round).
 ## Systems read the values every time they need them, so a change applies at once.
 
-@export_group("Click charges")
+@export_group("Clicks")
+## Damage of one click on an enemy (all enemy types, see click_damage_multiplier).
+## Raised by the "Click +1" upgrade in the heart menu.
+@export var click_damage: int = 3
 ## Maximum number of stored click charges
 @export var max_click_charges: int = 5
 ## Seconds to recharge one click charge

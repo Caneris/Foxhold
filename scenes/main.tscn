@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://dxdixvw4t64ag" path="res://scenes/floor.tscn" id="1_0wfyh"]
 [ext_resource type="Script" uid="uid://bvyiyyx04otg5" path="res://scripts/main.gd" id="1_tipki"]
 [ext_resource type="PackedScene" uid="uid://cirhxs55at7w7" path="res://scenes/ui.tscn" id="2_85g3d"]
-[ext_resource type="Script" uid="uid://cnktbn1ywvyuw" path="res://scripts/cost_data.gd" id="2_choun"]
+[ext_resource type="Resource" uid="uid://cdqyltm26qfh0" path="res://Resources/cost_data.tres" id="2_choun"]
 [ext_resource type="PackedScene" uid="uid://dlbyw26fe20vd" path="res://scenes/heart.tscn" id="3_sugp2"]
 [ext_resource type="PackedScene" uid="uid://bx271cpci77bt" path="res://scenes/enemy_spawner.tscn" id="4_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://b57d0lhm3n03w" path="res://scenes/player.tscn" id="6_tefeu"]
@@ -15,32 +15,13 @@
 [ext_resource type="Script" path="res://scripts/bird_indicator.gd" id="13_birdindicator"]
 [ext_resource type="Script" path="res://scripts/click_charges.gd" id="14_clickcharges"]
 
-[sub_resource type="Resource" id="Resource_ya4ey"]
-script = ExtResource("2_choun")
-base_costs = {
-"Builder_Foxling": 3,
-"Collector_Foxling": 2,
-"Destroy_Wall": 0,
-"Heal": 1,
-"House": 3,
-"House_Upgrade": 3,
-"Knight_Foxling": 2,
-"Repair_Wall": 2,
-"Thrower_Foxling": 3,
-"Tower": 4,
-"Upgrade_Wall": 3,
-"Wall": 5
-}
-inflation_rate = 0.05
-metadata/_custom_type_script = "uid://cnktbn1ywvyuw"
-
 [node name="Main" type="Node" unique_id=685308988]
 script = ExtResource("1_tipki")
 grid_size = 40
 grid_dot_color = Color(0.478431, 1, 1, 0.25098)
 grid_dot_highlight_color = Color(0.957859, 0.643239, 1.54018e-06, 0.878431)
 grid_dot_radius = 1.0
-cost_data = SubResource("Resource_ya4ey")
+cost_data = ExtResource("2_choun")
 
 [node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=597947136]
 texture_filter = 1

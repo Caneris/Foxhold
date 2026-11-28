@@ -14,12 +14,15 @@ enum State { ASCENDING, PATROLLING, ATTACKING }
 @export var poop_cooldown: float = 4.0
 @export var poop_threshold: float = 30.0
 
-# Health
+# Health (the spawner raises max_health with the wave, see hp_growth_rate)
 @export var max_health: int = 5
-@export var damage_per_click: int = 1
+## Factor on the player's click damage (PlayerStats.click_damage) for this enemy type
+@export var click_damage_multiplier: float = 1.0
 
 # Drops
 @export var drop_items: Array[PackedScene]
+## Value of the dropped coin (birds are harder to hit, does not grow with the wave)
+@export var coin_value: int = 12
 var game_world: Node2D
 
 # State
@@ -197,7 +200,7 @@ func _on_input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) ->
 		# clicks cost a click charge (managed centrally by main)
 		if main_scene.has_method("try_use_click_charge") and not main_scene.try_use_click_charge():
 			return
-		take_damage(damage_per_click)
+		take_damage(GameManager.player_stats.click_damage * click_damage_multiplier)
 
 
 func take_damage(amount: float) -> void:
@@ -211,6 +214,8 @@ func drop_item() -> void:
 		return
 
 	var dropped_item: RigidBody2D = drop_items.pick_random().instantiate()
+	if "value" in dropped_item:
+		dropped_item.value = coin_value
 	dropped_item.add_to_group("item")
 	dropped_item.clicked.connect(main_scene._on_item_clicked)
 

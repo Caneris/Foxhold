@@ -31,12 +31,14 @@ var action_buttons: Dictionary = {}
 @onready var build_tower_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer3/BuildTowerButton
 @onready var build_wall_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer2/BuildWallButton
 @onready var heal_heart_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer4/HealHeartButton
+@onready var click_upgrade_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer5/ClickUpgradeButton
 
 # Heart menu cost labels
 @onready var build_house_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer/HBoxContainer/Label
 @onready var build_tower_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer3/HBoxContainer/Label
 @onready var build_wall_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer2/HBoxContainer/Label
 @onready var heal_heart_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer4/HBoxContainer/Label
+@onready var click_upgrade_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer5/HBoxContainer/Label
 
 
 # Wall menu buttons
@@ -71,6 +73,7 @@ func _ready() -> void:
 		"Tower": build_tower_button,
 		"Wall": build_wall_button,
 		"Heal": heal_heart_button,
+		"Click_Upgrade": click_upgrade_button,
 		# Wall action buttons
 		"Wall_Upgrade": upgrade_wall_button,
 		"Wall_Destroy": destroy_wall_button,
@@ -80,6 +83,12 @@ func _ready() -> void:
 		action_buttons[action_type].pressed.connect(action_button_pressed.emit.bind(action_type))
 
 	wave_preview.start_wave_pressed.connect(start_wave_pressed.emit)
+
+
+## Shows the current click damage in the upgrade button's tooltip
+func update_click_upgrade_info() -> void:
+	var damage : int = GameManager.player_stats.click_damage
+	click_upgrade_button.tooltip_text = "Click damage +1 (now %d)" % damage
 
 
 ## Disables every action button whose action is not allowed right now

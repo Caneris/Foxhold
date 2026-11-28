@@ -52,7 +52,7 @@ var debug_disable_game_over: bool = true
 var debug_disable_pause_menu: bool = true
 var debug_auto_start_waves: bool = true
 var debug_auto_start_delay: float = 2.0
-var debug_start_coins: int = 999
+var debug_start_coins: int = 9990
 var debug_time_scale: float = 1.0
 
 

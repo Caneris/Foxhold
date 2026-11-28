@@ -25,14 +25,17 @@ var menu_item_ids = {
 	"House": 0,
 	"Tower": 1,
 	"Wall": 2,
-	"Heal": 3
+	"Heal": 3,
+	"Click_Upgrade": 4
 }
 
+# filled by main (cost_data.tres)
 var menu_item_costs = {
-	0: 2, # House cost
-	1: 10, # Tower cost
-	2: 25, # Wall cost
-	3: 5   # Heal cost
+	0: 0, # House cost
+	1: 0, # Tower cost
+	2: 0, # Wall cost
+	3: 0, # Heal cost
+	4: 0  # Click damage upgrade cost
 }
 
 var damage_tween: Tween

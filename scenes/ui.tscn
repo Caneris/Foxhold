@@ -247,6 +247,35 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 texture = SubResource("AtlasTexture_wm3ai")
 
+[node name="VBoxContainer5" type="VBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection" unique_id=1427730551]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="ClickUpgradeButton" type="Button" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer5" unique_id=1903468215]
+custom_minimum_size = Vector2(60, 40)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+tooltip_text = "Click damage +1"
+text = "Click +1"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer5" unique_id=566180342]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer5/HBoxContainer" unique_id=1215843077]
+layout_mode = 2
+text = "40"
+
+[node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer5/HBoxContainer" unique_id=802613954]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = SubResource("AtlasTexture_wm3ai")
+
 [node name="WallActionSection" type="HBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground" unique_id=25635238]
 visible = false
 texture_filter = 1

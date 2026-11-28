@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_stats")
+click_damage = 3
 max_click_charges = 5
 click_charge_time = 0.8
 thrower_accuracy = 0.6

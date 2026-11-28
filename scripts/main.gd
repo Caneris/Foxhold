@@ -28,7 +28,9 @@ extends Node
 
 
 
-var coin_count : int = 10
+## Coins at the start of a round (house 30 + first foxling 20 = 50)
+@export var start_coins : int = 60
+var coin_count : int = 0
 var dragged_item : RigidBody2D
 var intersect_params : PhysicsPointQueryParameters2D
 var n_house : int = 0
@@ -83,19 +85,11 @@ var building_type : String = ""
 @onready var house_action_section: Control = $UI_Layer/UI/BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection
 @onready var wall_action_section: Control = $UI_Layer/UI/BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection
 
-# cost data resource
+# cost data resource (single source: res://Resources/cost_data.tres)
 @export var cost_data: CostData
-
-# cost inflation variables
-var base_costs = {
-	"House": 2,
-	"Tower": 10,
-	"Wall": 25,
-	"House_Upgrade": 5,
-	"Knight_Foxling": 3,
-	"Collector_Foxling": 2
-}
-var cost_inflation_rate: float = 0.15
+# purchases per item in this round (cost_data key -> count). Prices grow with
+# it; it never goes down (dead foxlings or destroyed buildings keep counting).
+var purchase_counts: Dictionary = {}
 
 # build phase: new buildings can only be placed between waves
 @export_group("Build phase")
@@ -106,6 +100,7 @@ var cost_inflation_rate: float = 0.15
 @export_group("")
 const BUILD_ACTIONS: Array[String] = ["House", "Wall", "Tower"]
 const REPAIR_ACTIONS: Array[String] = ["Heal", "Wall_Repair"]
+# "Click_Upgrade" is in none of these lists: it can always be bought
 const RECRUIT_ACTIONS: Array[String] = ["Knight_Foxling", "Collector_Foxling", "Builder_Foxling", "Thrower_Foxling"]
 # counts the build phases, so a debug auto start timer of an old phase is ignored
 var _build_phase_id: int = 0
@@ -161,7 +156,7 @@ func _ready() -> void:
 	bird_indicator.bottom_ui_height = camera.ui_height
 
 	# initialize coin count display
-	coin_count = GameManager.get_start_coins(coin_count)
+	coin_count = GameManager.get_start_coins(start_coins)
 	ui_coin_count_label.text = str(coin_count)
 	if GameManager.debug_mode:
 		_add_debug_label()
@@ -250,7 +245,6 @@ func _add_debug_label() -> void:
 
 func _on_wave_starting() -> void:
 	_update_wave_count_label()
-	_apply_cost_inflation()
 	_update_all_cost_labels()
 
 
@@ -337,26 +331,35 @@ func _update_wave_count_label() -> void:
 		wave_number += 1
 	ui_wave_count_label.text = "WAVE# " + str(wave_number)
 
-func _apply_cost_inflation() -> void:
+## Current price of the next unit of a cost_data item (wave inflation and the
+## surcharge for every unit of this item already bought)
+func get_item_cost(item_name: String) -> int:
 	# before the first wave (build phase, wave_number 0) the base costs apply
 	var wave : int = maxi(enemy_spawner.wave_number, 1)
+	return cost_data.get_cost(item_name, wave, purchase_counts.get(item_name, 0))
 
+
+## Counts one purchase of a cost_data item and refreshes all prices
+func _register_purchase(item_name: String) -> void:
+	purchase_counts[item_name] = purchase_counts.get(item_name, 0) + 1
+	_update_all_cost_labels()
+
+
+func _apply_costs() -> void:
 	# update heart costs
-	heart.menu_item_costs[0] = cost_data.get_inflated_cost("House", wave)          # House
-	heart.menu_item_costs[1] = cost_data.get_inflated_cost("Tower", wave)          # Tower
-	heart.menu_item_costs[2] = cost_data.get_inflated_cost("Wall", wave)           # Wall
-	heart.menu_item_costs[3] = cost_data.get_inflated_cost("Heal", wave)           # Heal
+	heart.menu_item_costs[0] = get_item_cost("House")
+	heart.menu_item_costs[1] = get_item_cost("Tower")
+	heart.menu_item_costs[2] = get_item_cost("Wall")
+	heart.menu_item_costs[3] = get_item_cost("Heal")
+	heart.menu_item_costs[4] = get_item_cost("Click_Upgrade")
 
-	# update house costs
 	for house in house_array:
-		house.menu_item_costs[0] = cost_data.get_inflated_cost("House_Upgrade", wave)  # House Upgrade
-		house.menu_item_costs[1] = cost_data.get_inflated_cost("Knight_Foxling", wave)   # Knight Foxling
-		house.menu_item_costs[2] = cost_data.get_inflated_cost("Collector_Foxling", wave) # Collector Foxling
-		house.menu_item_costs[4] = cost_data.get_inflated_cost("Builder_Foxling", wave)   # Builder Foxling
-		house.menu_item_costs[5] = cost_data.get_inflated_cost("Thrower_Foxling", wave)   # Thrower Foxling
+		house.update_costs()
+	for wall in wall_array:
+		wall.update_costs()
 
 func _update_all_cost_labels() -> void:
-	_apply_cost_inflation()
+	_apply_costs()
 	_update_heart_cost_labels()
 	_update_house_cost_labels()
 	_update_wall_cost_labels()
@@ -374,6 +377,8 @@ func _update_heart_cost_labels() -> void:
 	ui.build_tower_cost_label.text = str(tower_cost)
 	ui.build_wall_cost_label.text = str(wall_cost)
 	ui.heal_heart_cost_label.text = str(heal_cost)
+	ui.click_upgrade_cost_label.text = str(heart.menu_item_costs[4])
+	ui.update_click_upgrade_info()
 
 
 func _update_house_cost_labels() -> void:
@@ -546,9 +551,9 @@ func _place_building() -> void:
 		var bp_animated_sprite : AnimatedSprite2D = building_preview.get_node("Sprite2D")
 		bp_animated_sprite.play("default")
 
-		# update cost labels
-		_update_all_cost_labels()
+		# the purchase counts once the building is placed (cancel refunds it)
 		building_preview = null
+		_register_purchase(building_type)
 		building_mode = false
 		grid_overlay.queue_redraw()  # Clear the grid
 		# Re-enable UI after placement
@@ -679,8 +684,12 @@ func _on_item_clicked(item: RigidBody2D) -> void:
 		item.pick_up()
 		dragged_item = item
 
+## Coins dragged into the heart and coins delivered by collector foxlings
 func _coin_entered_heart(coin: RigidBody2D) -> void:
-	update_coin_count(1)
+	# a coin may only count once (e.g. it touches the heart again this frame)
+	if coin.is_queued_for_deletion():
+		return
+	update_coin_count(coin.value if "value" in coin else 1)
 	coin.queue_free()
 
 func _selected_menu_item(cost : int, menu_item_type : String) -> void:
@@ -787,6 +796,12 @@ func _create_item(cost: int, type: String) -> void:
 				return
 			heart.heal_heart()
 			update_coin_count(-cost)
+		"Click_Upgrade":
+			if coin_count < cost:
+				return
+			update_coin_count(-cost)
+			GameManager.player_stats.click_damage += 1
+			_register_purchase("Click_Upgrade")
 
 
 func _create_house_item(house_id : int, cost: int, type: String) -> void:
@@ -798,12 +813,14 @@ func _create_house_item(house_id : int, cost: int, type: String) -> void:
 				update_coin_count(-cost)
 				# Call the house's upgrade function
 				house._upgrade_house()
+				_register_purchase("House_Upgrade")
 			else:
 				print("Not enough coins to upgrade house!")
 		"Knight_Foxling", "Collector_Foxling", "Builder_Foxling", "Thrower_Foxling":
 			if coin_count >= cost and house.n_foxlings < house.max_foxlings:
 				update_coin_count(-cost)
 				house._spawn_foxling(type)
+				_register_purchase(type)
 			else:
 				print("Not enough coins or max foxlings reached!")
 		"House_Destroy":

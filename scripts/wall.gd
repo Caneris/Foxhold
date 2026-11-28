@@ -44,7 +44,7 @@ func _ready() -> void:
 	input_event.connect(_on_wall_input_event)
 	heart_position_x = main_scene.heart.global_position.x
 
-	initialize_costs()
+	update_costs()
 
 
 func _process(delta: float) -> void:
@@ -54,14 +54,11 @@ func _process(delta: float) -> void:
 		animated_sprite.flip_h = false  # Wall is right of heart, normal orientation
 
 
-func initialize_costs() -> void:
-	print("Initializing costs for wall at index ", structure_index)
-	var wave : int = main_scene.enemy_spawner.wave_number
-	# list menu item costs
-	menu_item_costs[0] = main_scene.cost_data.get_inflated_cost("Upgrade_Wall", wave)  # Wall Upgrade
-	menu_item_costs[1] = main_scene.cost_data.get_inflated_cost("Destroy_Wall", wave)   # Wall Destroy
-	menu_item_costs[2] = main_scene.cost_data.get_inflated_cost("Repair_Wall", wave)    # Wall Repair
-	print("Wall menu item costs: ", menu_item_costs)
+## Current prices from main (cost_data.tres)
+func update_costs() -> void:
+	menu_item_costs[0] = main_scene.get_item_cost("Upgrade_Wall")
+	menu_item_costs[1] = main_scene.get_item_cost("Destroy_Wall")
+	menu_item_costs[2] = main_scene.get_item_cost("Repair_Wall")
 
 
 func handle_ui_action(action_type:String) -> void:

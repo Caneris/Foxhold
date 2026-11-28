@@ -10,6 +10,10 @@ var throw_velocity : Vector2
 
 var drag_offset := Vector2.ZERO
 
+## Coins this coin is worth when it reaches the heart (set by the enemy that
+## dropped it, see coin_value on the enemies)
+@export var value : int = 1
+
 @export var max_throw_speed : float = 150.0
 @export var min_throw_speed : float = 100.0
 

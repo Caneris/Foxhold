@@ -7,9 +7,10 @@ class_name BaseEnemy
 @export var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 @export var max_fall_speed: float = 800.0
 
-# Health
+# Health (the spawner raises max_health with the wave, see hp_growth_rate)
 @export var max_health: int = 10
-@export var damage_per_click: int = 3
+## Factor on the player's click damage (PlayerStats.click_damage) for this enemy type
+@export var click_damage_multiplier: float = 1.0
 
 # Combat
 @export var attack_damage: int = 1
@@ -19,6 +20,8 @@ var attack_cooldown: float = 0.0
 
 # Drops
 @export var drop_items: Array[PackedScene]
+## Value of the dropped coin (does not grow with the wave)
+@export var coin_value: int = 8
 
 # Slowdown
 var original_speed: float
@@ -109,7 +112,7 @@ func _on_click_area_input(_viewport: Viewport, event: InputEvent, _shape_idx: in
 		# clicks cost a click charge (managed centrally by main)
 		if main_scene.has_method("try_use_click_charge") and not main_scene.try_use_click_charge():
 			return
-		take_damage(damage_per_click)
+		take_damage(GameManager.player_stats.click_damage * click_damage_multiplier)
 
 
 func take_damage(amount: float) -> void:
@@ -134,6 +137,8 @@ func drop_item() -> void:
 		return
 	
 	var dropped_item: RigidBody2D = drop_items.pick_random().instantiate()
+	if "value" in dropped_item:
+		dropped_item.value = coin_value
 	dropped_item.add_to_group("item")
 	dropped_item.clicked.connect(main_scene._on_item_clicked)
 	
