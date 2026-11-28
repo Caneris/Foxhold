@@ -1,6 +1,10 @@
 extends BaseFoxling
 class_name KnightFoxling
-## Knight foxling - patrols and attacks enemies
+## Knight foxling - patrols and attacks enemies with a sword that floats around
+## it (Brotato style): it rests beside the knight, turns toward the target and
+## deals damage only through its hitbox while a swing/thrust/spin is active.
+
+enum AttackStyle { SWING, THRUST, SPIN }
 
 # Combat stats
 @export var damage: int = 5
@@ -29,6 +33,37 @@ var facing: float = 1.0
 ## Max vertical offset at which an enemy still counts as "in attack range"
 @export var vertical_attack_tolerance: float = 24.0
 
+@export_group("Sword")
+@export var attack_style: AttackStyle = AttackStyle.SWING
+## Distance from the knight's center to the sword's hilt
+@export var orbit_radius: float = 12.0
+## How fast the sword turns toward the target (lerp_angle weight per second)
+@export var aim_turn_speed: float = 10.0
+@export var swing_arc_degrees: float = 140.0
+## Duration of the active part of a swing (a short wind-up comes on top)
+@export var swing_duration: float = 0.25
+@export var thrust_distance: float = 14.0
+## Rotation speed in SPIN style. Each enemy can be hit once per attack_cooldown.
+@export var spin_speed_degrees: float = 540.0
+## Resting angle of the sword (negative = tilted upward), mirrored with facing
+@export var rest_angle_degrees: float = -25.0
+@export var bob_amplitude: float = 1.5
+@export var bob_frequency: float = 3.0
+@export_group("")
+
+@onready var sword_pivot: Node2D = $SwordPivot
+@onready var sword: Node2D = $SwordPivot/Sword
+@onready var sword_hitbox: Area2D = $SwordPivot/Sword/Hitbox
+
+var _sword_tween: Tween
+var _is_attacking: bool = false
+var _hitbox_active: bool = false
+var _bob_time: float = 0.0
+# Enemies hit by the current swing/thrust (instance id -> true)
+var _hit_ids: Dictionary = {}
+# SPIN: remaining per-enemy hit cooldown (instance id -> seconds)
+var _spin_cooldowns: Dictionary = {}
+
 
 func _on_foxling_ready() -> void:
 	# Add some randomness to attack range
@@ -43,6 +78,13 @@ func _on_foxling_ready() -> void:
 	# collide, so they overlap); without this the ray ignores them
 	sight.hit_from_inside = true
 
+	# Sword: damage only while an attack is active
+	sword.position.x = orbit_radius
+	sword_hitbox.monitorable = false
+	sword_hitbox.monitoring = false
+	sword_hitbox.body_entered.connect(_try_hit)
+	sword_hitbox.area_entered.connect(_try_hit)
+
 
 func _process_state(delta: float) -> void:
 	attack_timer -= delta
@@ -56,6 +98,8 @@ func _process_state(delta: float) -> void:
 			_state_searching(delta)
 		State.RETURNING:
 			_state_returning(delta)
+
+	_update_sword(delta)
 
 
 func _state_idle(delta: float) -> void:
@@ -94,9 +138,9 @@ func _state_chasing(delta: float) -> void:
 	else:
 		velocity.x = 0  # Stop at attack distance
 	
-	# Attack if in range and cooldown ready
-	if in_range and attack_timer <= 0:
-		_attack_enemy()
+	# Attack if in range and cooldown ready (SPIN damages on contact instead)
+	if in_range and attack_timer <= 0 and attack_style != AttackStyle.SPIN and not _is_attacking:
+		_start_attack()
 		attack_timer = attack_cooldown
 
 	# Keep sight pointed at enemy
@@ -147,13 +191,153 @@ func _check_for_enemies(check_direction: float) -> void:
 		is_searching = false
 
 
-func _attack_enemy() -> void:
+# --- Sword ---------------------------------------------------------------------
+
+func _has_live_target() -> bool:
+	return current_state == State.CHASING and is_instance_valid(current_target) and not current_target.is_dead
+
+
+## Rest pose / aiming / spinning. Swing and thrust are driven by _sword_tween.
+func _update_sword(delta: float) -> void:
+	_tick_spin_cooldowns(delta)
+	var has_target := _has_live_target()
+
+	# Small up-and-down float, only while not fighting
+	_bob_time += delta
+	var bob_y := 0.0 if has_target else sin(_bob_time * bob_frequency) * bob_amplitude
+	sword_pivot.position.y = lerpf(sword_pivot.position.y, bob_y, clampf(10.0 * delta, 0.0, 1.0))
+
+	if attack_style == AttackStyle.SPIN and has_target and not _is_attacking:
+		_set_hitbox_active(true)
+		sword_pivot.rotation = wrapf(sword_pivot.rotation + facing * deg_to_rad(spin_speed_degrees) * delta, -PI, PI)
+		_poll_hits()
+		return
+
+	if _is_attacking:
+		_poll_hits()
+		return
+
+	_set_hitbox_active(false)
+	var desired: float
+	if has_target:
+		desired = (current_target.global_position - sword_pivot.global_position).angle()
+	else:
+		var rest := deg_to_rad(rest_angle_degrees)
+		desired = rest if facing > 0.0 else PI - rest
+	sword_pivot.rotation = lerp_angle(sword_pivot.rotation, desired, clampf(aim_turn_speed * delta, 0.0, 1.0))
+
+
+func _start_attack() -> void:
 	if not is_instance_valid(current_target):
 		return
-	
-	# Deal damage
-	current_target.take_damage(damage)
-	
+	_kill_sword_tween()
+	_hit_ids.clear()
+	_is_attacking = true
+	sword.position.x = orbit_radius
+
+	var aim := (current_target.global_position - sword_pivot.global_position).angle()
+	# Unwrapped target angles so the tween takes the short way around
+	var current := sword_pivot.rotation
+	var windup := swing_duration * 0.3
+	_sword_tween = create_tween()
+
+	match attack_style:
+		AttackStyle.SWING:
+			# Overhead swing: starts above the target, ends below it (both facings)
+			var half := deg_to_rad(swing_arc_degrees) * 0.5
+			var start := current + angle_difference(current, aim - facing * half)
+			var end := start + facing * half * 2.0
+			_sword_tween.tween_property(sword_pivot, "rotation", start, windup) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_sword_tween.tween_callback(_set_hitbox_active.bind(true))
+			_sword_tween.tween_property(sword_pivot, "rotation", end, swing_duration) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		AttackStyle.THRUST:
+			# Aim and pull back, stab outward, return
+			_sword_tween.tween_property(sword_pivot, "rotation", current + angle_difference(current, aim), windup)
+			_sword_tween.parallel().tween_property(sword, "position:x", orbit_radius - 3.0, windup)
+			_sword_tween.tween_callback(_set_hitbox_active.bind(true))
+			_sword_tween.tween_property(sword, "position:x", orbit_radius + thrust_distance, swing_duration * 0.4) \
+				.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			_sword_tween.tween_callback(_set_hitbox_active.bind(false))
+			_sword_tween.tween_property(sword, "position:x", orbit_radius, swing_duration * 0.6) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_:
+			_is_attacking = false
+			return
+
+	_sword_tween.tween_callback(_end_attack)
+
+
+func _end_attack() -> void:
+	_is_attacking = false
+	_set_hitbox_active(false)
+	sword.position.x = orbit_radius
+
+
+func _set_hitbox_active(active: bool) -> void:
+	if _hitbox_active == active:
+		return
+	_hitbox_active = active
+	# Deferred: may be called during physics callbacks
+	sword_hitbox.set_deferred("monitoring", active)
+
+
+## Catches enemies that already overlap when the hitbox is switched on.
+func _poll_hits() -> void:
+	if not _hitbox_active or not sword_hitbox.monitoring:
+		return
+	for body in sword_hitbox.get_overlapping_bodies():
+		_try_hit(body)
+	for area in sword_hitbox.get_overlapping_areas():
+		_try_hit(area)
+
+
+## Damages slimes through their body and birds through their area. The slimes'
+## click areas are ignored, so a slime is never hit twice by one swing.
+func _try_hit(node: Node2D) -> void:
+	if not _hitbox_active or not is_instance_valid(node):
+		return
+	var is_ground_enemy := node is BaseEnemy and node.is_in_group("enemy")
+	var is_bird := node is BirdEnemy
+	if not (is_ground_enemy or is_bird) or node.is_dead:
+		return
+
+	var id := node.get_instance_id()
+	if attack_style == AttackStyle.SPIN and not _is_attacking:
+		if _spin_cooldowns.has(id):
+			return
+		_spin_cooldowns[id] = attack_cooldown
+	else:
+		if _hit_ids.has(id):
+			return
+		_hit_ids[id] = true
+
+	node.take_damage(damage)
 	# Apply slow if enemy supports it
-	if current_target.has_method("apply_slow"):
-		current_target.apply_slow(enemy_slow_amount, 2.0)
+	if is_ground_enemy and node.has_method("apply_slow"):
+		node.apply_slow(enemy_slow_amount, 2.0)
+
+
+func _tick_spin_cooldowns(delta: float) -> void:
+	for id in _spin_cooldowns.keys():
+		_spin_cooldowns[id] -= delta
+		if _spin_cooldowns[id] <= 0.0:
+			_spin_cooldowns.erase(id)
+
+
+func _kill_sword_tween() -> void:
+	if _sword_tween and _sword_tween.is_valid():
+		_sword_tween.kill()
+	_sword_tween = null
+
+
+func cleanup() -> void:
+	_kill_sword_tween()
+	_is_attacking = false
+	_set_hitbox_active(false)
+	current_target = null
+
+
+func _exit_tree() -> void:
+	_kill_sword_tween()
