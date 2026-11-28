@@ -2,20 +2,35 @@ extends Camera2D
 
 @export var pan_speed: float = 300.0
 @export var edge_margin: float = 50.0
-@export var min_zoom: float = 0.5  # zoomed out, sees more
-@export var max_zoom: float = 1.0  # zoomed in, normal view
-@export var zoom_speed: float = 0.1
 @export var floor_left: float = -320.0
 @export var floor_right: float = 960.0
 @export var floor_y: float = 300.0  # world Y position of the floor
 @export var ui_height: float = 81.0  # height of bottom UI panel in pixels
 
-var zoom_levels: Array[float] = [0.5, 1.0, 2.0]
+## Discrete zoom steps (pixel art). Single source of truth for min/max zoom.
+@export var zoom_levels: Array[float] = [0.5, 1.0, 2.0]
+## Index into zoom_levels used at start.
+@export var start_zoom_index: int = 1
+@export var zoom_duration: float = 0.3
+@export var zoom_trans: Tween.TransitionType = Tween.TRANS_QUAD
+@export var zoom_ease: Tween.EaseType = Tween.EASE_OUT
+## Snap X to the screen-pixel grid when a zoom finishes.
+@export var snap_after_zoom: bool = false
+
 var target_zoom_index: int = 1
 var zoom_tween: Tween
 
+# Zoom anchor: world X under the cursor and the cursor's screen X, captured at zoom start.
+var _anchor_world_x: float = 0.0
+var _anchor_screen_x: float = 0.0
+
+
 func _ready() -> void:
-	_apply_zoom_and_clamp()
+	target_zoom_index = clampi(start_zoom_index, 0, zoom_levels.size() - 1)
+	var z: float = zoom_levels[target_zoom_index]
+	zoom = Vector2(z, z)
+	_update_y()
+	_clamp_position()
 
 
 func _process(delta: float) -> void:
@@ -38,42 +53,40 @@ func _process(delta: float) -> void:
 
 	# Keyboard zoom
 	if Input.is_action_just_pressed("zoom_in"):
-		# _adjust_zoom(zoom_speed * delta * 5.0)
 		_adjust_zoom(1.0)
 	if Input.is_action_just_pressed("zoom_out"):
-		# _adjust_zoom(-zoom_speed * delta * 5.0)
 		_adjust_zoom(-1.0)
 
 	# Apply panning (scale by inverse zoom so pan feels consistent)
 	if pan_direction != 0.0:
-		position.x += pan_direction * pan_speed * delta / zoom.x
-		_clamp_position()
+		var pan_amount: float = pan_direction * pan_speed * delta / zoom.x
+		if _is_zooming():
+			# Shift the zoom anchor instead of position, so pan and zoom don't fight.
+			_anchor_world_x += pan_amount
+			_apply_zoom_frame(zoom.x)
+		else:
+			position.x += pan_amount
+			_clamp_position()
 
 	# Always keep Y anchored to floor (must be after any position changes)
-	var vp_size = get_viewport_rect().size
-	var visible_height = vp_size.y - ui_height
-	position.y = floor_y - (visible_height / zoom.y)
+	_update_y()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Mouse wheel zoom
 	if event is InputEventMouseButton and event.is_pressed():
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			# _adjust_zoom(zoom_speed)
 			_adjust_zoom(1.0)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			# _adjust_zoom(-zoom_speed)
 			_adjust_zoom(-1.0)
 
 	# Trackpad pinch zoom
 	if event is InputEventPanGesture:
-		_adjust_zoom(-1.0*float(sign(event.delta.y)))
+		_adjust_zoom(-1.0 * float(sign(event.delta.y)))
 
 
-func _adjust_zoom(direction: float) -> void: # before the argument was amount: float, I change it to have a snap zoom (because of pixel art)
-	# var new_zoom: float = clamp(zoom.x + amount, min_zoom, max_zoom)
-	# zoom = Vector2(new_zoom, new_zoom)
-	var old_index = target_zoom_index
+func _adjust_zoom(direction: float) -> void:
+	var old_index := target_zoom_index
 
 	if direction > 0 and target_zoom_index < zoom_levels.size() - 1:
 		target_zoom_index += 1
@@ -83,44 +96,53 @@ func _adjust_zoom(direction: float) -> void: # before the argument was amount: f
 	if old_index == target_zoom_index:
 		return
 
-	# Get mouse position in world space before zoom
-	var mouse_world_x = get_global_mouse_position().x
-
-	# Calculate target camera position
-	var target_zoom_value = zoom_levels[target_zoom_index]
-	var viewport_size = get_viewport_rect().size
-	var view_width = viewport_size.x / target_zoom_value
-	var target_x = mouse_world_x - view_width / 2.0
-
-	# Clamp target_x
-	target_x = clamp(target_x, floor_left, floor_right - view_width)
-
-	# Kill existing tween if running
-	if zoom_tween and zoom_tween.is_running():
+	if zoom_tween and zoom_tween.is_valid():
 		zoom_tween.kill()
 
-	# Create smooth tween
+	# Remember the cursor once, from the camera's current state.
+	# anchor_mode = 0 (top-left): screen = (world - position) * zoom
+	var viewport_width: float = get_viewport_rect().size.x
+	_anchor_screen_x = clampf(get_viewport().get_mouse_position().x, 0.0, viewport_width)
+	_anchor_world_x = position.x + _anchor_screen_x / zoom.x
+
 	zoom_tween = create_tween()
-	zoom_tween.set_parallel(true)
-	zoom_tween.tween_property(self, "zoom", Vector2(target_zoom_value, target_zoom_value), 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	zoom_tween.tween_property(self, "position:x", target_x, 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	# zoom_tween.tween_callback(_apply_zoom_and_clamp).set_delay(0.3)
+	zoom_tween.tween_method(_apply_zoom_frame, zoom.x, zoom_levels[target_zoom_index], zoom_duration) \
+		.set_trans(zoom_trans).set_ease(zoom_ease)
+	zoom_tween.tween_callback(_on_zoom_finished)
 
 
-func _apply_zoom_and_clamp() -> void:
-	var viewport_size: Vector2 = get_viewport_rect().size
+# Applies one zoom value and keeps the anchored world point under the cursor.
+func _apply_zoom_frame(z: float) -> void:
+	zoom = Vector2(z, z)
+	position.x = _anchor_world_x - _anchor_screen_x / z
+	_update_y()
+	_clamp_position()
 
+func _on_zoom_finished() -> void:
+	if snap_after_zoom:
+		position.x = roundf(position.x * zoom.x) / zoom.x
+		_clamp_position()
+
+
+func _is_zooming() -> bool:
+	return zoom_tween != null and zoom_tween.is_running()
+
+
+func _update_y() -> void:
 	# Position floor_y at screen position just above the UI panel
 	# Formula: (floor_y - position.y) * zoom = viewport_height - ui_height
-	var visible_height: float = viewport_size.y - ui_height
+	var visible_height: float = get_viewport_rect().size.y - ui_height
 	position.y = floor_y - (visible_height / zoom.y)
-
-	_clamp_position()
 
 
 func _clamp_position() -> void:
 	var viewport_size: Vector2 = get_viewport_rect().size
 	var view_width: float = viewport_size.x / zoom.x
 
-	# Clamp X so visible area stays within floor bounds
-	position.x = clamp(position.x, floor_left, floor_right - view_width)
+	# Clamp X so visible area stays within floor bounds.
+	# If the view is wider than the level, keep it centered instead of flipping.
+	var max_x: float = floor_right - view_width
+	if max_x < floor_left:
+		position.x = (floor_left + floor_right - view_width) / 2.0
+	else:
+		position.x = clampf(position.x, floor_left, max_x)

@@ -106,8 +106,6 @@ position = Vector2(-0.411221, 133.011)
 [node name="Camera2D" type="Camera2D" parent="SubViewportContainer/SubViewport/GameWorld" unique_id=1867910722]
 anchor_mode = 0
 script = ExtResource("7_camera")
-min_zoom = 0.75
-max_zoom = 1.5
 floor_y = 250.0
 
 [node name="ColorRect" type="ColorRect" parent="SubViewportContainer/SubViewport/GameWorld" unique_id=1273648055]
