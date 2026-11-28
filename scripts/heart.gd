@@ -129,7 +129,9 @@ func heal(amount: int) -> void:
 
 
 func take_damage(damage: float) -> void:
-	health_bar.value = max(health_bar.value - damage, 0)
+	# debug mode: the heart never drops below 1 health
+	var min_health := 1.0 if GameManager.is_game_over_disabled() else 0.0
+	health_bar.value = max(health_bar.value - damage, min_health)
 	var tween := create_tween()
 	# set parallel to true to run both tweens at the same time
 	tween.tween_property(animated_sprite, "modulate", Color(3.0, 3.0, 3.0, 1), 0.1)

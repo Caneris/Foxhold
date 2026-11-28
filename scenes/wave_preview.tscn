@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/wave_preview.gd" id="1_preview"]
+[ext_resource type="Texture2D" uid="uid://cedfx41chfn0p" path="res://assets/UiSprites/medieval-export-5x.png" id="2_panel"]
+[ext_resource type="Texture2D" uid="uid://ejqspfgxsa88" path="res://assets/slime-Sheet.png" id="3_slime"]
+[ext_resource type="Texture2D" uid="uid://ds5yc64sm73y6" path="res://assets/raven-Sheet.png" id="4_raven"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
+texture = ExtResource("2_panel")
+texture_margin_left = 51.0
+texture_margin_top = 50.0
+texture_margin_right = 45.0
+texture_margin_bottom = 54.0
+content_margin_left = 56.0
+content_margin_top = 40.0
+content_margin_right = 56.0
+content_margin_bottom = 40.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+region_rect = Rect2(2584, 1600, 591, 240)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slime"]
+atlas = ExtResource("3_slime")
+region = Rect2(9, 58, 14, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bird"]
+atlas = ExtResource("4_raven")
+region = Rect2(0, 0, 16, 16)
+
+[node name="WavePreview" type="PanelContainer"]
+texture_filter = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 40.0
+offset_right = 260.0
+offset_bottom = 300.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+script = ExtResource("1_preview")
+type_icons = {
+"bird": SubResource("AtlasTexture_bird"),
+"slime": SubResource("AtlasTexture_slime")
+}
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9647059, 0.62352943, 0.8901961, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 36
+text = "WAVE 1 - 2 ENEMIES"
+horizontal_alignment = 1
+
+[node name="Rows" type="VBoxContainer" parent="VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="StartWaveButton" type="Button" parent="VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "START WAVE"

@@ -64,7 +64,6 @@ corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
 [node name="Heart" type="Area2D" unique_id=1107012593 groups=["focusable_structures", "heart"]]
-scale = Vector2(2, 2)
 collision_layer = 18
 collision_mask = 77
 script = ExtResource("1_v30as")

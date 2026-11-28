@@ -192,6 +192,11 @@ func _spawn_poop() -> void:
 
 func _on_input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
+		if is_dead:
+			return
+		# clicks cost a click charge (managed centrally by main)
+		if main_scene.has_method("try_use_click_charge") and not main_scene.try_use_click_charge():
+			return
 		take_damage(damage_per_click)
 
 

@@ -8,3 +8,5 @@ mono/
 .vscode/settings.json
 assets/
 addons/
+# local debug mode toggle (see scripts/game_manager.gd)
+debug_mode.cfg

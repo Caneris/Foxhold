@@ -54,7 +54,7 @@ text = "GOAL"
 [node name="GoalText" type="Label" parent="CenterContainer/Panel/VBoxContainer/Columns/LeftColumn"]
 layout_mode = 2
 theme_type_variation = &"MenuTextLabel"
-text = "Protect the heart! Enemies attack in waves. Defeated enemies drop coins, which you use to build houses and walls and to recruit foxlings. If the heart's health drops to 0, the game is over."
+text = "Protect the heart! Enemies attack in waves. Defeated enemies drop coins, which you use to build houses and walls and to recruit foxlings. Between the waves you can build in peace: press START WAVE when you are ready. During a wave no new buildings can be placed. If the heart's health drops to 0, the game is over."
 autowrap_mode = 3
 
 [node name="ControlsHeading" type="Label" parent="CenterContainer/Panel/VBoxContainer/Columns/LeftColumn"]
@@ -64,7 +64,7 @@ text = "CONTROLS"
 [node name="ControlsText" type="Label" parent="CenterContainer/Panel/VBoxContainer/Columns/LeftColumn"]
 layout_mode = 2
 theme_type_variation = &"MenuTextLabel"
-text = "Left click on enemies: deal damage
+text = "Left click on enemies: deal damage (uses a click charge, they refill over time)
 Drag coins into the heart with the mouse
 A / D: move camera
 W / S / mouse wheel: zoom

@@ -3,7 +3,7 @@ class_name ThrowerFoxling
 ## Thrower foxling - patrols and shoots arrows at birds and ground enemies (slimes).
 ## Arrows fly in a high arc (Kingdom style) whose launch velocity is derived from
 ## the desired apex height. The target's velocity is measured every frame and the
-## shot leads the target; a random spread (see accuracy) makes many arrows miss.
+## shot leads the target; a random spread (see PlayerStats.thrower_accuracy) makes many arrows miss.
 
 enum TargetPriority { NEAREST, BIRDS_FIRST, GROUND_FIRST }
 
@@ -18,8 +18,8 @@ enum TargetPriority { NEAREST, BIRDS_FIRST, GROUND_FIRST }
 @export var target_priority: TargetPriority = TargetPriority.NEAREST
 
 @export_group("Arc & Accuracy")
-## 1 = (almost) always hits, 0 = very inaccurate
-@export_range(0.0, 1.0) var accuracy: float = 0.6
+# Accuracy (1 = almost always hits, 0 = very inaccurate) is an upgradable value:
+# GameManager.player_stats.thrower_accuracy
 ## Standard deviation of the horizontal spread in px at accuracy = 0
 @export var max_spread: float = 60.0
 ## Scale the spread with the distance to the target (close shots are tighter)
@@ -210,6 +210,7 @@ func _compute_launch_velocity(origin: Vector2, target_pos: Vector2, target_vel: 
 		var t := _arc_flight_time(origin, aim_point, extra_height)
 		aim_point = target_pos + target_vel * t
 
+	var accuracy := clampf(GameManager.player_stats.thrower_accuracy, 0.0, 1.0)
 	var sigma := (1.0 - accuracy) * max_spread
 	if spread_scales_with_distance and throw_range > 0.0:
 		sigma *= lerpf(0.4, 1.0, clampf(origin.distance_to(aim_point) / throw_range, 0.0, 1.0))

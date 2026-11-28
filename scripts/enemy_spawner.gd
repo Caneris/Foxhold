@@ -1,4 +1,12 @@
 extends Node2D
+## Spawns the enemy waves. Between waves there is a build phase without time
+## limit: the next wave is rolled completely at the start of the build phase
+## (wave_plan) and only starts when the player presses "Start wave"
+## (start_wave()). The wave preview is calculated from exactly this plan, the
+## spawner only works through it and does not roll anything while spawning.
+
+const ENEMY_SLIME: String = "slime"
+const ENEMY_BIRD: String = "bird"
 
 @export var enemy_scene : PackedScene
 @export var bird_scene : PackedScene
@@ -6,11 +14,9 @@ extends Node2D
 @export var spawn_interval_min : float = 1.0
 @export var spawn_interval_max : float = 1.0
 
-@export var break_interval : float = 5.0
 @export var spawn_points_path : Array[NodePath] = []
 @export var enemy_container_path : NodePath
 @export var spawn_timer_one_shot : bool
-@export var break_timer_one_shot : bool
 
 var spawn_points : Array[Marker2D]
 var enemy_container : Node2D
@@ -23,39 +29,77 @@ var n_current : int = 0
 var n_spawned : int = 0
 @export var enemy_growth_rate : float = 0.2
 
-var break_timer : Timer
 # true from start_wave() until every enemy of the wave has been spawned and killed
 var wave_in_progress : bool = false
+# The next (or running) wave, rolled at the start of the build phase:
+# [{ "type": ENEMY_SLIME / ENEMY_BIRD, "spawn": index in spawn_points }, ...]
+var wave_plan : Array[Dictionary] = []
 
-signal wave_countdown_started(duration)
-signal countdown_updated(time_remaining)
 signal wave_starting
+## The wave is over (or the game just started): the player may build.
+## next_wave_plan is the already rolled plan of the coming wave.
+signal build_phase_started(next_wave_number: int, next_wave_plan: Array[Dictionary])
+signal build_phase_ended
 
 
 func _ready() -> void:
 	initiate_spawn_timer()
-	initiate_break_timer()
 	initiate_node_paths()
-	start_wave()
-
-
-func _process(delta: float) -> void:
-	if not break_timer.is_stopped():
-		var time_left : float = break_timer.time_left
-		#print("Time left: ", time_left)  
-		countdown_updated.emit(time_left)
+	# deferred: main connects to our signals in its _ready, which runs after ours
+	_start_build_phase.call_deferred()
 
 
 func start_wave() -> void:
-	if not break_timer.is_stopped():
-		break_timer.stop()
+	if wave_in_progress:
+		return
+	if wave_plan.is_empty():
+		prepare_next_wave()
 	wave_number += 1
-	n_this_wave = roundi(n_base * (1+enemy_growth_rate)**(wave_number - 1))
+	n_this_wave = wave_plan.size()
 	n_spawned = 0
 	wave_in_progress = true
 	print("n this wave: " + str(n_this_wave))
+	build_phase_ended.emit()
 	wave_starting.emit()
 	spawn_timer.start()
+
+
+## Rolls the complete next wave (enemy types and spawn points) into wave_plan.
+func prepare_next_wave() -> void:
+	var next_wave : int = wave_number + 1
+	var n_enemies : int = roundi(n_base * (1 + enemy_growth_rate) ** (next_wave - 1))
+	wave_plan.clear()
+	for i in n_enemies:
+		var is_bird : bool = bird_scene != null and randf() < bird_spawn_chance
+		wave_plan.append({
+			"type": ENEMY_BIRD if is_bird else ENEMY_SLIME,
+			"spawn": randi_range(0, spawn_points.size() - 1),
+		})
+
+
+## Counts the planned enemies per type and the sides they come from:
+## { "slime": { "count": 7, "left": true, "right": false }, ... }
+func get_wave_plan_summary() -> Dictionary:
+	var summary : Dictionary = {}
+	for entry in wave_plan:
+		var type : String = entry["type"]
+		if not summary.has(type):
+			summary[type] = { "count": 0, "left": false, "right": false }
+		summary[type]["count"] += 1
+		if is_left_spawn(entry["spawn"]):
+			summary[type]["left"] = true
+		else:
+			summary[type]["right"] = true
+	return summary
+
+
+## True if the spawn point lies left of the heart (fallback: index 0 = left)
+func is_left_spawn(spawn_index: int) -> bool:
+	var heart := get_node_or_null("%Heart") as Node2D
+	if heart and spawn_index >= 0 and spawn_index < spawn_points.size():
+		return spawn_points[spawn_index].global_position.x < heart.global_position.x
+	return spawn_index == 0
+
 
 func initiate_spawn_timer() -> void:
 	spawn_timer = Timer.new()
@@ -65,28 +109,19 @@ func initiate_spawn_timer() -> void:
 	spawn_timer.one_shot = spawn_timer_one_shot
 
 
-func initiate_break_timer() -> void:
-	break_timer = Timer.new()
-	add_child(break_timer)
-	break_timer.timeout.connect(_on_break_timer_timeout)
-	break_timer.wait_time = break_interval
-	break_timer.one_shot = break_timer_one_shot
-
-
 func initiate_node_paths() -> void:
 	# initiate spawn points
 	for path in spawn_points_path:
 		var m := get_node_or_null(path)
 		if m is Marker2D:
 			spawn_points.append(m)
-	
+
 	# initiate enemy container
 	enemy_container = get_node_or_null(enemy_container_path)
 
 func _on_spawn_timer_timeout() -> void:
 	if n_spawned < n_this_wave:
-		var spawn_index : int = randi_range(0, spawn_points.size() - 1)
-		spawn_enemy(spawn_index)
+		spawn_enemy(wave_plan[n_spawned])
 		spawn_timer.wait_time = randf_range(spawn_interval_min, spawn_interval_max)
 	# Stop right after the last enemy of the wave. If the timer kept running,
 	# a wave killed before the next tick would reset n_spawned and the timer
@@ -95,28 +130,20 @@ func _on_spawn_timer_timeout() -> void:
 		spawn_timer.stop()
 
 
-func _on_break_timer_timeout() -> void:
-	start_wave()
-
-
-func spawn_enemy(spawn_index) -> void:
+## Spawns one entry of wave_plan (type and spawn point come from the plan)
+func spawn_enemy(entry: Dictionary) -> void:
 	n_current += 1
 	n_spawned += 1
 
-	# Randomly choose between bird and ground enemy
+	var spawn_index : int = entry["spawn"]
 	var enemy: Node2D
-	var is_bird := randf() < bird_spawn_chance and bird_scene
+	var is_bird : bool = entry["type"] == ENEMY_BIRD and bird_scene != null
 
 	if is_bird:
 		enemy = bird_scene.instantiate()
-		if spawn_index == 0:
-		# left true
-			enemy.left = true
-			enemy.right = false
-		else:
-			# right true
-			enemy.left = false
-			enemy.right = true
+		var from_left := is_left_spawn(spawn_index)
+		enemy.left = from_left
+		enemy.right = not from_left
 	else:
 		enemy = enemy_scene.instantiate()
 
@@ -152,5 +179,9 @@ func _on_enemy_died() -> void:
 func _wave_complete() -> void:
 	wave_in_progress = false
 	spawn_timer.stop()
-	wave_countdown_started.emit(break_timer.wait_time)
-	break_timer.start()
+	_start_build_phase()
+
+
+func _start_build_phase() -> void:
+	prepare_next_wave()
+	build_phase_started.emit(wave_number + 1, wave_plan)

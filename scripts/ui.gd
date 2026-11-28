@@ -1,8 +1,13 @@
 extends Control
 
-@onready var break_timer_circle: TextureProgressBar = $BreakTimerCircle
+@onready var wave_preview: WavePreview = $WavePreview
+@onready var click_charge_display: ClickChargeDisplay = $ClickChargeDisplay
 
 signal action_button_pressed(action_type: String)
+signal start_wave_pressed
+
+# action type -> button, filled in _ready (used to lock actions during a wave)
+var action_buttons: Dictionary = {}
 
 @onready var upgrade_house_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer/UpgradeHouseButton
 @onready var recruit_knight_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer2/RecruitKnightButton
@@ -53,40 +58,34 @@ signal action_button_pressed(action_type: String)
 # 	build_wall_button.pressed.connect(_on_build_wall_button_pressed)
 
 func _ready() -> void:
+	action_buttons = {
+		# House action buttons
+		"House_Upgrade": upgrade_house_button,
+		"Knight_Foxling": recruit_knight_button,
+		"Collector_Foxling": recruit_collector_button,
+		"Builder_Foxling": recruit_builder_button,
+		"Thrower_Foxling": recruit_thrower_button,
+		"House_Destroy": destroy_house_button,
+		# Heart action buttons
+		"House": build_house_button,
+		"Tower": build_tower_button,
+		"Wall": build_wall_button,
+		"Heal": heal_heart_button,
+		# Wall action buttons
+		"Wall_Upgrade": upgrade_wall_button,
+		"Wall_Destroy": destroy_wall_button,
+		"Wall_Repair": repair_wall_button,
+	}
+	for action_type in action_buttons:
+		action_buttons[action_type].pressed.connect(action_button_pressed.emit.bind(action_type))
 
-	# House action buttons
-	upgrade_house_button.pressed.connect(func(): action_button_pressed.emit("House_Upgrade"))
-	recruit_knight_button.pressed.connect(func(): action_button_pressed.emit("Knight_Foxling"))
-	recruit_collector_button.pressed.connect(func(): action_button_pressed.emit("Collector_Foxling"))
-	recruit_builder_button.pressed.connect(func(): action_button_pressed.emit("Builder_Foxling"))
-	recruit_thrower_button.pressed.connect(func(): action_button_pressed.emit("Thrower_Foxling"))
-	destroy_house_button.pressed.connect(func(): action_button_pressed.emit("House_Destroy"))
-
-	# Heart action buttons
-	build_house_button.pressed.connect(func(): action_button_pressed.emit("House"))
-	build_tower_button.pressed.connect(func(): action_button_pressed.emit("Tower"))
-	build_wall_button.pressed.connect(func(): action_button_pressed.emit("Wall"))
-	heal_heart_button.pressed.connect(func(): action_button_pressed.emit("Heal"))
-
-	# Wall action buttons
-	upgrade_wall_button.pressed.connect(func(): action_button_pressed.emit("Wall_Upgrade"))
-	destroy_wall_button.pressed.connect(func(): action_button_pressed.emit("Wall_Destroy"))
-	repair_wall_button.pressed.connect(func(): action_button_pressed.emit("Wall_Repair"))
-
-func _on_countdown_started(duration : float) -> void:
-	break_timer_circle.max_value = duration
-	break_timer_circle.show()
+	wave_preview.start_wave_pressed.connect(start_wave_pressed.emit)
 
 
-func _on_countdown_updated(time_remaining : float) -> void:
-	#print("UI received: ", time_remaining)
-	break_timer_circle.value = time_remaining
-
-# func _on_build_house_button_pressed() -> void:
-# 	print("Build House button pressed")
-
-# func _on_build_tower_button_pressed() -> void:
-# 	print("Build Tower button pressed")
-
-# func _on_build_wall_button_pressed() -> void:
-# 	print("Build Wall button pressed")
+## Disables every action button whose action is not allowed right now
+## (is_allowed: Callable(action_type: String) -> bool). Only disables, the
+## caller enables the buttons first.
+func apply_action_lock(is_allowed: Callable) -> void:
+	for action_type in action_buttons:
+		if not is_allowed.call(action_type):
+			action_buttons[action_type].disabled = true

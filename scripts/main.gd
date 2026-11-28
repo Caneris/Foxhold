@@ -22,6 +22,7 @@ extends Node
 @onready var sub_viewport: SubViewport = %SubViewport
 @onready var sub_viewport_container: SubViewportContainer = $SubViewportContainer
 @onready var grid_overlay: Node2D = %GridOverlay
+@onready var click_charges: ClickCharges = $ClickCharges
 # camera defines the playable world bounds (floor_left / floor_right)
 @onready var camera: Camera2D = $SubViewportContainer/SubViewport/GameWorld/Camera2D
 
@@ -96,6 +97,19 @@ var base_costs = {
 }
 var cost_inflation_rate: float = 0.15
 
+# build phase: new buildings can only be placed between waves
+@export_group("Build phase")
+## Heal the heart / repair walls while a wave is running
+@export var allow_repair_during_wave: bool = true
+## Recruit foxlings while a wave is running
+@export var allow_recruit_during_wave: bool = true
+@export_group("")
+const BUILD_ACTIONS: Array[String] = ["House", "Wall", "Tower"]
+const REPAIR_ACTIONS: Array[String] = ["Heal", "Wall_Repair"]
+const RECRUIT_ACTIONS: Array[String] = ["Knight_Foxling", "Collector_Foxling", "Builder_Foxling", "Thrower_Foxling"]
+# counts the build phases, so a debug auto start timer of an old phase is ignored
+var _build_phase_id: int = 0
+
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -120,6 +134,12 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# debug mode: K kills every enemy (speeds up automated test runs)
+	if GameManager.debug_mode and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_K:
+		_debug_kill_all_enemies()
+		return
+	if GameManager.is_pause_menu_disabled():
+		return
 	# Esc opens the pause menu (closing is handled by the pause menu itself,
 	# because main does not receive input while the tree is paused)
 	if event.is_action_pressed("pause") and GameManager.pause_game():
@@ -141,12 +161,21 @@ func _ready() -> void:
 	bird_indicator.bottom_ui_height = camera.ui_height
 
 	# initialize coin count display
+	coin_count = GameManager.get_start_coins(coin_count)
 	ui_coin_count_label.text = str(coin_count)
+	if GameManager.debug_mode:
+		_add_debug_label()
 	ui.action_button_pressed.connect(_on_ui_action_pressed)
 	
-	# connect ui and enemy spawner signals
-	enemy_spawner.wave_countdown_started.connect(ui._on_countdown_started)
-	enemy_spawner.countdown_updated.connect(ui._on_countdown_updated)
+	# build phase between the waves (the spawner starts in a build phase,
+	# deferred, so these connections are in place in time)
+	enemy_spawner.build_phase_started.connect(_on_build_phase_started)
+	enemy_spawner.build_phase_ended.connect(_on_build_phase_ended)
+	ui.start_wave_pressed.connect(_on_start_wave_pressed)
+
+	# click charges (limited click attacks)
+	ui.click_charge_display.click_charges = click_charges
+	click_charges.charge_denied.connect(ui.click_charge_display.flash_denied)
 	
 	#intersect_params = PhysicsPointQueryParameters2D.new()
 	heart.menu_item_selected.connect(_selected_menu_item)
@@ -172,7 +201,6 @@ func _ready() -> void:
 	enemy_spawner.wave_starting.connect(_on_wave_starting)
 
 	_update_all_cost_labels()
-	# the first wave already started in the spawner's _ready (before we connected)
 	_update_wave_count_label()
 
 
@@ -199,10 +227,90 @@ func _process(delta: float) -> void:
 			grid_overlay.queue_redraw()
 
 
+func _debug_kill_all_enemies() -> void:
+	for group in ["enemy", "birds"]:
+		for enemy in get_tree().get_nodes_in_group(group):
+			if enemy.has_method("die"):
+				enemy.die()
+
+
+## Small "DEBUG" hint in the top left corner while the debug mode is active
+func _add_debug_label() -> void:
+	var label := Label.new()
+	label.name = "DebugLabel"
+	label.text = "DEBUG"
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_color_override("font_color", Color(1, 0.3, 0.3))
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 10)
+	label.add_theme_font_size_override("font_size", 24)
+	label.position = Vector2(8, 4)
+	$UI_Layer.add_child(label)
+
+
 func _on_wave_starting() -> void:
 	_update_wave_count_label()
 	_apply_cost_inflation()
 	_update_all_cost_labels()
+
+
+func _on_build_phase_started(next_wave_number: int, next_wave_plan: Array[Dictionary]) -> void:
+	_build_phase_id += 1
+	_update_wave_count_label()
+	ui.wave_preview.show_preview(next_wave_number, enemy_spawner.get_wave_plan_summary(), next_wave_plan.size())
+	_refresh_action_lock()
+
+	# debug mode: start the next wave on its own after a short break
+	var delay := GameManager.get_auto_start_delay()
+	if delay >= 0.0:
+		ui.wave_preview.set_start_button_text("AUTO START...")
+		var phase_id := _build_phase_id
+		get_tree().create_timer(delay).timeout.connect(func():
+			if phase_id == _build_phase_id:
+				_start_next_wave()
+		)
+
+
+func _on_build_phase_ended() -> void:
+	ui.wave_preview.hide()
+	_refresh_action_lock()
+
+
+func _on_start_wave_pressed() -> void:
+	# the button is disabled while placing a building, but stay safe
+	if building_mode:
+		return
+	_start_next_wave()
+
+
+func _start_next_wave() -> void:
+	if enemy_spawner.wave_in_progress:
+		return
+	# never keep a half placed building into the wave (refunds the cost)
+	if building_mode:
+		_cancel_building()
+	enemy_spawner.start_wave()
+
+
+## Whether a UI action may be used right now. During a wave no new buildings
+## can be placed; repairing and recruiting depend on the export switches.
+func is_action_allowed(action_type: String) -> bool:
+	if not enemy_spawner.wave_in_progress:
+		return true
+	if action_type in BUILD_ACTIONS:
+		return false
+	if action_type in REPAIR_ACTIONS:
+		return allow_repair_during_wave
+	if action_type in RECRUIT_ACTIONS:
+		return allow_recruit_during_wave
+	return true
+
+
+## Re-applies the wave lock to the action buttons (not while placing a building,
+## then all buttons are disabled anyway)
+func _refresh_action_lock() -> void:
+	if not building_mode:
+		_set_ui_interactable(true)
 
 
 func _on_pause_resume_pressed() -> void:
@@ -222,12 +330,16 @@ func _get_waves_survived() -> int:
 	return enemy_spawner.wave_number
 
 
+## Shows the running wave, or during the build phase the coming one
 func _update_wave_count_label() -> void:
-	var wave_number = enemy_spawner.wave_number
+	var wave_number : int = enemy_spawner.wave_number
+	if not enemy_spawner.wave_in_progress:
+		wave_number += 1
 	ui_wave_count_label.text = "WAVE# " + str(wave_number)
 
 func _apply_cost_inflation() -> void:
-	var wave : int = enemy_spawner.wave_number
+	# before the first wave (build phase, wave_number 0) the base costs apply
+	var wave : int = maxi(enemy_spawner.wave_number, 1)
 
 	# update heart costs
 	heart.menu_item_costs[0] = cost_data.get_inflated_cost("House", wave)          # House
@@ -383,6 +495,9 @@ func _create_building_preview():
 func _place_building() -> void:
 	if not building_preview:
 		return
+	if not is_action_allowed(building_type):
+		_cancel_building()
+		return
 
 	# Re-check against the physics state instead of only trusting the signal list
 	for area in building_preview.get_overlapping_areas():
@@ -463,6 +578,9 @@ func _on_ui_action_pressed(action_type: String) -> void:
 	# Ignore UI actions while placing a building
 	if building_mode:
 		print("Ignoring UI action while in building mode")
+		return
+	if not is_action_allowed(action_type):
+		print("Action not allowed during a wave: " + action_type)
 		return
 	if current_focus_index >= 0 and current_focus_index < focusable_structures.size():
 		var focused_structure = focusable_structures[current_focus_index]
@@ -548,8 +666,16 @@ func update_coin_count(amount: int) -> void:
 	coin_count += amount
 	ui_coin_count_label.text = str(coin_count)
 
+## Called by enemies before they take click damage. Uses one click charge,
+## returns false if none is left (the click then does no damage).
+func try_use_click_charge() -> bool:
+	return click_charges.try_use()
+
+
 func _on_item_clicked(item: RigidBody2D) -> void:
 	if !dragged_item:
+		if click_charges.item_pickup_costs_charge and not click_charges.try_use():
+			return
 		item.pick_up()
 		dragged_item = item
 
@@ -710,6 +836,9 @@ func _create_house_item(house_id : int, cost: int, type: String) -> void:
 func _set_ui_interactable(enabled: bool) -> void:
 	# start from the main UI control so we affect only UI elements
 	_set_ui_node_interactable(ui, enabled)
+	# actions locked during a wave stay disabled
+	if enabled:
+		ui.apply_action_lock(is_action_allowed)
 
 func _set_ui_node_interactable(node: Node, enabled: bool) -> void:
 	if node is Button:

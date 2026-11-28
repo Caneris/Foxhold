@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/game_over_menu.tscn" id="11_gameover"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="12_pause"]
 [ext_resource type="Script" path="res://scripts/bird_indicator.gd" id="13_birdindicator"]
+[ext_resource type="Script" path="res://scripts/click_charges.gd" id="14_clickcharges"]
 
 [sub_resource type="Resource" id="Resource_ya4ey"]
 script = ExtResource("2_choun")
@@ -70,7 +71,7 @@ position = Vector2(-320, 233.267)
 
 [node name="Heart" parent="SubViewportContainer/SubViewport/GameWorld" unique_id=1573853761 instance=ExtResource("3_sugp2")]
 unique_name_in_owner = true
-position = Vector2(314, 156.54726)
+position = Vector2(314, 195.54726)
 
 [node name="EnemyContainer" type="Node2D" parent="SubViewportContainer/SubViewport/GameWorld" unique_id=499254330]
 unique_name_in_owner = true
@@ -89,7 +90,6 @@ unique_name_in_owner = true
 position = Vector2(0, 63.528)
 bird_scene = ExtResource("10_choun")
 bird_spawn_chance = 0.2
-break_interval = 5.0
 spawn_points_path = Array[NodePath]([NodePath("Position1"), NodePath("Position2")])
 enemy_container_path = NodePath("../EnemyContainer")
 
@@ -123,6 +123,9 @@ metadata/_edit_lock_ = true
 [node name="GridOverlay" type="Node2D" parent="SubViewportContainer/SubViewport/GameWorld" unique_id=1720563136]
 unique_name_in_owner = true
 script = ExtResource("10_ya4ey")
+
+[node name="ClickCharges" type="Node" parent="."]
+script = ExtResource("14_clickcharges")
 
 [node name="UI_Layer" type="CanvasLayer" parent="." unique_id=117814472]
 
