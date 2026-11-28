@@ -14,6 +14,9 @@
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="12_pause"]
 [ext_resource type="Script" path="res://scripts/bird_indicator.gd" id="13_birdindicator"]
 [ext_resource type="Script" path="res://scripts/click_charges.gd" id="14_clickcharges"]
+[ext_resource type="Script" path="res://scripts/upgrades/upgrade_manager.gd" id="15_upgrademanager"]
+[ext_resource type="Resource" path="res://Resources/upgrades/upgrade_pool.tres" id="16_upgradepool"]
+[ext_resource type="PackedScene" path="res://scenes/upgrade_choice_screen.tscn" id="17_upgradescreen"]
 
 [node name="Main" type="Node" unique_id=685308988]
 script = ExtResource("1_tipki")
@@ -106,6 +109,10 @@ script = ExtResource("10_ya4ey")
 [node name="ClickCharges" type="Node" parent="."]
 script = ExtResource("14_clickcharges")
 
+[node name="UpgradeManager" type="Node" parent="."]
+script = ExtResource("15_upgrademanager")
+pool = ExtResource("16_upgradepool")
+
 [node name="UI_Layer" type="CanvasLayer" parent="." unique_id=117814472]
 
 [node name="UI" parent="UI_Layer" unique_id=1898511819 instance=ExtResource("2_85g3d")]
@@ -120,6 +127,8 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("13_birdindicator")
+
+[node name="UpgradeChoiceScreen" parent="UI_Layer" instance=ExtResource("17_upgradescreen")]
 
 [node name="PauseMenu" parent="UI_Layer" instance=ExtResource("12_pause")]
 

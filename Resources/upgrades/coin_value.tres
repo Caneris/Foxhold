@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"coin_value"
+title = "Goldgier"
+description = "Münzen sind 15 % mehr wert"
+rarity = 1
+max_stacks = 3
+stat = &"coin_value_mult"
+operation = 0
+amount = 0.15

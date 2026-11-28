@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"more_charges"
+title = "Mehr Ladungen"
+description = "+1 maximale Klickladung"
+rarity = 1
+max_stacks = 3
+stat = &"max_click_charges"
+operation = 0
+amount = 1.0

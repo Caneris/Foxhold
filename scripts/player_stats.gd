@@ -13,12 +13,30 @@ extends Resource
 ## Seconds to recharge one click charge
 @export var click_charge_time: float = 0.8
 
+@export_group("Knight foxlings")
+## Multiplies the knights' damage per hit
+@export var knight_damage_mult: float = 1.0
+## Divides the knights' attack_cooldown (2.0 = twice as many attacks)
+@export var knight_attack_speed_mult: float = 1.0
+
 @export_group("Thrower foxlings")
 ## 1 = (almost) always hits, 0 = very inaccurate
 @export_range(0.0, 1.0) var thrower_accuracy: float = 0.6
+## Multiplies the damage of the thrower projectiles
+@export var thrower_damage_mult: float = 1.0
 
 @export_group("Worker foxlings")
 ## Half width of a worker's work area around its house (horizontal). Workers
 ## ignore damaged structures and coins outside of it. Kept small on purpose,
 ## meant to grow with upgrades.
 @export var worker_work_radius: float = 100.0
+
+@export_group("Economy")
+## Multiplies the value of dropped coins (rounded up, at least 1)
+@export var coin_value_mult: float = 1.0
+## Multiplies the price of houses and walls (rounded up). Not heal or click upgrades.
+@export var build_cost_mult: float = 1.0
+
+@export_group("Heart")
+## Added to the heart's max health (the heart applies it, see heart.sync_max_health)
+@export var heart_max_health_bonus: float = 0.0

@@ -13,7 +13,7 @@ class_name ThrowerProjectile
 
 var velocity: Vector2 = Vector2.ZERO
 var fall_gravity: float = 400.0
-var damage: int = 2
+var damage: float = 2.0
 var has_hit: bool = false
 var is_stuck: bool = false
 

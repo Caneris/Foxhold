@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradePool" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/upgrade_pool.gd" id="1_pool"]
+[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="12_data"]
+[ext_resource type="Resource" path="res://Resources/upgrades/more_charges.tres" id="2_more_charges"]
+[ext_resource type="Resource" path="res://Resources/upgrades/faster_recharge.tres" id="3_faster_recharge"]
+[ext_resource type="Resource" path="res://Resources/upgrades/thrower_accuracy.tres" id="4_thrower_accuracy"]
+[ext_resource type="Resource" path="res://Resources/upgrades/thrower_damage.tres" id="5_thrower_damage"]
+[ext_resource type="Resource" path="res://Resources/upgrades/knight_damage.tres" id="6_knight_damage"]
+[ext_resource type="Resource" path="res://Resources/upgrades/knight_speed.tres" id="7_knight_speed"]
+[ext_resource type="Resource" path="res://Resources/upgrades/worker_radius.tres" id="8_worker_radius"]
+[ext_resource type="Resource" path="res://Resources/upgrades/coin_value.tres" id="9_coin_value"]
+[ext_resource type="Resource" path="res://Resources/upgrades/build_discount.tres" id="10_build_discount"]
+[ext_resource type="Resource" path="res://Resources/upgrades/heart_hp.tres" id="11_heart_hp"]
+
+[resource]
+script = ExtResource("1_pool")
+upgrades = Array[ExtResource("12_data")]([ExtResource("2_more_charges"), ExtResource("3_faster_recharge"), ExtResource("4_thrower_accuracy"), ExtResource("5_thrower_damage"), ExtResource("6_knight_damage"), ExtResource("7_knight_speed"), ExtResource("8_worker_radius"), ExtResource("9_coin_value"), ExtResource("10_build_discount"), ExtResource("11_heart_hp")])

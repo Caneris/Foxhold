@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"thrower_accuracy"
+title = "Ruhige Pfote"
+description = "Thrower zielen genauer (+10 % Treffsicherheit)"
+rarity = 0
+max_stacks = 4
+stat = &"thrower_accuracy"
+operation = 0
+amount = 0.1
+clamp_min = 0.0
+clamp_max = 1.0

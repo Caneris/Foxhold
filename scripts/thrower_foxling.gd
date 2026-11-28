@@ -193,7 +193,8 @@ func _throw_at(target: Node2D) -> void:
 	var projectile: ThrowerProjectile = projectile_scene.instantiate()
 	projectile.velocity = launch_velocity
 	projectile.fall_gravity = projectile_gravity
-	projectile.damage = damage
+	# upgrades are read per throw, so they also apply to existing throwers
+	projectile.damage = damage * GameManager.player_stats.thrower_damage_mult
 	game_world.add_child(projectile)
 	projectile.global_position = origin
 

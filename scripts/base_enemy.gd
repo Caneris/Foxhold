@@ -87,6 +87,9 @@ func _apply_gravity(delta: float) -> void:
 
 
 func _setup_health() -> void:
+	# no rounding to whole numbers: damage upgrades give fractional damage
+	# (e.g. 2 * 1.2 = 2.4), which a step of 1 would round away
+	health_bar.step = 0.0
 	health_bar.max_value = max_health
 	health_bar.value = max_health
 	health_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -132,13 +135,18 @@ func _on_slowdown_timeout() -> void:
 	is_slowed = false
 
 
+## Coin value including the run's coin value upgrade (rounded up, at least 1)
+func get_coin_value() -> int:
+	return maxi(ceili(coin_value * GameManager.player_stats.coin_value_mult), 1)
+
+
 func drop_item() -> void:
 	if drop_items.is_empty():
 		return
 	
 	var dropped_item: RigidBody2D = drop_items.pick_random().instantiate()
 	if "value" in dropped_item:
-		dropped_item.value = coin_value
+		dropped_item.value = get_coin_value()
 	dropped_item.add_to_group("item")
 	dropped_item.clicked.connect(main_scene._on_item_clicked)
 	

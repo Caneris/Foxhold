@@ -141,7 +141,7 @@ func _state_chasing(delta: float) -> void:
 	# Attack if in range and cooldown ready (SPIN damages on contact instead)
 	if in_range and attack_timer <= 0 and attack_style != AttackStyle.SPIN and not _is_attacking:
 		_start_attack()
-		attack_timer = attack_cooldown
+		attack_timer = get_attack_cooldown()
 
 	# Keep sight pointed at enemy
 	sight.target_position = Vector2(facing * sight_range, 0)
@@ -307,16 +307,27 @@ func _try_hit(node: Node2D) -> void:
 	if attack_style == AttackStyle.SPIN and not _is_attacking:
 		if _spin_cooldowns.has(id):
 			return
-		_spin_cooldowns[id] = attack_cooldown
+		_spin_cooldowns[id] = get_attack_cooldown()
 	else:
 		if _hit_ids.has(id):
 			return
 		_hit_ids[id] = true
 
-	node.take_damage(damage)
+	node.take_damage(get_damage())
 	# Apply slow if enemy supports it
 	if is_ground_enemy and node.has_method("apply_slow"):
 		node.apply_slow(enemy_slow_amount, 2.0)
+
+
+## Damage per hit including the run's upgrades (read on every hit, so upgrades
+## also apply to knights that already exist)
+func get_damage() -> float:
+	return damage * GameManager.player_stats.knight_damage_mult
+
+
+## Seconds between attacks including the run's attack speed upgrades
+func get_attack_cooldown() -> float:
+	return attack_cooldown / maxf(GameManager.player_stats.knight_attack_speed_mult, 0.01)
 
 
 func _tick_spin_cooldowns(delta: float) -> void:

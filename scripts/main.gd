@@ -23,6 +23,8 @@ extends Node
 @onready var sub_viewport_container: SubViewportContainer = $SubViewportContainer
 @onready var grid_overlay: Node2D = %GridOverlay
 @onready var click_charges: ClickCharges = $ClickCharges
+@onready var upgrade_manager: UpgradeManager = $UpgradeManager
+@onready var upgrade_choice_screen: UpgradeChoiceScreen = $UI_Layer/UpgradeChoiceScreen
 # camera defines the playable world bounds (floor_left / floor_right)
 @onready var camera: Camera2D = $SubViewportContainer/SubViewport/GameWorld/Camera2D
 
@@ -98,11 +100,17 @@ var purchase_counts: Dictionary = {}
 @export var allow_recruit_during_wave: bool = true
 @export_group("")
 const BUILD_ACTIONS: Array[String] = ["House", "Wall"]
+# items whose price PlayerStats.build_cost_mult scales (not heal, click upgrade...)
+const BUILD_COST_MULT_ITEMS: Array[String] = ["House", "Wall"]
 const REPAIR_ACTIONS: Array[String] = ["Heal", "Wall_Repair"]
 # "Click_Upgrade" is in none of these lists: it can always be bought
 const RECRUIT_ACTIONS: Array[String] = ["Knight_Foxling", "Worker_Foxling", "Thrower_Foxling"]
-# counts the build phases, so a debug auto start timer of an old phase is ignored
+# counts the build phases (and upgrade offers), so a debug auto start timer of
+# an old phase is ignored
 var _build_phase_id: int = 0
+# an upgrade card offer is open: every action, building and the wave start wait
+var upgrade_choice_open: bool = false
+var _debug_label: Label
 
 
 func _input(event: InputEvent) -> void:
@@ -112,8 +120,11 @@ func _input(event: InputEvent) -> void:
 			dragged_item.drop(Input.get_last_mouse_velocity())
 			dragged_item = null
 	
-	# Add focus switching using input actions
-	if Input.is_action_just_pressed("ui_left"):
+	# Add focus switching using input actions (the arrow keys belong to the
+	# cards while an upgrade offer is open)
+	if upgrade_choice_open:
+		pass
+	elif Input.is_action_just_pressed("ui_left"):
 		print("left pressed")
 		_cycle_focus_left()
 	elif Input.is_action_just_pressed("ui_right"):
@@ -131,6 +142,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	# debug mode: K kills every enemy (speeds up automated test runs)
 	if GameManager.debug_mode and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_K:
 		_debug_kill_all_enemies()
+		return
+	# debug mode: U opens an upgrade card offer at once
+	if GameManager.debug_mode and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_U:
+		if not upgrade_choice_open:
+			_open_upgrade_offer()
 		return
 	if GameManager.is_pause_menu_disabled():
 		return
@@ -159,6 +175,13 @@ func _ready() -> void:
 	ui_coin_count_label.text = str(coin_count)
 	if GameManager.debug_mode:
 		_add_debug_label()
+
+	# roguelite upgrade cards (the player stats were reset for this run above)
+	heart.sync_max_health()
+	upgrade_choice_screen.get_stacks = upgrade_manager.get_stacks
+	upgrade_choice_screen.upgrade_chosen.connect(upgrade_manager.choose)
+	upgrade_manager.upgrade_applied.connect(_on_upgrade_applied)
+	upgrade_manager.offer_finished.connect(_on_upgrade_offer_finished)
 	ui.action_button_pressed.connect(_on_ui_action_pressed)
 	
 	# build phase between the waves (the spawner starts in a build phase,
@@ -241,16 +264,43 @@ func _add_debug_label() -> void:
 	label.position = Vector2(8, 4)
 	$UI_Layer.add_child(label)
 
+	# upgrade cards taken in this run (below the coin and charge display)
+	_debug_label = label.duplicate()
+	_debug_label.name = "DebugUpgradesLabel"
+	_debug_label.text = ""
+	_debug_label.add_theme_font_size_override("font_size", 20)
+	_debug_label.position = Vector2(8, 220)
+	$UI_Layer.add_child(_debug_label)
+
+
+## Debug label: the upgrade cards taken in this run ("id ×n" per line)
+func _update_debug_label() -> void:
+	if _debug_label == null:
+		return
+	_debug_label.text = upgrade_manager.get_taken_summary()
+
 
 func _on_wave_starting() -> void:
 	_update_wave_count_label()
 	_update_all_cost_labels()
 
 
-func _on_build_phase_started(next_wave_number: int, next_wave_plan: Array[Dictionary]) -> void:
-	_build_phase_id += 1
+func _on_build_phase_started(_next_wave_number: int, _next_wave_plan: Array[Dictionary]) -> void:
 	_update_wave_count_label()
-	ui.wave_preview.show_preview(next_wave_number, enemy_spawner.get_wave_plan_summary(), next_wave_plan.size())
+	_refresh_action_lock()
+	# every n-th completed wave the player first takes an upgrade card, the
+	# build phase goes on afterwards (_on_upgrade_offer_finished). The build
+	# phase before wave 1 has 0 completed waves: never an offer there.
+	if upgrade_manager.should_offer(enemy_spawner.wave_number):
+		_open_upgrade_offer()
+	else:
+		_show_build_phase()
+
+
+## Wave preview of the coming wave and (debug mode) the auto start timer
+func _show_build_phase() -> void:
+	_build_phase_id += 1
+	ui.wave_preview.show_preview(enemy_spawner.wave_number + 1, enemy_spawner.get_wave_plan_summary(), enemy_spawner.wave_plan.size())
 	_refresh_action_lock()
 
 	# debug mode: start the next wave on its own after a short break
@@ -262,6 +312,50 @@ func _on_build_phase_started(next_wave_number: int, next_wave_plan: Array[Dictio
 			if phase_id == _build_phase_id:
 				_start_next_wave()
 		)
+
+
+## Shows an upgrade card offer. Until a card is taken, all actions and the wave
+## start are locked and the wave preview is hidden. Skips the offer if no card
+## is left to offer.
+func _open_upgrade_offer() -> void:
+	if building_mode:
+		_cancel_building()
+	_build_phase_id += 1  # a running debug auto start timer must not fire
+	var choices := upgrade_manager.draw_choices()
+	if choices.is_empty():
+		upgrade_manager.skip_offer()
+		return
+	upgrade_choice_open = true
+	ui.wave_preview.hide()
+	_refresh_action_lock()
+	upgrade_choice_screen.show_choices(choices)
+
+	# debug mode: take a random card on its own (tests never hang here). The
+	# timer pauses with the game, so the pause menu stays usable.
+	var delay := GameManager.get_auto_pick_delay()
+	if delay >= 0.0:
+		var pick : UpgradeData = choices.pick_random()
+		get_tree().create_timer(delay, false).timeout.connect(func():
+			if upgrade_choice_open and upgrade_choice_screen.visible:
+				upgrade_choice_screen.choose(pick)
+		)
+
+
+func _on_upgrade_applied(_upgrade: UpgradeData) -> void:
+	heart.sync_max_health()
+	_update_debug_label()
+
+
+func _on_upgrade_offer_finished() -> void:
+	upgrade_choice_open = false
+	if upgrade_choice_screen.visible:
+		upgrade_choice_screen.close()
+	# build_cost_mult and co. may have changed
+	_update_all_cost_labels()
+	# (a debug offer can also be opened during a wave)
+	if not enemy_spawner.wave_in_progress:
+		_show_build_phase()
+	_refresh_action_lock()
 
 
 func _on_build_phase_ended() -> void:
@@ -277,7 +371,7 @@ func _on_start_wave_pressed() -> void:
 
 
 func _start_next_wave() -> void:
-	if enemy_spawner.wave_in_progress:
+	if enemy_spawner.wave_in_progress or upgrade_choice_open:
 		return
 	# never keep a half placed building into the wave (refunds the cost)
 	if building_mode:
@@ -288,6 +382,8 @@ func _start_next_wave() -> void:
 ## Whether a UI action may be used right now. During a wave no new buildings
 ## can be placed; repairing and recruiting depend on the export switches.
 func is_action_allowed(action_type: String) -> bool:
+	if upgrade_choice_open:
+		return false
 	if not enemy_spawner.wave_in_progress:
 		return true
 	if action_type in BUILD_ACTIONS:
@@ -309,6 +405,8 @@ func _refresh_action_lock() -> void:
 func _on_pause_resume_pressed() -> void:
 	pause_menu.close()
 	GameManager.resume_game()
+	# back to the upgrade cards (closing the pause menu released the focus)
+	upgrade_choice_screen.focus_first()
 
 
 func _on_heart_destroyed() -> void:
@@ -333,9 +431,18 @@ func _update_wave_count_label() -> void:
 ## Current price of the next unit of a cost_data item (wave inflation and the
 ## surcharge for every unit of this item already bought)
 func get_item_cost(item_name: String) -> int:
+	return _get_cost(item_name, purchase_counts.get(item_name, 0))
+
+
+## Price of item_name after n_bought purchases, including the run's build
+## discount (PlayerStats.build_cost_mult, only for BUILD_COST_MULT_ITEMS)
+func _get_cost(item_name: String, n_bought: int) -> int:
 	# before the first wave (build phase, wave_number 0) the base costs apply
 	var wave : int = maxi(enemy_spawner.wave_number, 1)
-	return cost_data.get_cost(item_name, wave, purchase_counts.get(item_name, 0))
+	var cost : int = cost_data.get_cost(item_name, wave, n_bought)
+	if item_name in BUILD_COST_MULT_ITEMS:
+		cost = ceili(cost * GameManager.player_stats.build_cost_mult)
+	return cost
 
 
 ## Counts one purchase of a cost_data item and refreshes all prices
@@ -360,12 +467,11 @@ func _take_back_purchases(items: Array[String]) -> int:
 
 
 func _refund_items(items: Array[String], counts: Dictionary) -> int:
-	var wave : int = maxi(enemy_spawner.wave_number, 1)
 	var refund : int = 0
 	for item_name in items:
 		var n : int = maxi(counts.get(item_name, 0) - 1, 0)
 		counts[item_name] = n
-		refund += cost_data.get_cost(item_name, wave, n)
+		refund += _get_cost(item_name, n)
 	return refund
 
 

@@ -14,6 +14,9 @@ var focused: bool = false
 @onready var main_scene = get_tree().current_scene
 
 @export var max_health : float = 20.0
+# max_health without the run's upgrades and the bonus already applied
+var base_max_health : float
+var _applied_health_bonus : float = 0.0
 @onready var health_bar: ProgressBar = %HealthBar
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var shader_material : ShaderMaterial = $AnimatedSprite2D.material
@@ -46,7 +49,10 @@ func _ready() -> void:
 	add_to_group("structures")
 	animated_sprite.play("default")
 	health_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	base_max_health = max_health
 	initiate_health(max_health)
+	# the run's heart bonus is applied by main (sync_max_health), after the
+	# GameManager has reset the player stats for the new run
 	body_entered.connect(_on_body_entered)
 	
 	input_event.connect(_on_heart_input_event)
@@ -138,6 +144,20 @@ func take_damage(damage: float) -> void:
 	if health_bar.value <= 0 and not is_destroyed:
 		is_destroyed = true
 		heart_destroyed.emit()
+
+
+## Applies PlayerStats.heart_max_health_bonus: a bonus gained raises the max and
+## the current health by the same amount (a lost bonus lowers both, at least 1
+## health is kept). Called after every upgrade, safe to call any time.
+func sync_max_health() -> void:
+	var bonus : float = GameManager.player_stats.heart_max_health_bonus
+	var delta : float = bonus - _applied_health_bonus
+	if is_zero_approx(delta):
+		return
+	_applied_health_bonus = bonus
+	max_health = base_max_health + bonus
+	health_bar.max_value = max_health
+	health_bar.value = clampf(health_bar.value + delta, 1.0, max_health)
 
 
 func initiate_health(value: float) -> void:

@@ -22,7 +22,10 @@ Turn it on in one of two ways:
 While active: the main menu is skipped, the heart cannot die (no game over),
 Esc does not pause, waves start on their own after debug_auto_start_delay
 seconds, the round starts with debug_start_coins and Engine.time_scale is set
-to debug_time_scale. A "DEBUG" label is shown in the top left corner.
+to debug_time_scale. Upgrade card offers pick a random card on their own after
+debug_auto_pick_delay seconds (auto_pick_upgrades=false to choose by hand).
+A "DEBUG" label in the top left corner lists the upgrade cards taken.
+Keys: K kills all enemies, U opens an upgrade card offer at once.
 """
 
 extends Node
@@ -54,6 +57,8 @@ var debug_auto_start_waves: bool = true
 var debug_auto_start_delay: float = 2.0
 var debug_start_coins: int = 9990
 var debug_time_scale: float = 1.0
+var debug_auto_pick_upgrades: bool = true
+var debug_auto_pick_delay: float = 0.5
 
 
 func _ready() -> void:
@@ -91,6 +96,8 @@ func _load_debug_overrides() -> void:
 	debug_auto_start_delay = config.get_value("debug", "auto_start_delay", debug_auto_start_delay)
 	debug_start_coins = config.get_value("debug", "start_coins", debug_start_coins)
 	debug_time_scale = config.get_value("debug", "time_scale", debug_time_scale)
+	debug_auto_pick_upgrades = config.get_value("debug", "auto_pick_upgrades", debug_auto_pick_upgrades)
+	debug_auto_pick_delay = config.get_value("debug", "auto_pick_delay", debug_auto_pick_delay)
 
 
 func _skip_main_menu() -> void:
@@ -112,6 +119,14 @@ func is_pause_menu_disabled() -> bool:
 func get_auto_start_delay() -> float:
 	if debug_mode and debug_auto_start_waves:
 		return maxf(debug_auto_start_delay, 0.0)
+	return -1.0
+
+
+## Seconds until an upgrade offer picks a random card on its own, or -1 if the
+## player has to choose (normal game).
+func get_auto_pick_delay() -> float:
+	if debug_mode and debug_auto_pick_upgrades:
+		return maxf(debug_auto_pick_delay, 0.0)
 	return -1.0
 
 
