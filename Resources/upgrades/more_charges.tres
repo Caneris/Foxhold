@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_data")
 id = &"more_charges"
-title = "Mehr Ladungen"
-description = "+1 maximale Klickladung"
+title = "Extra Charge"
+description = "+1 max click charge"
 rarity = 1
 max_stacks = 3
 stat = &"max_click_charges"

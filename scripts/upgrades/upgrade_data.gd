@@ -57,11 +57,11 @@ func is_valid(stats: PlayerStats) -> bool:
 	return false
 
 
-## Display name of a rarity (German, shown on the cards)
+## Display name of a rarity (shown on the cards)
 static func get_rarity_name(value: Rarity) -> String:
 	match value:
 		Rarity.RARE:
-			return "Selten"
+			return "Rare"
 		Rarity.EPIC:
-			return "Episch"
-	return "Gewöhnlich"
+			return "Epic"
+	return "Common"

@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_data")
 id = &"build_discount"
-title = "Handwerkerrabatt"
-description = "Häuser und Mauern kosten 10 % weniger"
+title = "Builder's Discount"
+description = "Houses and walls cost 10% less"
 rarity = 1
 max_stacks = 3
 stat = &"build_cost_mult"

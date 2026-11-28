@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_data")
 id = &"worker_radius"
-title = "Weite Wege"
-description = "Arbeitsgebiet der Worker +40"
+title = "Wide Reach"
+description = "+40 worker work area"
 rarity = 0
 max_stacks = 3
 stat = &"worker_work_radius"

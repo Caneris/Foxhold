@@ -113,8 +113,8 @@ func _create_card(upgrade: UpgradeData) -> Button:
 	box.add_child(description)
 
 	var stacks : int = get_stacks.call(upgrade)
-	var stack_text := "Gewählt: %d/%d" % [stacks, upgrade.max_stacks] if upgrade.max_stacks > 0 \
-			else "Gewählt: %d" % stacks
+	var stack_text := "Taken: %d/%d" % [stacks, upgrade.max_stacks] if upgrade.max_stacks > 0 \
+			else "Taken: %d" % stacks
 	var stack_label := _make_label(stack_text, 22)
 	stack_label.modulate = Color(1, 1, 1, 0.7)
 	box.add_child(stack_label)

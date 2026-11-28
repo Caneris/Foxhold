@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_data")
 id = &"coin_value"
-title = "Goldgier"
-description = "Münzen sind 15 % mehr wert"
+title = "Gold Fever"
+description = "Coins are worth 15% more"
 rarity = 1
 max_stacks = 3
 stat = &"coin_value_mult"

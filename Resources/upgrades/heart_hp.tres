@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_data")
 id = &"heart_hp"
-title = "Starkes Herz"
-description = "+4 maximale Lebenspunkte des Herzens (heilt auch um 4)"
+title = "Strong Heart"
+description = "+4 max heart health (also heals 4)"
 rarity = 2
 max_stacks = 2
 stat = &"heart_max_health_bonus"

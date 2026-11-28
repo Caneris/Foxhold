@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_data")
 id = &"knight_damage"
-title = "Scharfe Klingen"
-description = "+20 % Schaden der Knights"
+title = "Sharp Blades"
+description = "+20% knight damage"
 rarity = 0
 max_stacks = 5
 stat = &"knight_damage_mult"

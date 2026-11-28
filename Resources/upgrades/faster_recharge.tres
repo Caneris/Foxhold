@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_data")
 id = &"faster_recharge"
-title = "Schnelles Nachladen"
-description = "Klickladungen laden 15 % schneller nach"
+title = "Quick Reload"
+description = "Click charges recharge 15% faster"
 rarity = 0
 max_stacks = 4
 stat = &"click_charge_time"

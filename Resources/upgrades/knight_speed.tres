@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_data")
 id = &"knight_speed"
-title = "Flinke Schwerter"
-description = "+15 % Angriffstempo der Knights"
+title = "Swift Swords"
+description = "+15% knight attack speed"
 rarity = 0
 max_stacks = 4
 stat = &"knight_attack_speed_mult"
