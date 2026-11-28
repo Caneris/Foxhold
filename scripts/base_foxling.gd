@@ -11,6 +11,9 @@ class_name BaseFoxling
 @export var max_fall_speed: float = 800.0
 
 var game_world: Node2D
+## cost_data item this foxling was bought as (set by the house, used for the
+## refund when the house is torn down)
+var item_type: String = ""
 
 # Home position (set on spawn)
 var home_position: Vector2

@@ -16,7 +16,6 @@ extends Resource
 	"Wall": 50,
 	"Upgrade_Wall": 30,
 	"Repair_Wall": 20,
-	"Tower": 40,
 	"Heal": 10,
 	"Destroy_Wall": 0,
 	"Destroy_House": 0,

@@ -14,7 +14,6 @@ base_costs = {
 "Knight_Foxling": 20,
 "Repair_Wall": 20,
 "Thrower_Foxling": 30,
-"Tower": 40,
 "Upgrade_Wall": 30,
 "Wall": 50,
 "Worker_Foxling": 30

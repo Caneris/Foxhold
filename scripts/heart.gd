@@ -23,7 +23,6 @@ var focused: bool = false
 
 var menu_item_ids = {
 	"House": 0,
-	"Tower": 1,
 	"Wall": 2,
 	"Heal": 3,
 	"Click_Upgrade": 4
@@ -32,7 +31,6 @@ var menu_item_ids = {
 # filled by main (cost_data.tres)
 var menu_item_costs = {
 	0: 0, # House cost
-	1: 0, # Tower cost
 	2: 0, # Wall cost
 	3: 0, # Heal cost
 	4: 0  # Click damage upgrade cost
@@ -57,7 +55,6 @@ func _ready() -> void:
 
 	
 	# build_house_button.pressed.connect(func(): _create_item(menu_item_costs[0], "House"))
-	# build_tower_button.pressed.connect(func(): _create_item(menu_item_costs[1], "Tower"))
 	# build_wall_button.pressed.connect(func(): _create_item(menu_item_costs[2], "Wall"))
 
 
@@ -105,8 +102,6 @@ func _on_menu_item_selected(id: int) -> void:
 	match id:
 		0:
 			_create_item(cost, "House")
-		1:
-			_create_item(cost, "Tower")
 		2:
 			_create_item(cost, "Wall")
 		3:

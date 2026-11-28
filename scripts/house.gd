@@ -6,12 +6,14 @@ var house_id : int
 var n_foxlings : int = 0
 var foxlings: Array = []
 var level : int = 1
-var paid_cost : int = 0
 var game_world : Node2D
 
 # id in the structures array in main.gd
 var structure_index : int = -1
 var focused: bool = false
+## True while this house is the building preview (being placed)
+var placing: bool = false
+var work_area_display: WorkAreaDisplay
 
 signal menu_item_selected(house_id, cost, menu_item_type)
 
@@ -47,6 +49,13 @@ var menu_item_costs = {
 func _ready() -> void:
 
 	input_event.connect(_on_house_input_event)
+
+	# work area of this house's workers (behind the house sprite)
+	work_area_display = WorkAreaDisplay.new()
+	work_area_display.name = "WorkAreaDisplay"
+	add_child(work_area_display)
+	move_child(work_area_display, 0)
+	_update_work_area_display()
 	update_foxling_number_label()
 
 	update_costs()
@@ -72,11 +81,23 @@ func set_focused(is_focused: bool) -> void:
 		return  # No change, skip animation
 
 	focused = is_focused
+	_update_work_area_display()
 
 	if focused:
 		show_outline()
 	else:
 		hide_outline()
+
+
+## Called by main while this house is the building preview
+func set_placing(is_placing: bool) -> void:
+	placing = is_placing
+	_update_work_area_display()
+
+
+func _update_work_area_display() -> void:
+	if work_area_display:
+		work_area_display.visible = focused or placing
 
 
 func _set_outline_thickness(thickness: float) -> void:
@@ -138,6 +159,7 @@ func _spawn_foxling(type : String) -> void:
 		return
 	
 	var foxling : CharacterBody2D = foxling_scenes[type].instantiate()
+	foxling.item_type = type
 	foxling.game_world = game_world
 	foxling.global_position = global_position + Vector2(0, -50)  # Spawn
 	# get_tree().current_scene.add_child(foxling)
@@ -149,6 +171,19 @@ func _spawn_foxling(type : String) -> void:
 		foxling.coin_deposited.connect(main_scene._coin_entered_heart)
 
 	update_foxling_number_label()
+
+
+## cost_data items refunded when this house is torn down: the house, its
+## upgrades and its foxlings
+func get_refund_items() -> Array[String]:
+	var items : Array[String] = ["House"]
+	for i in level - 1:
+		items.append("House_Upgrade")
+	for foxling in foxlings:
+		if is_instance_valid(foxling) and not foxling.is_queued_for_deletion() \
+				and foxling.item_type != "":
+			items.append(foxling.item_type)
+	return items
 
 
 func update_foxling_number_label() -> void:

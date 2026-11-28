@@ -26,14 +26,12 @@ var action_buttons: Dictionary = {}
 
 # Heart Menu Buttons
 @onready var build_house_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer/BuildHouseButton
-@onready var build_tower_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer3/BuildTowerButton
 @onready var build_wall_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer2/BuildWallButton
 @onready var heal_heart_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer4/HealHeartButton
 @onready var click_upgrade_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer5/ClickUpgradeButton
 
 # Heart menu cost labels
 @onready var build_house_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer/HBoxContainer/Label
-@onready var build_tower_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer3/HBoxContainer/Label
 @onready var build_wall_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer2/HBoxContainer/Label
 @onready var heal_heart_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer4/HBoxContainer/Label
 @onready var click_upgrade_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer5/HBoxContainer/Label
@@ -54,7 +52,6 @@ var action_buttons: Dictionary = {}
 
 # 	# Connect button signals
 # 	build_house_button.pressed.connect(_on_build_house_button_pressed)
-# 	build_tower_button.pressed.connect(_on_build_tower_button_pressed)
 # 	build_wall_button.pressed.connect(_on_build_wall_button_pressed)
 
 func _ready() -> void:
@@ -67,7 +64,6 @@ func _ready() -> void:
 		"House_Destroy": destroy_house_button,
 		# Heart action buttons
 		"House": build_house_button,
-		"Tower": build_tower_button,
 		"Wall": build_wall_button,
 		"Heal": heal_heart_button,
 		"Click_Upgrade": click_upgrade_button,

@@ -1,16 +1,20 @@
 extends BaseFoxling
 class_name WorkerFoxling
-## Worker foxling - economy and repair. Priorities:
-## 1. a carried coin is always brought to the heart first
-## 2. damaged structures are repaired (heart first, then the nearest wall in range)
-## 3. coins in range are collected
-## 4. otherwise return home / patrol
+## Worker foxling - economy and repair, inside a fixed work area around its
+## house (home_position.x ± GameManager.player_stats.worker_work_radius,
+## horizontal only). Everything outside the work area is ignored. Priorities:
+## 1. a carried coin is always brought to the heart first (wherever it is)
+## 2. the heart is repaired, if its center is in the work area
+## 3. the nearest damaged wall in the work area is repaired
+## 4. the nearest coin in the work area is collected
+## 5. otherwise return home / patrol
 ## Repairing is free but slow (heal_percentage every heal_cooldown seconds).
 
 signal coin_deposited(coin)
 
-# Detection (one area sees coins, walls and the heart)
-@export var detection_radius: float = 50.0
+## Patrol radius as a share of the work area radius (so idle workers walk
+## further when the work area grows; replaces the scene's patrol_radius)
+@export_range(0.0, 1.0) var patrol_fraction: float = 0.8
 ## Horizontal distance to the heart's center at which a carried coin is deposited
 @export var deposit_distance: float = 30.0
 
@@ -20,8 +24,6 @@ signal coin_deposited(coin)
 ## Horizontal distance to a structure's center at which repairing starts
 @export var heal_range: float = 70.0
 
-@onready var detection_area: Area2D = $DetectionArea
-@onready var detection_shape: CollisionShape2D = $DetectionArea/CollisionShape2D
 @onready var coin_position: Marker2D = $CoinPosition
 
 enum State { IDLE, MOVING_TO_COIN, CARRYING_COIN, MOVING_TO_STRUCTURE, REPAIRING, RETURNING_HOME }
@@ -30,11 +32,9 @@ var current_state: State = State.IDLE
 # Coin tracking
 var current_coin: RigidBody2D = null
 var carried_coin: RigidBody2D = null
-var available_coins: Array = []
 
 # Structure tracking
 var current_target: Node2D = null
-var available_structures: Array = []
 var heart_reference: Node2D = null
 var heal_timer: float = 0.0
 
@@ -45,17 +45,16 @@ const CLAIM_META := &"claimed_by_worker"
 
 func _on_foxling_ready() -> void:
 	heart_reference = get_tree().current_scene.get_node("%Heart")
-
-	detection_shape.shape.radius = detection_radius
-	detection_area.body_entered.connect(_on_detection_area_body_entered)
-	detection_area.body_exited.connect(_on_detection_area_body_exited)
-	detection_area.area_entered.connect(_on_detection_area_area_entered)
-	detection_area.area_exited.connect(_on_detection_area_area_exited)
-
 	add_to_group("workers")
+	# first patrol already follows the work area (base _ready used the scene value)
+	patrol_radius = get_work_radius() * patrol_fraction
+	current_patrol_radius = patrol_radius * randf_range(0.95, 1.05)
 
 
 func _process_state(delta: float) -> void:
+	# follows the work area (upgrades apply at once, patrol() picks it up at
+	# its next turn)
+	patrol_radius = get_work_radius() * patrol_fraction
 	match current_state:
 		State.IDLE:
 			_state_idle(delta)
@@ -69,6 +68,19 @@ func _process_state(delta: float) -> void:
 			_state_repairing(delta)
 		State.RETURNING_HOME:
 			_state_returning_home(delta)
+
+
+# --- Work area ----------------------------------------------------------------
+
+## Radius of the work area, read every time (upgrades apply at once)
+static func get_work_radius() -> float:
+	return maxf(GameManager.player_stats.worker_work_radius, 0.0)
+
+
+## Whether a point lies in this worker's work area (around its house: the
+## worker is spawned above the house, so home_position.x is the house's x)
+func is_in_work_area(point: Vector2) -> bool:
+	return absf(point.x - home_position.x) <= get_work_radius()
 
 
 # --- States -------------------------------------------------------------------
@@ -91,10 +103,10 @@ func _state_moving_to_coin(delta: float) -> void:
 		return
 
 	if not _is_coin_available(current_coin):
-		# taken by the player / another worker, or gone
-		available_coins.erase(current_coin)
+		# taken by the player / another worker, gone, or rolled out of the area
 		_release_coin()
-		_go_home()
+		if not _choose_task():
+			_go_home()
 		return
 
 	move_towards(current_coin.global_position, delta)
@@ -121,7 +133,8 @@ func _state_moving_to_structure(delta: float) -> void:
 	var target := _find_damaged_structure()
 	if target == null:
 		current_target = null
-		_go_home()
+		if not _choose_task():
+			_go_home()
 		return
 	current_target = target
 
@@ -136,8 +149,9 @@ func _state_repairing(delta: float) -> void:
 	velocity.x = 0
 	move_and_slide()
 
-	if not _is_damaged_structure(current_target):
-		# repaired, or removed while we worked: look for the next task
+	# repaired, removed, or the heart (higher priority) got damaged meanwhile
+	var target := _find_damaged_structure()
+	if target != current_target:
 		current_target = null
 		if not _choose_task():
 			_go_home()
@@ -151,7 +165,7 @@ func _state_repairing(delta: float) -> void:
 
 # --- Decisions ----------------------------------------------------------------
 
-## Picks the most important task (repair before coins). Returns true if one was found.
+## Picks the most important task. Returns true if one was found.
 func _choose_task() -> bool:
 	if carried_coin != null:
 		current_state = State.CARRYING_COIN
@@ -189,26 +203,29 @@ func _go_home() -> void:
 
 # --- Structures ---------------------------------------------------------------
 
-## Heart first (like the builder before: wherever it is), then the nearest
-## damaged wall in range
+## The heart if it is damaged and in the work area, else the nearest damaged
+## wall in the work area (null if there is nothing to repair)
 func _find_damaged_structure() -> Node2D:
-	if _is_damaged_structure(heart_reference):
+	if _is_repairable(heart_reference):
 		return heart_reference
 
 	var nearest: Node2D = null
 	var shortest_distance: float = INF
-	for structure in available_structures:
-		if not _is_damaged_structure(structure):
+	for wall in get_tree().get_nodes_in_group("walls"):
+		if not _is_repairable(wall):
 			continue
-		var distance := global_position.distance_to(structure.global_position)
+		var distance := horizontal_distance_to(wall.global_position)
 		if distance < shortest_distance:
 			shortest_distance = distance
-			nearest = structure
+			nearest = wall
 	return nearest
 
 
-func _is_damaged_structure(target: Node2D) -> bool:
+## Damaged, still there and inside the work area
+func _is_repairable(target: Node2D) -> bool:
 	if target == null or not is_instance_valid(target) or target.is_queued_for_deletion():
+		return false
+	if not is_in_work_area(target.global_position):
 		return false
 	if target.has_node("%HealthBar"):
 		return target.get_node("%HealthBar").value < target.max_health
@@ -216,7 +233,7 @@ func _is_damaged_structure(target: Node2D) -> bool:
 
 
 func _apply_heal() -> void:
-	if not _is_damaged_structure(current_target):
+	if not _is_repairable(current_target):
 		return
 	var heal_amount := maxi(roundi(current_target.max_health * heal_percentage), 1)
 	if current_target.has_method("heal"):
@@ -230,7 +247,7 @@ func _apply_heal() -> void:
 func _find_nearest_coin() -> RigidBody2D:
 	var nearest: RigidBody2D = null
 	var shortest_distance: float = INF
-	for coin in available_coins:
+	for coin in get_tree().get_nodes_in_group("coin"):
 		if not _is_coin_available(coin):
 			continue
 		var distance := global_position.distance_to(coin.global_position)
@@ -240,12 +257,15 @@ func _find_nearest_coin() -> RigidBody2D:
 	return nearest
 
 
-## A coin can be picked up if it still exists, nobody holds it (carried and
-## dragged coins are frozen) and no other worker is already walking to it.
+## A coin can be picked up if it still exists, lies in the work area, nobody
+## holds it (carried and dragged coins are frozen) and no other worker is
+## already walking to it.
 func _is_coin_available(coin) -> bool:
 	if coin == null or not is_instance_valid(coin) or not coin.is_inside_tree():
 		return false
 	if coin.is_queued_for_deletion() or coin.freeze or coin.get_parent() is BaseFoxling:
+		return false
+	if not is_in_work_area(coin.global_position):
 		return false
 	if coin.has_meta(CLAIM_META):
 		var claimer = coin.get_meta(CLAIM_META)
@@ -265,7 +285,6 @@ func _pick_up_coin(coin: RigidBody2D) -> void:
 	if carried_coin != null or not _is_coin_available(coin):
 		return
 	_release_coin()
-	available_coins.erase(coin)
 	carried_coin = coin
 
 	# Disable physics on the coin, the player can't grab it out of our paws
@@ -293,40 +312,9 @@ func _deposit_coin() -> void:
 		_go_home()
 
 
-# --- Detection ----------------------------------------------------------------
-
-func _on_detection_area_body_entered(body: Node2D) -> void:
-	if body.is_in_group("coin"):
-		if body not in available_coins:
-			available_coins.append(body)
-	elif body.is_in_group("walls") and body not in available_structures:
-		available_structures.append(body)
-
-
-func _on_detection_area_body_exited(body: Node2D) -> void:
-	available_coins.erase(body)
-	available_structures.erase(body)
-	# a coin we walk to just left the range: _state_moving_to_coin keeps
-	# following it while it is still available (it might only be rolling)
-
-
-func _on_detection_area_area_entered(area: Area2D) -> void:
-	if area == heart_reference or area.is_in_group("heart") or area.is_in_group("walls"):
-		if area not in available_structures:
-			available_structures.append(area)
-
-
-func _on_detection_area_area_exited(area: Area2D) -> void:
-	available_structures.erase(area)
-	if area == current_target and area != heart_reference:
-		current_target = null
-		_go_home()
-
-
 func cleanup() -> void:
 	_release_coin()
 	current_target = null
-	available_structures.clear()
 	if carried_coin and is_instance_valid(carried_coin):
 		carried_coin.reparent(game_world)
 		carried_coin.freeze = false

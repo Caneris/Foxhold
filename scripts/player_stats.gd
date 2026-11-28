@@ -16,3 +16,9 @@ extends Resource
 @export_group("Thrower foxlings")
 ## 1 = (almost) always hits, 0 = very inaccurate
 @export_range(0.0, 1.0) var thrower_accuracy: float = 0.6
+
+@export_group("Worker foxlings")
+## Half width of a worker's work area around its house (horizontal). Workers
+## ignore damaged structures and coins outside of it. Kept small on purpose,
+## meant to grow with upgrades.
+@export var worker_work_radius: float = 100.0

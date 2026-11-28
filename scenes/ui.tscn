@@ -191,34 +191,6 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 texture = SubResource("AtlasTexture_wm3ai")
 
-[node name="VBoxContainer3" type="VBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection" unique_id=1096399407]
-layout_mode = 2
-size_flags_vertical = 4
-
-[node name="BuildTowerButton" type="Button" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer3" unique_id=742166990]
-texture_filter = 1
-custom_minimum_size = Vector2(60, 40)
-layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 4
-text = "Tower"
-
-[node name="HBoxContainer" type="HBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer3" unique_id=991645460]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-
-[node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer3/HBoxContainer" unique_id=1671874823]
-layout_mode = 2
-text = "2"
-
-[node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer3/HBoxContainer" unique_id=2027395948]
-custom_minimum_size = Vector2(40, 40)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-texture = SubResource("AtlasTexture_wm3ai")
-
 [node name="VBoxContainer4" type="VBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection" unique_id=849292978]
 layout_mode = 2
 size_flags_horizontal = 4

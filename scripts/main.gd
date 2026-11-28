@@ -42,7 +42,6 @@ var wall_array : Array[Area2D] = []
 var building_scenes = {
 	"House": preload("res://scenes/house.tscn"),
 	"Wall": preload("res://scenes/wall.tscn")
-	#"Tower": preload("res://scenes/tower.tscn"),
 	#"Wall": preload("res://scenes/wall.tscn")
 }
 
@@ -71,7 +70,7 @@ const PREVIEW_COLLISION_MASK: int = 16 | 32
 
 # focus variables and constants
 
-enum FocusType { HEART, HOUSE, WALL, TOWER }
+enum FocusType { HEART, HOUSE, WALL }
 var current_focus_type: FocusType = FocusType.HEART
 var focusable_structures: Array = []
 var old_focus_index: int = -1
@@ -88,7 +87,7 @@ var building_type : String = ""
 # cost data resource (single source: res://Resources/cost_data.tres)
 @export var cost_data: CostData
 # purchases per item in this round (cost_data key -> count). Prices grow with
-# it; it never goes down (dead foxlings or destroyed buildings keep counting).
+# it. Tearing a building down takes its purchases back (see _refund_items).
 var purchase_counts: Dictionary = {}
 
 # build phase: new buildings can only be placed between waves
@@ -98,7 +97,7 @@ var purchase_counts: Dictionary = {}
 ## Recruit foxlings while a wave is running
 @export var allow_recruit_during_wave: bool = true
 @export_group("")
-const BUILD_ACTIONS: Array[String] = ["House", "Wall", "Tower"]
+const BUILD_ACTIONS: Array[String] = ["House", "Wall"]
 const REPAIR_ACTIONS: Array[String] = ["Heal", "Wall_Repair"]
 # "Click_Upgrade" is in none of these lists: it can always be bought
 const RECRUIT_ACTIONS: Array[String] = ["Knight_Foxling", "Worker_Foxling", "Thrower_Foxling"]
@@ -345,10 +344,34 @@ func _register_purchase(item_name: String) -> void:
 	_update_all_cost_labels()
 
 
+## What tearing down these items gives back (without doing it). Every unit is
+## refunded at the price it would cost again after the take back, so tearing
+## down and rebuilding is always neutral, whichever unit it was.
+func get_refund(items: Array[String]) -> int:
+	return _refund_items(items, purchase_counts.duplicate())
+
+
+## Takes these purchases back (purchase counts go down, prices fall again) and
+## returns the refund. The caller adds the coins.
+func _take_back_purchases(items: Array[String]) -> int:
+	var refund := _refund_items(items, purchase_counts)
+	_update_all_cost_labels()
+	return refund
+
+
+func _refund_items(items: Array[String], counts: Dictionary) -> int:
+	var wave : int = maxi(enemy_spawner.wave_number, 1)
+	var refund : int = 0
+	for item_name in items:
+		var n : int = maxi(counts.get(item_name, 0) - 1, 0)
+		counts[item_name] = n
+		refund += cost_data.get_cost(item_name, wave, n)
+	return refund
+
+
 func _apply_costs() -> void:
 	# update heart costs
 	heart.menu_item_costs[0] = get_item_cost("House")
-	heart.menu_item_costs[1] = get_item_cost("Tower")
 	heart.menu_item_costs[2] = get_item_cost("Wall")
 	heart.menu_item_costs[3] = get_item_cost("Heal")
 	heart.menu_item_costs[4] = get_item_cost("Click_Upgrade")
@@ -363,18 +386,19 @@ func _update_all_cost_labels() -> void:
 	_update_heart_cost_labels()
 	_update_house_cost_labels()
 	_update_wall_cost_labels()
+	# refunds shown on the destroy buttons change with every purchase
+	update_focused_house_labels()
+	update_focused_wall_labels()
 
 
 func _update_heart_cost_labels() -> void:
 	print("Updating heart cost labels")
 	# Update heart action section cost labels
 	var house_cost = heart.menu_item_costs[0]
-	var tower_cost = heart.menu_item_costs[1]
 	var wall_cost = heart.menu_item_costs[2]
 	var heal_cost = heart.menu_item_costs[3]
 
 	ui.build_house_cost_label.text = str(house_cost)
-	ui.build_tower_cost_label.text = str(tower_cost)
 	ui.build_wall_cost_label.text = str(wall_cost)
 	ui.heal_heart_cost_label.text = str(heal_cost)
 	ui.click_upgrade_cost_label.text = str(heart.menu_item_costs[4])
@@ -487,6 +511,8 @@ func _create_building_preview():
 	building_preview.modulate = preview_normal_color
 	game_world.add_child(building_preview)
 	building_preview.position.y = house_floor_y
+	if building_type == "House":
+		building_preview.set_placing(true) # show the workers' work area
 	# Disable UI so buttons cannot be clicked while preview is active
 	_set_ui_interactable(false)
 	# Connect area signals for overlap detection
@@ -521,6 +547,7 @@ func _place_building() -> void:
 		building_preview.get_node("Sprite2D").modulate = Color(1, 1, 1, 1)
 		
 		if building_type == "House":
+			building_preview.set_placing(false)
 			building_preview.house_id = n_house
 			house_array.append(building_preview)
 			building_preview.menu_item_selected.connect(_selected_house_menu_item)
@@ -529,7 +556,6 @@ func _place_building() -> void:
 			building_preview.global_position = final_global_position
 			building_preview.collision_layer = 16 # to not collide with enemies
 			building_preview.collision_mask = 17
-			building_preview.paid_cost = pending_build_cost
 			building_preview.game_world = %GameWorld
 			n_house += 1
 		elif building_type == "Wall":
@@ -541,7 +567,6 @@ func _place_building() -> void:
 			building_preview.global_position = final_global_position
 			building_preview.collision_layer = 32 # to not collide with enemies
 			building_preview.collision_mask = 4
-			building_preview.paid_cost = pending_build_cost
 			n_wall += 1
 
 		# get animatedsprite2d node from building preview
@@ -647,8 +672,6 @@ func _focus_structure_at_index(index: int) -> void:
 		set_focus(FocusType.HEART, index)
 	elif structure.is_in_group("house"):
 		set_focus(FocusType.HOUSE, index)
-	elif structure.is_in_group("tower"):
-		set_focus(FocusType.TOWER, index)  # when you add towers
 	elif structure.is_in_group("wall"):
 		set_focus(FocusType.WALL, index)    # when you add walls
 
@@ -719,8 +742,9 @@ func _selected_wall_menu_item(wall_id: int, cost: int, menu_item_type: String) -
 	match menu_item_type:
 		"Wall_Destroy":
 			var wall = wall_array[wall_id]
-			var health_ratio : float = float(wall.health_bar.value) / float(wall.max_health)
-			var refund : int = int(health_ratio * float(wall.paid_cost))
+			# a damaged wall gives back less (no free repair by rebuilding)
+			var health_ratio : float = wall.get_health_ratio()
+			var refund : int = int(health_ratio * _take_back_purchases(wall.get_refund_items()))
 			update_coin_count(refund)
 			wall.destroy()
 			wall_array.erase(wall)
@@ -745,9 +769,12 @@ func update_focused_wall_labels():
 	if current_focus_type != FocusType.WALL:
 		return
 
+	if current_focus_index < 0 or current_focus_index >= focusable_structures.size():
+		return
 	var wall = focusable_structures[current_focus_index]
-	var health_ratio = float(wall.health_bar.value) / float(wall.max_health)
-	var refund = int(health_ratio * wall.paid_cost)
+	if not is_instance_valid(wall) or wall.is_queued_for_deletion() or not wall.has_method("get_refund_items"):
+		return
+	var refund = int(wall.get_health_ratio() * get_refund(wall.get_refund_items()))
 
 	ui.destroy_wall_cost_label.text = str(refund)
 
@@ -755,8 +782,12 @@ func update_focused_wall_labels():
 func update_focused_house_labels():
 	if current_focus_type != FocusType.HOUSE:
 		return
+	if current_focus_index < 0 or current_focus_index >= focusable_structures.size():
+		return
 	var house = focusable_structures[current_focus_index]
-	var refund = house.paid_cost
+	if not is_instance_valid(house) or house.is_queued_for_deletion() or not house.has_method("get_refund_items"):
+		return
+	var refund = get_refund(house.get_refund_items())
 	ui.destroy_house_cost_label.text = str(refund)
 
 
@@ -779,8 +810,6 @@ func _create_item(cost: int, type: String) -> void:
 				update_coin_count(-cost)
 				pending_build_cost = cost
 				_create_building_preview()
-		"Tower":
-			pass
 		"Wall":
 			if coin_count >= cost:
 				building_mode = true
@@ -824,7 +853,8 @@ func _create_house_item(house_id : int, cost: int, type: String) -> void:
 			else:
 				print("Not enough coins or max foxlings reached!")
 		"House_Destroy":
-			var refund : int = house.paid_cost
+			# house, its upgrades and its foxlings
+			var refund : int = _take_back_purchases(house.get_refund_items())
 			update_coin_count(refund)
 			house.destroy()
 			house_array.erase(house)

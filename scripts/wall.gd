@@ -4,7 +4,6 @@ extends Area2D
 var wall_id : int
 var structure_index : int = -1
 var focused: bool = false
-var paid_cost : int = 0
 
 @export var max_health: int = 100
 @export var repair_perc: float = 0.25
@@ -143,6 +142,16 @@ func _set_destroyed(destroyed: bool):
 		$Sprite2D.play("destroyed")
 	else:
 		$Sprite2D.play("default")  # or "intact"/"normal"
+
+
+## cost_data items refunded when this wall is torn down
+func get_refund_items() -> Array[String]:
+	return ["Wall"]
+
+
+## 0..1, scales the refund when the wall is torn down
+func get_health_ratio() -> float:
+	return clampf(float(health_bar.value) / float(max_health), 0.0, 1.0)
 
 
 func repair(amount: int):
