@@ -1,10 +1,6 @@
-[gd_resource type="Resource" script_class="PlayerStats" format=3]
+[gd_resource type="Resource" script_class="PlayerStats" format=3 uid="uid://bqw8vn232s0xp"]
 
-[ext_resource type="Script" path="res://scripts/player_stats.gd" id="1_stats"]
+[ext_resource type="Script" uid="uid://btbjjpdqisndv" path="res://scripts/player_stats.gd" id="1_stats"]
 
 [resource]
 script = ExtResource("1_stats")
-click_damage = 3
-max_click_charges = 5
-click_charge_time = 0.8
-thrower_accuracy = 0.6

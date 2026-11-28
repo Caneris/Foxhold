@@ -461,14 +461,13 @@ texture = SubResource("AtlasTexture_wm3ai")
 layout_mode = 2
 size_flags_vertical = 4
 
-[node name="RecruitCollectorButton" type="Button" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer3" unique_id=976264038]
+[node name="RecruitWorkerButton" type="Button" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer3" unique_id=976264038]
 texture_filter = 1
 custom_minimum_size = Vector2(60, 40)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 4
-text = "Runner
-"
+text = "Worker"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer3" unique_id=1148684474]
 layout_mode = 2
@@ -481,36 +480,6 @@ size_flags_vertical = 8
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer3/HBoxContainer" unique_id=807007102]
-custom_minimum_size = Vector2(40, 40)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-texture = SubResource("AtlasTexture_wm3ai")
-
-[node name="VBoxContainer5" type="VBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection" unique_id=965881436]
-layout_mode = 2
-size_flags_vertical = 4
-
-[node name="RecruitBuilderButton" type="Button" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer5" unique_id=1107416548]
-texture_filter = 1
-custom_minimum_size = Vector2(60, 40)
-layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 4
-text = "Builder
-"
-
-[node name="HBoxContainer" type="HBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer5" unique_id=2080074262]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-
-[node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer5/HBoxContainer" unique_id=1110440473]
-layout_mode = 2
-size_flags_vertical = 8
-text = "2"
-
-[node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer5/HBoxContainer" unique_id=16064439]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_horizontal = 4

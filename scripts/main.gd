@@ -94,14 +94,14 @@ var purchase_counts: Dictionary = {}
 # build phase: new buildings can only be placed between waves
 @export_group("Build phase")
 ## Heal the heart / repair walls while a wave is running
-@export var allow_repair_during_wave: bool = true
+@export var allow_repair_during_wave: bool = false
 ## Recruit foxlings while a wave is running
 @export var allow_recruit_during_wave: bool = true
 @export_group("")
 const BUILD_ACTIONS: Array[String] = ["House", "Wall", "Tower"]
 const REPAIR_ACTIONS: Array[String] = ["Heal", "Wall_Repair"]
 # "Click_Upgrade" is in none of these lists: it can always be bought
-const RECRUIT_ACTIONS: Array[String] = ["Knight_Foxling", "Collector_Foxling", "Builder_Foxling", "Thrower_Foxling"]
+const RECRUIT_ACTIONS: Array[String] = ["Knight_Foxling", "Worker_Foxling", "Thrower_Foxling"]
 # counts the build phases, so a debug auto start timer of an old phase is ignored
 var _build_phase_id: int = 0
 
@@ -387,19 +387,16 @@ func _update_house_cost_labels() -> void:
 	
 	var upgrade_cost = house_array[0].menu_item_costs[0]
 	var knight_cost = house_array[0].menu_item_costs[1]
-	var collector_cost = house_array[0].menu_item_costs[2]
-	var builder_cost = house_array[0].menu_item_costs[4]
+	var worker_cost = house_array[0].menu_item_costs[2]
 	var thrower_cost = house_array[0].menu_item_costs[5]
 
 	# Assuming you have Label nodes for each cost in the UI
 	var upgrade_cost_label: Label = ui.upgrade_house_cost_label
 	var knight_cost_label: Label = ui.recruit_knight_cost_label
-	var collector_cost_label: Label = ui.recruit_collector_cost_label
 
 	upgrade_cost_label.text = str(upgrade_cost)
 	knight_cost_label.text = str(knight_cost)
-	collector_cost_label.text = str(collector_cost)
-	ui.recruit_builder_cost_label.text = str(builder_cost)
+	ui.recruit_worker_cost_label.text = str(worker_cost)
 	ui.recruit_thrower_cost_label.text = str(thrower_cost)
 
 
@@ -679,12 +676,15 @@ func try_use_click_charge() -> bool:
 
 func _on_item_clicked(item: RigidBody2D) -> void:
 	if !dragged_item:
-		if click_charges.item_pickup_costs_charge and not click_charges.try_use():
+		# picking up only costs a charge while a wave runs (charges are only
+		# scarce then; cleaning up in the build phase stays free)
+		if click_charges.item_pickup_costs_charge and enemy_spawner.wave_in_progress \
+				and not click_charges.try_use():
 			return
 		item.pick_up()
 		dragged_item = item
 
-## Coins dragged into the heart and coins delivered by collector foxlings
+## Coins dragged into the heart and coins delivered by worker foxlings
 func _coin_entered_heart(coin: RigidBody2D) -> void:
 	# a coin may only count once (e.g. it touches the heart again this frame)
 	if coin.is_queued_for_deletion():
@@ -816,7 +816,7 @@ func _create_house_item(house_id : int, cost: int, type: String) -> void:
 				_register_purchase("House_Upgrade")
 			else:
 				print("Not enough coins to upgrade house!")
-		"Knight_Foxling", "Collector_Foxling", "Builder_Foxling", "Thrower_Foxling":
+		"Knight_Foxling", "Worker_Foxling", "Thrower_Foxling":
 			if coin_count >= cost and house.n_foxlings < house.max_foxlings:
 				update_coin_count(-cost)
 				house._spawn_foxling(type)

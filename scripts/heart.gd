@@ -122,7 +122,7 @@ func heal_heart() -> void:
 	heal(int(heal_amount))
 
 
-## Heal the heart by a specific amount (used by Builder foxlings)
+## Heal the heart by a specific amount (used by Worker foxlings)
 func heal(amount: int) -> void:
 	health_bar.value = min(health_bar.value + amount, max_health)
 	# Flash green to indicate healing

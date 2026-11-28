@@ -19,16 +19,9 @@ signal menu_item_selected(house_id, cost, menu_item_type)
 @onready var shader_material : ShaderMaterial = $Sprite2D.material
 @onready var foxling_number_label : Label = $FoxlingNumberLabel
 
-#@export var foxling_scenes = {
-	#"Knight_Foxling": preload("res://scenes/knight_foxling.tscn"),
-	#"Collector_Foxling": preload("res://scenes/collector_foxling.tscn")
-#}
-
-
 var foxling_scenes = {
 	"Knight_Foxling": preload("res://scenes/knight_foxling.tscn"),
-	"Collector_Foxling": preload("res://scenes/collector_foxling.tscn"),
-	"Builder_Foxling": preload("res://scenes/builder_foxling.tscn"),
+	"Worker_Foxling": preload("res://scenes/worker_foxling.tscn"),
 	"Thrower_Foxling": preload("res://scenes/thrower_foxling.tscn")
 }
 
@@ -36,9 +29,8 @@ var foxling_scenes = {
 var menu_item_ids = {
 	"House_Upgrade": 0,
 	"Knight_Foxling": 1,
-	"Collector_Foxling": 2,
+	"Worker_Foxling": 2,
 	"House_Destroy": 3,
-	"Builder_Foxling": 4,
 	"Thrower_Foxling": 5
 }
 
@@ -46,9 +38,8 @@ var menu_item_ids = {
 var menu_item_costs = {
 	0: 0,  # House Upgrade cost
 	1: 0,  # Knight Foxling cost
-	2: 0,  # Collector Foxling cost
+	2: 0,  # Worker Foxling cost
 	3: 0,  # House Destroy cost
-	4: 0,  # Builder Foxling cost
 	5: 0   # Thrower Foxling cost
 }
 
@@ -65,8 +56,7 @@ func _ready() -> void:
 func update_costs() -> void:
 	menu_item_costs[0] = main_scene.get_item_cost("House_Upgrade")
 	menu_item_costs[1] = main_scene.get_item_cost("Knight_Foxling")
-	menu_item_costs[2] = main_scene.get_item_cost("Collector_Foxling")
-	menu_item_costs[4] = main_scene.get_item_cost("Builder_Foxling")
+	menu_item_costs[2] = main_scene.get_item_cost("Worker_Foxling")
 	menu_item_costs[5] = main_scene.get_item_cost("Thrower_Foxling")
 
 
@@ -123,7 +113,7 @@ func _on_menu_item_selected(id: int) -> void:
 		1:
 			menu_item_selected.emit(house_id, cost, "Knight_Foxling")
 		2:
-			menu_item_selected.emit(house_id, cost, "Collector_Foxling")
+			menu_item_selected.emit(house_id, cost, "Worker_Foxling")
 
 
 
@@ -131,7 +121,7 @@ func _on_menu_item_selected(id: int) -> void:
 # func _create_item(type: String) -> void:
 # 	match type:
 # 		"House_Upgrade" : _upgrade_house()
-# 		"Knight_Foxling", "Collector_Foxling": _spawn_foxling(type) 
+# 		"Knight_Foxling", "Worker_Foxling": _spawn_foxling(type) 
 
 
 func _upgrade_house() -> void:
@@ -155,7 +145,7 @@ func _spawn_foxling(type : String) -> void:
 	foxlings.append(foxling)
 	n_foxlings += 1
 
-	if type == "Collector_Foxling":
+	if type == "Worker_Foxling":
 		foxling.coin_deposited.connect(main_scene._coin_entered_heart)
 
 	update_foxling_number_label()

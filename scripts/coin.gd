@@ -14,6 +14,13 @@ var drag_offset := Vector2.ZERO
 ## dropped it, see coin_value on the enemies)
 @export var value : int = 1
 
+## Seconds until the coin disappears (0 = never). It blinks during the last
+## blink_time seconds. The time stands still while the coin is carried by a
+## worker or dragged by the player (both freeze it).
+@export var lifetime : float = 0.0
+@export var blink_time : float = 2.0
+var _time_left : float = 0.0
+
 @export var max_throw_speed : float = 150.0
 @export var min_throw_speed : float = 100.0
 
@@ -21,11 +28,28 @@ func _ready() -> void:
 	input_pickable = true
 	continuous_cd = RigidBody2D.CCD_MODE_CAST_SHAPE
 	freeze_mode = RigidBody2D.FREEZE_MODE_KINEMATIC
+	_time_left = lifetime
 
 func _input_event(viewport: Viewport, event: InputEvent, shape_idx: int) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.is_pressed():
 			clicked.emit(self)
+
+func _process(delta: float) -> void:
+	if lifetime <= 0.0:
+		return
+	if freeze or get_parent() is BaseFoxling: # held: no ageing, fully visible
+		modulate.a = 1.0
+		return
+	_time_left -= delta
+	if _time_left <= 0.0:
+		queue_free()
+	elif _time_left < blink_time:
+		# blink faster towards the end
+		var speed : float = lerpf(4.0, 12.0, 1.0 - _time_left / blink_time)
+		modulate.a = 0.25 if fmod(_time_left * speed, 1.0) < 0.5 else 1.0
+	else:
+		modulate.a = 1.0
 
 func _physics_process(delta: float) -> void:
 	if dragging:

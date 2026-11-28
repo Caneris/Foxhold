@@ -149,7 +149,7 @@ func repair(amount: int):
 	heal(amount)
 
 
-## Heal the wall by a specific amount (used by Builder foxlings)
+## Heal the wall by a specific amount (used by Worker foxlings)
 func heal(amount: int) -> void:
 	health_bar.value = min(health_bar.value + amount, max_health)
 

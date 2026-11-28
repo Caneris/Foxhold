@@ -10,8 +10,7 @@ extends Resource
 @export var base_costs : Dictionary = {
 	"House": 30,
 	"Knight_Foxling": 20,
-	"Collector_Foxling": 20,
-	"Builder_Foxling": 30,
+	"Worker_Foxling": 30,
 	"Thrower_Foxling": 30,
 	"House_Upgrade": 30,
 	"Wall": 50,

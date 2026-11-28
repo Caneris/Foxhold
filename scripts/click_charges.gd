@@ -10,8 +10,9 @@ signal charges_changed(current: int, maximum: int)
 ## A click was made without a charge left (for feedback)
 signal charge_denied
 
-## Also let clicks on items (coins) cost a charge. Off: only attacks cost.
-@export var item_pickup_costs_charge: bool = false
+## Also let clicks on items (coins) cost a charge while a wave runs (in the
+## build phase picking up is always free). Off: only attacks cost.
+@export var item_pickup_costs_charge: bool = true
 
 var charges: int = 0
 ## Seconds the next charge has already been recharging

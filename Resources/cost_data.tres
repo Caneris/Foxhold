@@ -5,9 +5,7 @@
 [resource]
 script = ExtResource("1_ot1xr")
 base_costs = {
-"Builder_Foxling": 30,
 "Click_Upgrade": 40,
-"Collector_Foxling": 20,
 "Destroy_House": 0,
 "Destroy_Wall": 0,
 "Heal": 10,
@@ -18,7 +16,8 @@ base_costs = {
 "Thrower_Foxling": 30,
 "Tower": 40,
 "Upgrade_Wall": 30,
-"Wall": 50
+"Wall": 50,
+"Worker_Foxling": 30
 }
 inflation_rate = 0.0
 count_growth = 0.25
