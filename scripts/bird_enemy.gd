@@ -15,7 +15,7 @@ enum State { ASCENDING, PATROLLING, ATTACKING }
 @export var poop_threshold: float = 30.0
 
 # Health (the spawner raises max_health with the wave, see hp_growth_rate)
-@export var max_health: int = 5
+@export var max_health: int = 8
 ## Factor on the player's click damage (PlayerStats.click_damage) for this enemy type
 @export var click_damage_multiplier: float = 1.0
 

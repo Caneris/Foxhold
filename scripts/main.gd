@@ -573,10 +573,13 @@ func get_item_cost(item_name: String) -> int:
 func _get_cost(item_name: String, n_bought: int) -> int:
 	# before the first wave (build phase, wave_number 0) the base costs apply
 	var wave : int = maxi(enemy_spawner.wave_number, 1)
-	var growth_mult : float = 1.0
-	if item_name == "Knight_Foxling":
-		growth_mult = GameManager.player_stats.knight_cost_growth_mult
-	var cost : int = cost_data.get_cost(item_name, wave, n_bought, growth_mult)
+	# Fox Factory: the knight price stays at the count frozen when the card was
+	# taken. mini, not the frozen count itself: after tearing knights down below
+	# it, rebuilding them costs (and refunds) what they cost before.
+	var frozen_at : int = GameManager.player_stats.knight_price_frozen_at
+	if item_name == "Knight_Foxling" and frozen_at >= 0:
+		n_bought = mini(n_bought, frozen_at)
+	var cost : int = cost_data.get_cost(item_name, wave, n_bought)
 	if item_name in BUILD_COST_MULT_ITEMS:
 		cost = ceili(cost * GameManager.player_stats.build_cost_mult)
 	return cost

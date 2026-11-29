@@ -1,14 +1,13 @@
 [gd_resource type="Resource" script_class="UpgradeData" format=3]
 
 [ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/upgrades/effects/fox_factory_effect.gd" id="2_effect"]
 
 [resource]
 script = ExtResource("1_data")
 id = &"fox_factory"
 title = "Fox Factory"
-description = "Knights no longer get more expensive"
+description = "Knight prices stop rising"
 rarity = 2
 max_stacks = 1
-stat = &"knight_cost_growth_mult"
-operation = 1
-amount = 0.0
+effect_script = ExtResource("2_effect")

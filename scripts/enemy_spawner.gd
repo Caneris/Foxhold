@@ -30,13 +30,13 @@ var n_spawned : int = 0
 @export_group("Difficulty")
 ## Number of enemies in wave 1
 @export var n_base : int = 3
-## More enemies per wave (0.11 = +11 %). Mainly sets the wave length (and the
+## More enemies per wave (0.12 = +12 %). Mainly sets the wave length (and the
 ## gold per wave): the spawn interval limits how many enemies are on the field.
-@export var enemy_growth_rate : float = 0.11
+@export var enemy_growth_rate : float = 0.12
 ## More health per wave for every enemy (0.07 = +7 %), on top of the scene's
-## max_health (slime 10, bird 5). The most sensitive balancing value: together
+## max_health (slime 16, bird 8). The most sensitive balancing value: together
 ## with spawn_acceleration it sets the pressure per second.
-@export var hp_growth_rate : float = 0.085
+@export var hp_growth_rate : float = 0.058
 ## Spawn interval shrinks per wave: interval = base_interval *
 ## max(spawn_factor_floor, (1 - spawn_acceleration) ^ (wave - 1))
 @export var spawn_acceleration : float = 0.05

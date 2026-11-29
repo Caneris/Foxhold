@@ -8,7 +8,7 @@ class_name BaseEnemy
 @export var max_fall_speed: float = 800.0
 
 # Health (the spawner raises max_health with the wave, see hp_growth_rate)
-@export var max_health: int = 10
+@export var max_health: int = 16
 ## Factor on the player's click damage (PlayerStats.click_damage) for this enemy type
 @export var click_damage_multiplier: float = 1.0
 

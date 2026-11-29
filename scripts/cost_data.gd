@@ -41,10 +41,9 @@ func get_count_growth(item_name: String) -> float:
 
 
 ## Price of the next unit of item_name in the given wave, n_bought units of it
-## having been bought before. growth_mult scales the item's count growth
-## (e.g. the Fox Factory card: 0 = the price never grows).
-func get_cost(item_name: String, wave: int, n_bought: int = 0, growth_mult: float = 1.0) -> int:
+## having been bought before.
+func get_cost(item_name: String, wave: int, n_bought: int = 0) -> int:
 	var multiplier : float = (1.0 + inflation_rate) ** (maxi(wave, 1) - 1)
 	if not item_name in flat_cost_items:
-		multiplier *= (1.0 + get_count_growth(item_name) * growth_mult) ** maxi(n_bought, 0)
+		multiplier *= (1.0 + get_count_growth(item_name)) ** maxi(n_bought, 0)
 	return roundi(base_costs.get(item_name, 0) * multiplier)

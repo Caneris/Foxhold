@@ -21,9 +21,9 @@ extends Resource
 ## After every completed wave knight_damage_mult *= 1 + knight_veteran_rate
 ## (Veterans card, compounds)
 @export var knight_veteran_rate: float = 0.0
-## Scales the knights' count growth in the price (Fox Factory card: 0 = knights
-## never get more expensive)
-@export var knight_cost_growth_mult: float = 1.0
+## Knight purchase count the knight price is computed with (Fox Factory card:
+## the price stops rising when the card is taken). -1 = not frozen.
+@export var knight_price_frozen_at: int = -1
 
 @export_group("Thrower foxlings")
 ## 1 = (almost) always hits, 0 = very inaccurate
