@@ -18,6 +18,13 @@ const CARD_BG_FOCUS := Color(0.3, 0.19, 0.12)
 const TEXT_COLOR := Color(1.0, 0.94, 0.82)
 ## Scale of the focused / hovered card
 const FOCUS_SCALE := 1.05
+## Brightness of the cards while they are still locked (see input_lock_time)
+const LOCKED_MODULATE := Color(0.6, 0.6, 0.6)
+
+## Seconds after opening in which card presses are ignored: the offer often
+## opens while the player is still clicking enemies, a click meant for the last
+## enemy must not take a card. Real time (time scale and pause don't matter).
+@export var input_lock_time : float = 0.6
 
 @onready var card_row: HBoxContainer = %CardRow
 
@@ -25,6 +32,8 @@ const FOCUS_SCALE := 1.05
 var get_stacks: Callable = func(_upgrade): return 0
 var _cards: Array[Button] = []
 var _chosen: bool = false
+# Time.get_ticks_msec() from which card presses count
+var _unlock_msec: int = 0
 
 
 func _ready() -> void:
@@ -37,6 +46,7 @@ func show_choices(upgrades: Array[UpgradeData]) -> void:
 		card.queue_free()
 	_cards.clear()
 	_chosen = false
+	_unlock_msec = Time.get_ticks_msec() + roundi(input_lock_time * 1000.0)
 
 	for upgrade in upgrades:
 		var card := _create_card(upgrade)
@@ -58,6 +68,13 @@ func show_choices(upgrades: Array[UpgradeData]) -> void:
 				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	# focus after the first card grew in (else the two scale tweens fight)
 	tween.tween_callback(focus_first)
+
+	# locked cards are dimmed, they light up when presses count
+	var lock_tween := create_tween()
+	for card in _cards:
+		card.modulate = LOCKED_MODULATE
+		lock_tween.parallel().tween_property(card, "modulate", Color.WHITE, 0.15) \
+				.set_delay(maxf(input_lock_time - 0.15, 0.0))
 
 
 ## Focuses the first card (also after the pause menu was closed)
@@ -123,7 +140,7 @@ func _create_card(upgrade: UpgradeData) -> Button:
 	card.resized.connect(func(): card.pivot_offset = card.size / 2.0)
 	card.focus_entered.connect(_scale_card.bind(card, FOCUS_SCALE))
 	card.focus_exited.connect(_scale_card.bind(card, 1.0))
-	card.pressed.connect(choose.bind(upgrade))
+	card.pressed.connect(_on_card_pressed.bind(upgrade))
 	return card
 
 
@@ -153,6 +170,18 @@ func _scale_card(card: Button, target: float) -> void:
 		return
 	var tween := card.create_tween()
 	tween.tween_property(card, "scale", Vector2(target, target), 0.1)
+
+
+## Mouse, keyboard or controller press on a card: ignored while the screen is
+## still locked (see input_lock_time)
+func _on_card_pressed(upgrade: UpgradeData) -> void:
+	if is_input_locked():
+		return
+	choose(upgrade)
+
+
+func is_input_locked() -> bool:
+	return Time.get_ticks_msec() < _unlock_msec
 
 
 ## Takes this card (a card press, or the debug auto pick)
