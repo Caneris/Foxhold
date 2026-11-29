@@ -225,7 +225,7 @@ func _ready() -> void:
 	Telemetry.start_run(self)
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if building_mode and building_preview:
 		var mouse_pos = game_world.get_global_mouse_position()
 		# snap preview X to grid
