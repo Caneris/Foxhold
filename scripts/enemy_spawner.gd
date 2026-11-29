@@ -37,10 +37,13 @@ var n_spawned : int = 0
 ## max_health (slime 10, bird 5). The most sensitive balancing value: together
 ## with spawn_acceleration it sets the pressure per second.
 @export var hp_growth_rate : float = 0.07
-## Spawn interval shrinks per wave: interval = max(spawn_interval_floor,
-## base_interval * (1 - spawn_acceleration) ^ (wave - 1))
+## Spawn interval shrinks per wave: interval = base_interval *
+## max(spawn_factor_floor, (1 - spawn_acceleration) ^ (wave - 1))
 @export var spawn_acceleration : float = 0.05
-@export var spawn_interval_floor : float = 0.25
+## Lowest speed-up factor: the base interval never shrinks below this share
+## (0.25 = spawns get at most four times faster). Applied to the factor, not
+## the interval, so the random spread of the base interval is kept.
+@export var spawn_factor_floor : float = 0.25
 @export_group("")
 
 # true from start_wave() until every enemy of the wave has been spawned and killed
@@ -75,7 +78,10 @@ func start_wave() -> void:
 	print("n this wave: " + str(n_this_wave))
 	spawn_timer.wait_time = get_spawn_interval(wave_number)
 	if GameManager.debug_mode:
-		print("[DEBUG] wave %d spawn interval: %.2f s" % [wave_number, spawn_timer.wait_time])
+		var factor := get_spawn_factor(wave_number)
+		print("[DEBUG] wave %d spawn factor %.2f: interval %.2f-%.2f s (avg %.2f s)" % [
+			wave_number, factor, spawn_interval_min * factor, spawn_interval_max * factor,
+			(spawn_interval_min + spawn_interval_max) / 2.0 * factor])
 	build_phase_ended.emit()
 	wave_starting.emit()
 	spawn_timer.start()
@@ -99,11 +105,16 @@ func get_enemy_health(base_health: int, wave: int) -> int:
 	return roundi(base_health * (1.0 + hp_growth_rate) ** (maxi(wave, 1) - 1))
 
 
-## Seconds between two spawns in the given wave (base interval from
-## spawn_interval_min/max, shrinking with every wave down to spawn_interval_floor)
+## Seconds between two spawns in the given wave: a random base interval from
+## spawn_interval_min/max, scaled by the wave's speed-up factor
 func get_spawn_interval(wave: int) -> float:
 	var base_interval : float = randf_range(spawn_interval_min, spawn_interval_max)
-	return maxf(spawn_interval_floor, base_interval * (1.0 - spawn_acceleration) ** (maxi(wave, 1) - 1))
+	return base_interval * get_spawn_factor(wave)
+
+
+## Speed-up factor of the given wave (1.0 in wave 1, at least spawn_factor_floor)
+func get_spawn_factor(wave: int) -> float:
+	return maxf(spawn_factor_floor, (1.0 - spawn_acceleration) ** (maxi(wave, 1) - 1))
 
 
 ## Counts the planned enemies per type and the sides they come from:
