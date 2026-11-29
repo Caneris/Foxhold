@@ -7,17 +7,19 @@ extends Camera2D
 @export var floor_y: float = 300.0  # world Y position of the floor
 @export var ui_height: float = 81.0  # height of bottom UI panel in pixels
 
-## Discrete zoom steps (pixel art). Single source of truth for min/max zoom.
-@export var zoom_levels: Array[float] = [0.5, 1.0, 2.0]
-## Index into zoom_levels used at start.
-@export var start_zoom_index: int = 1
+## Discrete zoom steps (pixel art), from far out to close in. Single source of
+## truth for min/max zoom.
+@export var zoom_levels: Array[float] = [1.0, 2.0]
+## Index into zoom_levels used at start. Also the furthest the player can zoom
+## out: levels below this index are never used.
+@export var start_zoom_index: int = 0
 @export var zoom_duration: float = 0.3
 @export var zoom_trans: Tween.TransitionType = Tween.TRANS_QUAD
 @export var zoom_ease: Tween.EaseType = Tween.EASE_OUT
 ## Snap X to the screen-pixel grid when a zoom finishes.
 @export var snap_after_zoom: bool = false
 
-var target_zoom_index: int = 1
+var target_zoom_index: int = 0
 var zoom_tween: Tween
 
 # Zoom anchor: world X under the cursor and the cursor's screen X, captured at zoom start.
@@ -90,7 +92,7 @@ func _adjust_zoom(direction: float) -> void:
 
 	if direction > 0 and target_zoom_index < zoom_levels.size() - 1:
 		target_zoom_index += 1
-	elif direction < 0 and target_zoom_index > 0:
+	elif direction < 0 and target_zoom_index > _get_min_zoom_index():
 		target_zoom_index -= 1
 
 	if old_index == target_zoom_index:
@@ -122,6 +124,11 @@ func _on_zoom_finished() -> void:
 	if snap_after_zoom:
 		position.x = roundf(position.x * zoom.x) / zoom.x
 		_clamp_position()
+
+
+## Furthest out zoom level the player may use: the start zoom
+func _get_min_zoom_index() -> int:
+	return clampi(start_zoom_index, 0, zoom_levels.size() - 1)
 
 
 func _is_zooming() -> bool:
