@@ -9,6 +9,7 @@ and check whether the player has enough coins to create items.
 extends Node
 
 @onready var heart: Area2D = %Heart
+@onready var ui_layer: CanvasLayer = $UI_Layer
 @onready var ui: Control = $UI_Layer/UI
 @onready var game_over_menu: Control = $UI_Layer/GameOverMenu
 @onready var pause_menu: Control = $UI_Layer/PauseMenu
@@ -116,9 +117,27 @@ var _build_phase_id: int = 0
 var upgrade_choice_open: bool = false
 var _debug_label: Label
 
+# hold to attack: holding the left mouse button keeps clicking the enemy under
+# the cursor. Click charges still limit the hits, it only saves finger work.
+# Coins are never picked up by a repeat (only by a real click).
+@export_group("Hold to attack")
+@export var auto_click_enabled: bool = true
+## Seconds between two repeat clicks while the button is held
+@export var auto_click_interval: float = 0.12
+## Seconds after the press before the first repeat (a single click stays one hit)
+@export var auto_click_delay: float = 0.2
+@export_group("")
+## Physics layer of the enemy click areas (slime Area2D, bird)
+const ENEMY_CLICK_MASK: int = 4
+var _auto_click_held: bool = false
+var _auto_click_timer: float = 0.0
+# the "no charge" feedback was shown during this hold (only once per hold)
+var _charge_denied_this_hold: bool = false
+
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_update_auto_click_hold(event.is_pressed())
 		if dragged_item and !event.is_pressed():
 			print("Dropping coin")
 			dragged_item.drop(Input.get_last_mouse_velocity())
@@ -251,6 +270,103 @@ func _process(_delta: float) -> void:
 		if building_mode:
 			# ensure grid is drawn while in building mode
 			grid_overlay.queue_redraw()
+
+
+func _notification(what: int) -> void:
+	# a release outside the window may never arrive: stop holding on focus loss
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_auto_click_held = false
+
+
+func _physics_process(delta: float) -> void:
+	_process_auto_click(delta)
+
+
+## Press / release of the left mouse button (from _input, before the press
+## reaches the game world). Only a press over the game world starts a hold.
+func _update_auto_click_hold(pressed: bool) -> void:
+	if not pressed:
+		_auto_click_held = false
+		return
+	_auto_click_held = auto_click_enabled and _is_mouse_over_game_world()
+	_auto_click_timer = auto_click_delay
+	_charge_denied_this_hold = false
+
+
+## Hold to attack: every auto_click_interval seconds the enemy under the cursor
+## gets a click. Runs in the physics step (space state queries).
+func _process_auto_click(delta: float) -> void:
+	if not _auto_click_held:
+		return
+	# release missed (e.g. outside the window)
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_auto_click_held = false
+		return
+	_auto_click_timer -= delta
+	if _auto_click_timer > 0.0 or not _can_auto_click():
+		return
+	_auto_click_timer = auto_click_interval
+	var enemy: Variant = _get_enemy_under_mouse()
+	if enemy:
+		enemy.on_clicked()
+
+
+func _can_auto_click() -> bool:
+	return auto_click_enabled and enemy_spawner.wave_in_progress \
+		and not building_mode and not upgrade_choice_open and not dragged_item \
+		and not get_tree().paused and not _is_mouse_over_ui(ui_layer)
+
+
+## The cursor is over the game world and not over UI (bottom bar, menus, cards).
+## Exact while no button is held; during a hold the GUI keeps the hover on the
+## control the press started on, see _is_mouse_over_ui.
+func _is_mouse_over_game_world() -> bool:
+	return get_viewport().gui_get_hovered_control() == sub_viewport_container
+
+
+## Whether a visible UI control that takes the mouse (stop or pass, like GUI
+## picking) lies under the cursor
+func _is_mouse_over_ui(node: Node) -> bool:
+	for child in node.get_children():
+		if child is CanvasItem and not child.visible:
+			continue
+		if child is Control and child.mouse_filter != Control.MOUSE_FILTER_IGNORE \
+				and child.get_global_rect().has_point(child.get_global_mouse_position()):
+			return true
+		if _is_mouse_over_ui(child):
+			return true
+	return false
+
+
+## Topmost living enemy whose click area is under the cursor (same order as
+## physics picking with physics_object_picking_sort: z_index, then tree order).
+## Returns a BaseEnemy or BirdEnemy (both have is_dead and on_clicked()), or null.
+func _get_enemy_under_mouse() -> Node2D:
+	var query := PhysicsPointQueryParameters2D.new()
+	query.position = game_world.get_global_mouse_position()
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	query.collision_mask = ENEMY_CLICK_MASK
+	var hits := game_world.get_world_2d().direct_space_state.intersect_point(query, 32)
+	var best: Node2D = null
+	for hit in hits:
+		var enemy: Node2D = _enemy_from_click_collider(hit.collider)
+		if enemy == null or enemy.get("is_dead"):
+			continue
+		if best == null or enemy.z_index > best.z_index \
+				or (enemy.z_index == best.z_index and enemy.is_greater_than(best)):
+			best = enemy
+	return best
+
+
+func _enemy_from_click_collider(collider: Object) -> Node2D:
+	if collider is BirdEnemy:
+		return collider
+	if collider is Area2D:
+		var parent: Node = collider.get_parent()
+		if parent is BaseEnemy and parent.click_area == collider:
+			return parent
+	return null
 
 
 func _debug_kill_all_enemies() -> void:
@@ -852,8 +968,14 @@ func _on_enemy_hit(enemy: Node, amount: float, source: StringName) -> void:
 
 ## Called by enemies before they take click damage. Uses one click charge,
 ## returns false if none is left (the click then does no damage).
+## While the button is held, the "no charge" feedback shows at most once.
 func try_use_click_charge() -> bool:
-	return click_charges.try_use()
+	if _auto_click_held and _charge_denied_this_hold and click_charges.charges <= 0:
+		return false
+	var used := click_charges.try_use()
+	if not used and _auto_click_held:
+		_charge_denied_this_hold = true
+	return used
 
 
 func _on_item_clicked(item: RigidBody2D) -> void:

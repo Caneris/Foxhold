@@ -112,12 +112,17 @@ func _setup_slowdown_timer() -> void:
 
 func _on_click_area_input(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
-		if is_dead:
-			return
-		# clicks cost a click charge (managed centrally by main)
-		if main_scene.has_method("try_use_click_charge") and not main_scene.try_use_click_charge():
-			return
-		take_damage(GameManager.player_stats.click_damage * click_damage_multiplier, &"click")
+		on_clicked()
+
+
+## A player click hit this enemy: a real click or a hold-to-attack repeat
+## (main.gd). Costs a click charge (managed centrally by main).
+func on_clicked() -> void:
+	if is_dead:
+		return
+	if main_scene.has_method("try_use_click_charge") and not main_scene.try_use_click_charge():
+		return
+	take_damage(GameManager.player_stats.click_damage * click_damage_multiplier, &"click")
 
 
 ## source: GameEvents damage source (&"click", &"knight", &"thrower", ...)
