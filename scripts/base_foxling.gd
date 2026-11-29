@@ -26,6 +26,16 @@ var current_patrol_radius: float
 var has_reversed: bool = false
 
 
+## Animated sprite (optional). Sheets from art/foxling_*.aseprite: "idle" is
+## front-facing, "run" and the one-shot actions are side views facing right,
+## mirrored with flip_h for the left.
+@onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
+## One-shot animation that is playing (attack/throw), empty while looping
+var _action_anim: StringName = &""
+## 1 = right, -1 = left (side-view animations)
+var sprite_facing: float = 1.0
+
+
 func _ready() -> void:
 	home_position = global_position
 	# Randomize initial patrol radius
@@ -33,7 +43,9 @@ func _ready() -> void:
 	# Start with random pause or walk
 	_decide_next_action()
 	add_to_group("foxlings")
-	
+	if anim:
+		anim.animation_finished.connect(_on_action_finished)
+
 	# Call child-specific setup
 	_on_foxling_ready()
 
@@ -46,6 +58,57 @@ func _on_foxling_ready() -> void:
 func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
 	_process_state(delta)
+	_update_animation()
+
+
+# --- Animation ----------------------------------------------------------------
+
+## Picks the looping animation from the movement and turns the sprite with it.
+## One-shot actions (play_action) run to the end before this takes over again.
+func _update_animation() -> void:
+	if anim == null:
+		return
+	if absf(velocity.x) > 1.0:
+		set_sprite_facing(signf(velocity.x))
+	if _action_anim != &"":
+		return
+	var target := _get_loop_animation()
+	if anim.animation != target or not anim.is_playing():
+		anim.play(target)
+
+
+## Looping animation for the current state. Override for state-specific loops.
+func _get_loop_animation() -> StringName:
+	return &"run" if absf(velocity.x) > 5.0 else &"idle"
+
+
+func set_sprite_facing(direction: float) -> void:
+	if is_zero_approx(direction):
+		return
+	sprite_facing = signf(direction)
+	if anim:
+		anim.flip_h = sprite_facing < 0.0
+	_on_facing_changed(sprite_facing)
+
+
+## Override to mirror child nodes (e.g. a throw point) with the facing
+func _on_facing_changed(_direction: float) -> void:
+	pass
+
+
+## Plays a one-shot animation from its first frame (no-op if the sheet lacks it)
+func play_action(anim_name: StringName) -> bool:
+	if anim == null or anim.sprite_frames == null or not anim.sprite_frames.has_animation(anim_name):
+		return false
+	_action_anim = anim_name
+	anim.play(anim_name)
+	anim.set_frame_and_progress(0, 0.0)
+	return true
+
+
+func _on_action_finished() -> void:
+	if anim.animation == _action_anim:
+		_action_anim = &""
 
 
 ## Apply gravity - called every frame

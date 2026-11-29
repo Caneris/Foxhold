@@ -51,6 +51,13 @@ func _on_foxling_ready() -> void:
 	current_patrol_radius = patrol_radius * randf_range(0.95, 1.05)
 
 
+## Hammering loop while repairing, otherwise idle/run
+func _get_loop_animation() -> StringName:
+	if current_state == State.REPAIRING:
+		return &"work"
+	return super()
+
+
 func _process_state(delta: float) -> void:
 	# follows the work area (upgrades apply at once, patrol() picks it up at
 	# its next turn)
@@ -157,6 +164,7 @@ func _state_repairing(delta: float) -> void:
 			_go_home()
 		return
 
+	set_sprite_facing(current_target.global_position.x - global_position.x)
 	heal_timer -= delta
 	if heal_timer <= 0.0:
 		_apply_heal()

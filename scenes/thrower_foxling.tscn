@@ -2,11 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/thrower_foxling.gd" id="1_thrower"]
 [ext_resource type="PackedScene" path="res://scenes/thrower_projectile.tscn" id="2_proj"]
+[ext_resource type="SpriteFrames" path="res://assets/foxlings/foxling_thrower_frames.tres" id="fx_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(16, 16)
-
-[sub_resource type="CanvasTexture" id="CanvasTexture_thrower"]
 
 [node name="ThrowerFoxling" type="CharacterBody2D"]
 collision_layer = 64
@@ -18,10 +17,11 @@ patrol_radius = 80.0
 z_index = 1
 shape = SubResource("RectangleShape2D_body")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-modulate = Color(0.25, 0.45, 1, 1)
-scale = Vector2(16, 16)
-texture = SubResource("CanvasTexture_thrower")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -4)
+sprite_frames = ExtResource("fx_frames")
+animation = &"idle"
+autoplay = "idle"
 
 [node name="ThrowPoint" type="Marker2D" parent="."]
-position = Vector2(0, -10)
+position = Vector2(8, -2)

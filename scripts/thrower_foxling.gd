@@ -51,8 +51,42 @@ var _target_velocity: Vector2 = Vector2.ZERO
 var _has_velocity_sample: bool = false
 
 
+## Frame of the "throw" animation in which the projectile leaves the sling
+## (0 = windup, 1 = release, 2 = follow-through)
+const THROW_RELEASE_FRAME: int = 1
+
+## Target of a throw whose animation is still winding up
+var _pending_throw_target: Node2D = null
+
+
 func _on_foxling_ready() -> void:
 	add_to_group("throwers")
+	if anim:
+		anim.frame_changed.connect(_on_anim_frame_changed)
+
+
+## Turns toward the target and plays the throw; the projectile spawns on the
+## release frame. Without an animated sprite it throws at once.
+func _begin_throw(target: Node2D) -> void:
+	set_sprite_facing(target.global_position.x - global_position.x)
+	if play_action(&"throw"):
+		_pending_throw_target = target
+	else:
+		_throw_at(target)
+
+
+func _on_anim_frame_changed() -> void:
+	if _pending_throw_target == null or anim.animation != &"throw" or anim.frame < THROW_RELEASE_FRAME:
+		return
+	var target := _pending_throw_target
+	_pending_throw_target = null
+	if _is_valid_target(target):
+		_throw_at(target)
+
+
+## The throw point sits at the sling paw: mirror it with the facing
+func _on_facing_changed(direction: float) -> void:
+	throw_point.position.x = absf(throw_point.position.x) * direction
 
 
 func _process_state(delta: float) -> void:
@@ -84,8 +118,8 @@ func _state_aiming(delta: float) -> void:
 
 	_update_target_velocity(delta)
 
-	if throw_timer <= 0.0 and _has_velocity_sample:
-		_throw_at(current_target)
+	if throw_timer <= 0.0 and _has_velocity_sample and _pending_throw_target == null:
+		_begin_throw(current_target)
 		throw_timer = throw_cooldown
 
 
@@ -247,4 +281,5 @@ func _arc_velocity(origin: Vector2, aim_point: Vector2, extra_height: float) -> 
 
 
 func cleanup() -> void:
+	_pending_throw_target = null
 	_set_target(null)

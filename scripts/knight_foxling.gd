@@ -234,6 +234,8 @@ func _start_attack() -> void:
 	_hit_ids.clear()
 	_is_attacking = true
 	sword.position.x = orbit_radius
+	set_sprite_facing(facing)
+	play_action(&"attack")
 
 	var aim := (current_target.global_position - sword_pivot.global_position).angle()
 	# Unwrapped target angles so the tween takes the short way around

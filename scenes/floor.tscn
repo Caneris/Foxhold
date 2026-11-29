@@ -3,9 +3,6 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_c41w6"]
 size = Vector2(640, 44)
 
-[sub_resource type="CanvasTexture" id="CanvasTexture_ukw5w"]
-texture_filter = 1
-
 [node name="Floor" type="StaticBody2D" unique_id=252411109]
 scale = Vector2(2, 2)
 
@@ -13,11 +10,3 @@ scale = Vector2(2, 2)
 z_index = 1
 position = Vector2(320, 22)
 shape = SubResource("RectangleShape2D_c41w6")
-
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1638619488]
-modulate = Color(0.49568462, 0.48805785, 0.43890384, 1)
-texture_filter = 1
-position = Vector2(-2.0861626e-07, 4.1723254e-07)
-scale = Vector2(640, 44)
-texture = SubResource("CanvasTexture_ukw5w")
-centered = false
