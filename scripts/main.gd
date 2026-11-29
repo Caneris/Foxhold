@@ -585,12 +585,6 @@ func _get_cost(item_name: String, n_bought: int) -> int:
 	return cost
 
 
-## Price of a wall's next upgrade. It grows with the level of that wall, not
-## with a global purchase count, so every new wall starts at the base price.
-func get_wall_upgrade_cost(wall_level: int) -> int:
-	return _get_cost("Upgrade_Wall", wall_level)
-
-
 ## Counts one purchase of a cost_data item and refreshes all prices
 func _register_purchase(item_name: String) -> void:
 	purchase_counts[item_name] = purchase_counts.get(item_name, 0) + 1
@@ -680,7 +674,8 @@ func _update_wall_cost_labels() -> void:
 	if wall_array.is_empty():
 		return
 
-	# the upgrade price depends on the wall's level: show the focused wall
+	# the upgrade price is the same for all walls; only MAX depends on the
+	# wall, so show the focused one
 	var wall = _get_focused_wall()
 	if wall == null:
 		wall = wall_array[0]
@@ -1031,13 +1026,14 @@ func _selected_wall_menu_item(wall_id: int, cost: int, menu_item_type: String) -
 				return
 			update_coin_count(-cost)
 			wall.upgrade_wall()
-			_update_all_cost_labels()
+			_register_purchase("Upgrade_Wall")
 		"Wall_Destroy":
 			var wall = wall_array[wall_id]
-			# upgrades are not refunded (see wall.get_refund_items)
-			# a damaged wall gives back less (no free repair by rebuilding)
+			# a damaged wall gives back less (no free repair by rebuilding);
+			# its upgrades are refunded in full, like those of a house
 			var health_ratio : float = wall.get_health_ratio()
 			var refund : int = int(health_ratio * _take_back_purchases(wall.get_refund_items()))
+			refund += _take_back_purchases(wall.get_upgrade_refund_items())
 			update_coin_count(refund, true)
 			wall.destroy()
 			wall_array.erase(wall)
@@ -1067,7 +1063,8 @@ func update_focused_wall_labels():
 	var wall = focusable_structures[current_focus_index]
 	if not is_instance_valid(wall) or wall.is_queued_for_deletion() or not wall.has_method("get_refund_items"):
 		return
-	var refund = int(wall.get_health_ratio() * get_refund(wall.get_refund_items()))
+	var refund = int(wall.get_health_ratio() * get_refund(wall.get_refund_items())) \
+			+ get_refund(wall.get_upgrade_refund_items())
 
 	ui.set_refund_label(ui.destroy_wall_cost_label, refund)
 	_update_wall_cost_labels()

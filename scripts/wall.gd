@@ -9,7 +9,8 @@ var focused: bool = false
 @export var repair_perc: float = 0.25
 ## Max health (and healing) per wall upgrade
 @export var upgrade_health := 10
-## Upgrades per wall; the price grows with this wall's own level
+## Upgrades per wall. The price is global: it grows with every wall upgrade
+## bought, whichever wall it was (like House_Upgrade)
 @export var max_level := 5
 
 ## Upgrades bought for this wall (0 = never upgraded)
@@ -63,7 +64,7 @@ func _process(delta: float) -> void:
 ## Current prices from main (cost_data.tres)
 func update_costs() -> void:
 	# at max level the upgrade costs nothing (main reports the max level)
-	menu_item_costs[0] = 0 if is_max_level() else main_scene.get_wall_upgrade_cost(level)
+	menu_item_costs[0] = 0 if is_max_level() else main_scene.get_item_cost("Upgrade_Wall")
 	menu_item_costs[1] = main_scene.get_item_cost("Destroy_Wall")
 	menu_item_costs[2] = main_scene.get_item_cost("Repair_Wall")
 
@@ -154,11 +155,19 @@ func _set_destroyed(destroyed: bool):
 		$Sprite2D.play("default")  # or "intact"/"normal"
 
 
-## cost_data items refunded when this wall is torn down. Upgrades are not
-## refunded: their price follows this wall's own level, not the global
-## purchase_counts that main._take_back_purchases() works with.
+## cost_data items refunded when this wall is torn down, scaled by its health
+## (no free repair by rebuilding)
 func get_refund_items() -> Array[String]:
 	return ["Wall"]
+
+
+## The upgrades bought for this wall, refunded in full when it is torn down
+## (like the upgrades of a house)
+func get_upgrade_refund_items() -> Array[String]:
+	var items : Array[String] = []
+	for i in level:
+		items.append("Upgrade_Wall")
+	return items
 
 
 ## 0..1, scales the refund when the wall is torn down
