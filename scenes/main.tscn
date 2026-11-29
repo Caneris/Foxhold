@@ -74,6 +74,8 @@ unique_name_in_owner = true
 position = Vector2(0, 63.528)
 bird_scene = ExtResource("10_choun")
 bird_spawn_chance = 0.2
+spawn_interval_min = 1.0
+spawn_interval_max = 1.0
 spawn_points_path = Array[NodePath]([NodePath("Position1"), NodePath("Position2")])
 enemy_container_path = NodePath("../EnemyContainer")
 

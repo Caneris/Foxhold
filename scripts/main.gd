@@ -221,6 +221,9 @@ func _ready() -> void:
 	_update_all_cost_labels()
 	_update_wave_count_label()
 
+	# balancing log of this run (editor runs only, see telemetry.gd)
+	Telemetry.start_run(self)
+
 
 func _process(delta: float) -> void:
 	if building_mode and building_preview:
@@ -282,6 +285,7 @@ func _update_debug_label() -> void:
 
 
 func _on_wave_starting() -> void:
+	Telemetry.on_wave_started()
 	_update_wave_count_label()
 	_update_all_cost_labels()
 
@@ -416,6 +420,9 @@ func _on_pause_resume_pressed() -> void:
 
 
 func _on_heart_destroyed() -> void:
+	# not in debug mode with game over off: the heart cannot die there anyway
+	if not GameManager.is_game_over_disabled():
+		Telemetry.end_run()
 	GameManager.trigger_game_over()
 	game_over_menu.open(_get_waves_survived(), upgrade_manager.get_effect_stat_lines())
 
@@ -445,7 +452,10 @@ func get_item_cost(item_name: String) -> int:
 func _get_cost(item_name: String, n_bought: int) -> int:
 	# before the first wave (build phase, wave_number 0) the base costs apply
 	var wave : int = maxi(enemy_spawner.wave_number, 1)
-	var cost : int = cost_data.get_cost(item_name, wave, n_bought)
+	var growth_mult : float = 1.0
+	if item_name == "Knight_Foxling":
+		growth_mult = GameManager.player_stats.knight_cost_growth_mult
+	var cost : int = cost_data.get_cost(item_name, wave, n_bought, growth_mult)
 	if item_name in BUILD_COST_MULT_ITEMS:
 		cost = ceili(cost * GameManager.player_stats.build_cost_mult)
 	return cost
@@ -708,7 +718,7 @@ func _cancel_building() -> void:
 	_set_ui_interactable(true)
 	# refund coins
 	if pending_build_cost > 0:
-		update_coin_count(pending_build_cost)
+		update_coin_count(pending_build_cost, true)
 		pending_build_cost = 0
 
 
@@ -799,7 +809,10 @@ func _update_ui_visibility() -> void:
 	house_action_section.visible = (current_focus_type == FocusType.HOUSE)
 	wall_action_section.visible = (current_focus_type == FocusType.WALL)
 
-func update_coin_count(amount: int) -> void:
+## is_refund: coins given back (cancelled building, torn down structure), the
+## telemetry counts them as less gold spent instead of gold earned
+func update_coin_count(amount: int, is_refund: bool = false) -> void:
+	Telemetry.record_gold(amount, is_refund)
 	coin_count += amount
 	ui_coin_count_label.text = str(coin_count)
 
@@ -857,7 +870,7 @@ func _selected_wall_menu_item(wall_id: int, cost: int, menu_item_type: String) -
 			# a damaged wall gives back less (no free repair by rebuilding)
 			var health_ratio : float = wall.get_health_ratio()
 			var refund : int = int(health_ratio * _take_back_purchases(wall.get_refund_items()))
-			update_coin_count(refund)
+			update_coin_count(refund, true)
 			wall.destroy()
 			wall_array.erase(wall)
 			n_wall -= 1
@@ -967,7 +980,7 @@ func _create_house_item(house_id : int, cost: int, type: String) -> void:
 		"House_Destroy":
 			# house, its upgrades and its foxlings
 			var refund : int = _take_back_purchases(house.get_refund_items())
-			update_coin_count(refund)
+			update_coin_count(refund, true)
 			house.destroy()
 			house_array.erase(house)
 			n_house -= 1

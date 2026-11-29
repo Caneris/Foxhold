@@ -181,6 +181,8 @@ func quit_game() -> void:
 
 
 func _change_scene(scene_path: String, new_state: GameState) -> void:
+	# leaving a run (restart, main menu): log its end while main still exists
+	Telemetry.end_run()
 	# never carry the game over pause into the next scene
 	get_tree().paused = false
 	var error := get_tree().change_scene_to_file(scene_path)

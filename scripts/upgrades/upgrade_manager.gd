@@ -31,6 +31,8 @@ var effects: Dictionary = {}
 
 
 func _ready() -> void:
+	# Veterans card: knights get stronger after every wave
+	GameEvents.wave_completed.connect(_on_wave_completed)
 	# report broken cards right away instead of when they are picked
 	if pool == null:
 		push_error("UpgradeManager: no upgrade pool set")
@@ -44,6 +46,14 @@ func _ready() -> void:
 			push_error("UpgradeManager: duplicate upgrade id '%s'" % upgrade.id)
 		ids[upgrade.id] = true
 		upgrade.is_valid(GameManager.player_stats)
+
+
+## Veterans: knight_damage_mult grows by knight_veteran_rate per completed
+## wave (compounds, 0 = card not taken)
+func _on_wave_completed(_wave_number: int) -> void:
+	var stats := GameManager.player_stats
+	if stats.knight_veteran_rate > 0.0:
+		stats.knight_damage_mult *= 1.0 + stats.knight_veteran_rate
 
 
 ## Whether cards are offered after this many completed waves

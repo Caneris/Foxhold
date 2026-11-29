@@ -208,6 +208,11 @@ func _on_input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) ->
 		take_damage(GameManager.player_stats.click_damage * click_damage_multiplier, &"click")
 
 
+## Max health of this enemy in its wave (the spawner sets max_health before _ready)
+func get_max_health() -> float:
+	return float(max_health)
+
+
 ## source: GameEvents damage source (&"click", &"knight", &"thrower", ...)
 func take_damage(amount: float, source: StringName = &"other") -> void:
 	# dead or already at 0 (dies next frame): keep the killing blow's source

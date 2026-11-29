@@ -2,8 +2,8 @@ extends UpgradeEffect
 ## Interest: after every wave +RATE of the current gold, at most
 ## MAX_PER_STACK per stack.
 
-const RATE: float = 0.1
-const MAX_PER_STACK: int = 15
+const RATE: float = 0.15
+const MAX_PER_STACK: int = 30
 
 
 func _connect_events() -> void:

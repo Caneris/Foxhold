@@ -17,7 +17,11 @@
 [ext_resource type="Resource" path="res://Resources/upgrades/interest.tres" id="15_interest"]
 [ext_resource type="Resource" path="res://Resources/upgrades/thorn_heart.tres" id="16_thorn_heart"]
 [ext_resource type="Resource" path="res://Resources/upgrades/bulwark.tres" id="17_bulwark"]
+[ext_resource type="Resource" path="res://Resources/upgrades/overcharge.tres" id="18_overcharge"]
+[ext_resource type="Resource" path="res://Resources/upgrades/veterans.tres" id="19_veterans"]
+[ext_resource type="Resource" path="res://Resources/upgrades/fox_factory.tres" id="20_fox_factory"]
+[ext_resource type="Resource" path="res://Resources/upgrades/volley.tres" id="21_volley"]
 
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("12_data")]([ExtResource("2_more_charges"), ExtResource("3_faster_recharge"), ExtResource("4_thrower_accuracy"), ExtResource("5_thrower_damage"), ExtResource("6_knight_damage"), ExtResource("7_knight_speed"), ExtResource("8_worker_radius"), ExtResource("9_coin_value"), ExtResource("10_build_discount"), ExtResource("11_heart_hp"), ExtResource("13_momentum"), ExtResource("14_ricochet"), ExtResource("15_interest"), ExtResource("16_thorn_heart"), ExtResource("17_bulwark")])
+upgrades = Array[ExtResource("12_data")]([ExtResource("2_more_charges"), ExtResource("3_faster_recharge"), ExtResource("4_thrower_accuracy"), ExtResource("5_thrower_damage"), ExtResource("6_knight_damage"), ExtResource("7_knight_speed"), ExtResource("8_worker_radius"), ExtResource("9_coin_value"), ExtResource("10_build_discount"), ExtResource("11_heart_hp"), ExtResource("13_momentum"), ExtResource("14_ricochet"), ExtResource("15_interest"), ExtResource("16_thorn_heart"), ExtResource("17_bulwark"), ExtResource("18_overcharge"), ExtResource("19_veterans"), ExtResource("20_fox_factory"), ExtResource("21_volley")])

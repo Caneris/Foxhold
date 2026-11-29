@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"veterans"
+title = "Veterans"
+description = "Knights gain +5% damage after every wave (stacks)"
+rarity = 2
+max_stacks = 1
+stat = &"knight_veteran_rate"
+operation = 0
+amount = 0.05

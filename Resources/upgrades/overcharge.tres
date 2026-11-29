@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"overcharge"
+title = "Overcharge"
+description = "Double click damage"
+rarity = 2
+max_stacks = 1
+stat = &"click_damage"
+operation = 1
+amount = 2.0

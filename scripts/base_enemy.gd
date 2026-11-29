@@ -131,6 +131,11 @@ func take_damage(amount: float, source: StringName = &"other") -> void:
 	GameEvents.enemy_hit.emit(self, amount, source)
 
 
+## Max health of this enemy in its wave (the spawner sets max_health before _ready)
+func get_max_health() -> float:
+	return float(max_health)
+
+
 func apply_slow(slowdown_factor: float = 0.3, duration: float = 1.5) -> void:
 	if not is_slowed:
 		is_slowed = true

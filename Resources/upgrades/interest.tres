@@ -7,7 +7,7 @@
 script = ExtResource("1_data")
 id = &"interest"
 title = "Interest"
-description = "After each wave gain 10% of your gold (max 15 per stack)"
+description = "After each wave gain 15% of your gold (max 30 per stack)"
 rarity = 1
 max_stacks = 3
 effect_script = ExtResource("2_effect")

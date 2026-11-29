@@ -18,6 +18,12 @@ extends Resource
 @export var knight_damage_mult: float = 1.0
 ## Divides the knights' attack_cooldown (2.0 = twice as many attacks)
 @export var knight_attack_speed_mult: float = 1.0
+## After every completed wave knight_damage_mult *= 1 + knight_veteran_rate
+## (Veterans card, compounds)
+@export var knight_veteran_rate: float = 0.0
+## Scales the knights' count growth in the price (Fox Factory card: 0 = knights
+## never get more expensive)
+@export var knight_cost_growth_mult: float = 1.0
 
 @export_group("Thrower foxlings")
 ## 1 = (almost) always hits, 0 = very inaccurate

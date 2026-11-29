@@ -7,7 +7,7 @@
 script = ExtResource("1_data")
 id = &"thorn_heart"
 title = "Thorn Heart"
-description = "Enemies that hit the heart take 3 damage per stack"
+description = "Attackers lose 25% of their max HP per stack"
 rarity = 1
 max_stacks = 3
 effect_script = ExtResource("2_effect")

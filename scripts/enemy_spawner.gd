@@ -30,12 +30,17 @@ var n_spawned : int = 0
 @export_group("Difficulty")
 ## Number of enemies in wave 1
 @export var n_base : int = 3
-## More enemies per wave (0.14 = +14 %). The most sensitive balancing value:
-## +0.02 almost doubles the difficulty of wave 30.
-@export var enemy_growth_rate : float = 0.14
-## More health per wave for every enemy (0.04 = +4 %), on top of the scene's
-## max_health (slime 10, bird 5)
-@export var hp_growth_rate : float = 0.04
+## More enemies per wave (0.11 = +11 %). Mainly sets the wave length (and the
+## gold per wave): the spawn interval limits how many enemies are on the field.
+@export var enemy_growth_rate : float = 0.11
+## More health per wave for every enemy (0.07 = +7 %), on top of the scene's
+## max_health (slime 10, bird 5). The most sensitive balancing value: together
+## with spawn_acceleration it sets the pressure per second.
+@export var hp_growth_rate : float = 0.07
+## Spawn interval shrinks per wave: interval = max(spawn_interval_floor,
+## base_interval * (1 - spawn_acceleration) ^ (wave - 1))
+@export var spawn_acceleration : float = 0.05
+@export var spawn_interval_floor : float = 0.25
 @export_group("")
 
 # true from start_wave() until every enemy of the wave has been spawned and killed
@@ -68,6 +73,9 @@ func start_wave() -> void:
 	n_spawned = 0
 	wave_in_progress = true
 	print("n this wave: " + str(n_this_wave))
+	spawn_timer.wait_time = get_spawn_interval(wave_number)
+	if GameManager.debug_mode:
+		print("[DEBUG] wave %d spawn interval: %.2f s" % [wave_number, spawn_timer.wait_time])
 	build_phase_ended.emit()
 	wave_starting.emit()
 	spawn_timer.start()
@@ -89,6 +97,13 @@ func prepare_next_wave() -> void:
 ## Health of an enemy with base_health (from its scene) in the given wave
 func get_enemy_health(base_health: int, wave: int) -> int:
 	return roundi(base_health * (1.0 + hp_growth_rate) ** (maxi(wave, 1) - 1))
+
+
+## Seconds between two spawns in the given wave (base interval from
+## spawn_interval_min/max, shrinking with every wave down to spawn_interval_floor)
+func get_spawn_interval(wave: int) -> float:
+	var base_interval : float = randf_range(spawn_interval_min, spawn_interval_max)
+	return maxf(spawn_interval_floor, base_interval * (1.0 - spawn_acceleration) ** (maxi(wave, 1) - 1))
 
 
 ## Counts the planned enemies per type and the sides they come from:
@@ -119,7 +134,7 @@ func initiate_spawn_timer() -> void:
 	spawn_timer = Timer.new()
 	add_child(spawn_timer)
 	spawn_timer.timeout.connect(_on_spawn_timer_timeout)
-	spawn_timer.wait_time = randf_range(spawn_interval_min, spawn_interval_max)
+	spawn_timer.wait_time = get_spawn_interval(wave_number)
 	spawn_timer.one_shot = spawn_timer_one_shot
 
 
@@ -136,7 +151,7 @@ func initiate_node_paths() -> void:
 func _on_spawn_timer_timeout() -> void:
 	if n_spawned < n_this_wave:
 		spawn_enemy(wave_plan[n_spawned])
-		spawn_timer.wait_time = randf_range(spawn_interval_min, spawn_interval_max)
+		spawn_timer.wait_time = get_spawn_interval(wave_number)
 	# Stop right after the last enemy of the wave. If the timer kept running,
 	# a wave killed before the next tick would reset n_spawned and the timer
 	# would start spawning the next wave during the break.

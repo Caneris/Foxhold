@@ -1,8 +1,10 @@
 extends UpgradeEffect
-## Thorn Heart: an enemy that hits the heart takes DAMAGE_PER_STACK per stack
-## back (source &"thorns"). Poop has no attacker and is ignored.
+## Thorn Heart: an enemy that hits the heart loses MAX_HEALTH_FRACTION_PER_STACK
+## of its max health per stack (source &"thorns"). A share instead of a fixed
+## value, so the card keeps up with the enemy health growing every wave.
+## Poop has no attacker and is ignored.
 
-const DAMAGE_PER_STACK: float = 3.0
+const MAX_HEALTH_FRACTION_PER_STACK: float = 0.25
 const NUMBER_COLOR := Color(0.6, 1.0, 0.45)
 
 
@@ -13,11 +15,12 @@ func _connect_events() -> void:
 func _on_heart_damaged(_amount: float, attacker: Node) -> void:
 	if attacker == null or not is_instance_valid(attacker) or not attacker is Node2D:
 		return
-	if attacker.get("is_dead") or not attacker.has_method("take_damage"):
+	if attacker.get("is_dead") or not attacker.has_method("take_damage") \
+			or not attacker.has_method("get_max_health"):
 		return
 	if not can_trigger():
 		return
-	var damage := DAMAGE_PER_STACK * stacks
+	var damage: float = attacker.get_max_health() * MAX_HEALTH_FRACTION_PER_STACK * stacks
 	DamageNumber.spawn(attacker.get("game_world"), attacker.global_position, damage, NUMBER_COLOR)
 	attacker.take_damage(damage, &"thorns")
 	report(damage)
