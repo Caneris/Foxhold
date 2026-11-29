@@ -12,9 +12,9 @@
 [ext_resource type="Script" uid="uid://siare2evhv4s" path="res://scripts/grid_overlay.gd" id="10_ya4ey"]
 [ext_resource type="PackedScene" path="res://scenes/game_over_menu.tscn" id="11_gameover"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="12_pause"]
-[ext_resource type="Script" path="res://scripts/bird_indicator.gd" id="13_birdindicator"]
-[ext_resource type="Script" path="res://scripts/click_charges.gd" id="14_clickcharges"]
-[ext_resource type="Script" path="res://scripts/upgrades/upgrade_manager.gd" id="15_upgrademanager"]
+[ext_resource type="Script" uid="uid://4g3crmg1tdk6" path="res://scripts/bird_indicator.gd" id="13_birdindicator"]
+[ext_resource type="Script" uid="uid://dygm1gkix4a7" path="res://scripts/click_charges.gd" id="14_clickcharges"]
+[ext_resource type="Script" uid="uid://60kpa15tbyjy" path="res://scripts/upgrades/upgrade_manager.gd" id="15_upgrademanager"]
 [ext_resource type="Resource" path="res://Resources/upgrades/upgrade_pool.tres" id="16_upgradepool"]
 [ext_resource type="PackedScene" path="res://scenes/upgrade_choice_screen.tscn" id="17_upgradescreen"]
 
@@ -74,8 +74,6 @@ unique_name_in_owner = true
 position = Vector2(0, 63.528)
 bird_scene = ExtResource("10_choun")
 bird_spawn_chance = 0.2
-spawn_interval_min = 0.6
-spawn_interval_max = 1.4
 spawn_points_path = Array[NodePath]([NodePath("Position1"), NodePath("Position2")])
 enemy_container_path = NodePath("../EnemyContainer")
 
@@ -108,10 +106,10 @@ metadata/_edit_lock_ = true
 unique_name_in_owner = true
 script = ExtResource("10_ya4ey")
 
-[node name="ClickCharges" type="Node" parent="."]
+[node name="ClickCharges" type="Node" parent="." unique_id=1007908848]
 script = ExtResource("14_clickcharges")
 
-[node name="UpgradeManager" type="Node" parent="."]
+[node name="UpgradeManager" type="Node" parent="." unique_id=1242836212]
 script = ExtResource("15_upgrademanager")
 pool = ExtResource("16_upgradepool")
 
@@ -120,7 +118,7 @@ pool = ExtResource("16_upgradepool")
 [node name="UI" parent="UI_Layer" unique_id=1898511819 instance=ExtResource("2_85g3d")]
 metadata/_edit_lock_ = true
 
-[node name="BirdIndicator" type="Control" parent="UI_Layer"]
+[node name="BirdIndicator" type="Control" parent="UI_Layer" unique_id=2066141767]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -130,8 +128,8 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("13_birdindicator")
 
-[node name="UpgradeChoiceScreen" parent="UI_Layer" instance=ExtResource("17_upgradescreen")]
+[node name="UpgradeChoiceScreen" parent="UI_Layer" unique_id=1829671290 instance=ExtResource("17_upgradescreen")]
 
-[node name="PauseMenu" parent="UI_Layer" instance=ExtResource("12_pause")]
+[node name="PauseMenu" parent="UI_Layer" unique_id=1613433081 instance=ExtResource("12_pause")]
 
-[node name="GameOverMenu" parent="UI_Layer" instance=ExtResource("11_gameover")]
+[node name="GameOverMenu" parent="UI_Layer" unique_id=188998852 instance=ExtResource("11_gameover")]
