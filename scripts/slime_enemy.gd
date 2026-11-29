@@ -96,7 +96,7 @@ func _try_attack(delta: float, target: Node2D) -> void:
 func _on_animation_frame_changed() -> void:
 	if animated_sprite.animation == "attack" and animated_sprite.frame == 7 and pending_damage > 0:
 		if is_instance_valid(attack_target) and attack_target.has_method("take_damage"):
-			attack_target.take_damage(pending_damage)
+			attack_target.take_damage(pending_damage, self)
 		pending_damage = 0
 		attack_target = null
 

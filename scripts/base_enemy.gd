@@ -43,6 +43,8 @@ signal enemy_died
 # Guards against die() running twice (e.g. several physics steps in one frame
 # before queue_free() takes effect), which would emit enemy_died twice.
 var is_dead: bool = false
+# Source of the last hit (GameEvents damage source), reported with the kill
+var _last_hit_source: StringName = &"other"
 
 
 func _ready() -> void:
@@ -115,11 +117,18 @@ func _on_click_area_input(_viewport: Viewport, event: InputEvent, _shape_idx: in
 		# clicks cost a click charge (managed centrally by main)
 		if main_scene.has_method("try_use_click_charge") and not main_scene.try_use_click_charge():
 			return
-		take_damage(GameManager.player_stats.click_damage * click_damage_multiplier)
+		take_damage(GameManager.player_stats.click_damage * click_damage_multiplier, &"click")
 
 
-func take_damage(amount: float) -> void:
+## source: GameEvents damage source (&"click", &"knight", &"thrower", ...)
+func take_damage(amount: float, source: StringName = &"other") -> void:
+	# dead or already at 0 (dies next physics step): the killing blow's source
+	# stays the one reported with enemy_killed
+	if is_dead or health_bar.value <= 0:
+		return
 	health_bar.value = max(health_bar.value - amount, 0)
+	_last_hit_source = source
+	GameEvents.enemy_hit.emit(self, amount, source)
 
 
 func apply_slow(slowdown_factor: float = 0.3, duration: float = 1.5) -> void:
@@ -161,5 +170,6 @@ func die() -> void:
 		return
 	is_dead = true
 	enemy_died.emit()
+	GameEvents.enemy_killed.emit(self, _last_hit_source)
 	drop_item()
 	queue_free()

@@ -110,11 +110,13 @@ func initiate_health(value: int) -> void:
 	health_bar.value = value
 
 
-func take_damage(amount: int):
+## attacker: the enemy that hit (null if unknown)
+func take_damage(amount: int, attacker: Node = null):
 	if is_destroyed:
 		return  # Can't damage a destroyed wall
 	
 	health_bar.value = max(health_bar.value - amount, 0)
+	GameEvents.wall_damaged.emit(self, amount, attacker)
 
 	# Kill any existing tween before creating a new one
 	if damage_tween:
@@ -169,6 +171,15 @@ func heal(amount: int) -> void:
 	var tween = create_tween()
 	tween.tween_property(animated_sprite, "modulate", Color(0.5, 1.5, 0.5, 1), 0.1)
 	tween.tween_property(animated_sprite, "modulate", Color(1, 1, 1, 1), 0.1)
+
+
+## Raises the max health and heals by the same amount (Bulwark card)
+func add_max_health(amount: int) -> void:
+	max_health += amount
+	health_bar.max_value = max_health
+	heal(amount)
+	if focused:
+		main_scene.update_focused_wall_labels()
 
 
 func rebuild():

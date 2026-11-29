@@ -67,6 +67,19 @@ func _process(delta: float) -> void:
 		charges_changed.emit(charges, maximum)
 
 
+## Gives charges back (never above the maximum). Returns how many were added.
+func refund(amount: int = 1) -> int:
+	var maximum := get_max_charges()
+	var added := clampi(maximum - charges, 0, maxi(amount, 0))
+	if added <= 0:
+		return 0
+	charges += added
+	if charges >= maximum:
+		recharge_progress = 0.0
+	charges_changed.emit(charges, maximum)
+	return added
+
+
 ## Uses one charge. Returns false (and emits charge_denied) if none is left.
 func try_use() -> bool:
 	if charges <= 0:

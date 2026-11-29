@@ -43,7 +43,7 @@ func _on_area_entered(area: Area2D) -> void:
 	# slimes are hit through their body (no double hits)
 	if area is BirdEnemy and not area.is_dead:
 		has_hit = true
-		area.take_damage(damage)
+		area.take_damage(damage, &"thrower")
 		queue_free()
 
 
@@ -54,7 +54,7 @@ func _on_body_entered(body: Node2D) -> void:
 		# Dying enemies are ignored: the arrow keeps flying
 		if not body.is_dead:
 			has_hit = true
-			body.take_damage(damage)
+			body.take_damage(damage, &"thrower")
 			queue_free()
 		return
 	# Only the floor is left on the mask

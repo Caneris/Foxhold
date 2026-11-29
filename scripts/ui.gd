@@ -2,6 +2,7 @@ extends Control
 
 @onready var wave_preview: WavePreview = $WavePreview
 @onready var click_charge_display: ClickChargeDisplay = $ClickChargeDisplay
+@onready var active_effects_bar: ActiveEffectsBar = $ActiveEffectsBar
 
 signal action_button_pressed(action_type: String)
 signal start_wave_pressed

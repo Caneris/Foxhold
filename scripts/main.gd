@@ -182,6 +182,7 @@ func _ready() -> void:
 	upgrade_choice_screen.upgrade_chosen.connect(upgrade_manager.choose)
 	upgrade_manager.upgrade_applied.connect(_on_upgrade_applied)
 	upgrade_manager.offer_finished.connect(_on_upgrade_offer_finished)
+	upgrade_manager.effect_added.connect(ui.active_effects_bar.add_effect)
 	ui.action_button_pressed.connect(_on_ui_action_pressed)
 	
 	# build phase between the waves (the spawner starts in a build phase,
@@ -286,6 +287,10 @@ func _on_wave_starting() -> void:
 
 
 func _on_build_phase_started(_next_wave_number: int, _next_wave_plan: Array[Dictionary]) -> void:
+	# effect cards (Interest, Bulwark...) react to every finished wave. The
+	# build phase before wave 1 follows no wave.
+	if enemy_spawner.wave_number > 0:
+		GameEvents.wave_completed.emit(enemy_spawner.wave_number)
 	_update_wave_count_label()
 	_refresh_action_lock()
 	# every n-th completed wave the player first takes an upgrade card, the
@@ -343,6 +348,7 @@ func _open_upgrade_offer() -> void:
 
 func _on_upgrade_applied(_upgrade: UpgradeData) -> void:
 	heart.sync_max_health()
+	ui.active_effects_bar.refresh()
 	_update_debug_label()
 
 
@@ -411,7 +417,7 @@ func _on_pause_resume_pressed() -> void:
 
 func _on_heart_destroyed() -> void:
 	GameManager.trigger_game_over()
-	game_over_menu.open(_get_waves_survived())
+	game_over_menu.open(_get_waves_survived(), upgrade_manager.get_effect_stat_lines())
 
 
 ## The current wave only counts as survived once all its enemies are defeated

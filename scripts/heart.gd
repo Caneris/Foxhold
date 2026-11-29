@@ -120,19 +120,24 @@ func _create_item(cost: int, type: String) -> void:
 
 func heal_heart() -> void:
 	var heal_amount = heal_perc * max_health
-	heal(int(heal_amount))
+	heal(int(heal_amount), &"gold")
 
 
-## Heal the heart by a specific amount (used by Worker foxlings)
-func heal(amount: int) -> void:
+## Heal the heart by a specific amount (used by Worker foxlings).
+## source: &"worker", &"gold" (bought), &"card" (upgrade card)
+func heal(amount: int, source: StringName = &"worker") -> void:
+	var before : float = health_bar.value
 	health_bar.value = min(health_bar.value + amount, max_health)
+	if health_bar.value > before:
+		GameEvents.heart_healed.emit(health_bar.value - before, source)
 	# Flash green to indicate healing
 	var tween = create_tween()
 	tween.tween_property(animated_sprite, "modulate", Color(0.5, 1.5, 0.5, 1), 0.1)
 	tween.tween_property(animated_sprite, "modulate", Color(1, 1, 1, 1), 0.1)
 
 
-func take_damage(damage: float) -> void:
+## attacker: the enemy that hit (null for e.g. bird poop)
+func take_damage(damage: float, attacker: Node = null) -> void:
 	# debug mode: the heart never drops below 1 health
 	var min_health := 1.0 if GameManager.is_game_over_disabled() else 0.0
 	health_bar.value = max(health_bar.value - damage, min_health)
@@ -140,6 +145,7 @@ func take_damage(damage: float) -> void:
 	# set parallel to true to run both tweens at the same time
 	tween.tween_property(animated_sprite, "modulate", Color(3.0, 3.0, 3.0, 1), 0.1)
 	tween.tween_property(animated_sprite, "modulate", Color(1, 1, 1, 1), 0.1)
+	GameEvents.heart_damaged.emit(damage, attacker)
 
 	if health_bar.value <= 0 and not is_destroyed:
 		is_destroyed = true
@@ -157,7 +163,10 @@ func sync_max_health() -> void:
 	_applied_health_bonus = bonus
 	max_health = base_max_health + bonus
 	health_bar.max_value = max_health
+	var before : float = health_bar.value
 	health_bar.value = clampf(health_bar.value + delta, 1.0, max_health)
+	if health_bar.value > before:
+		GameEvents.heart_healed.emit(health_bar.value - before, &"card")
 
 
 func initiate_health(value: float) -> void:

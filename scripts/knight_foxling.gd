@@ -313,7 +313,7 @@ func _try_hit(node: Node2D) -> void:
 			return
 		_hit_ids[id] = true
 
-	node.take_damage(get_damage())
+	node.take_damage(get_damage(), &"knight")
 	# Apply slow if enemy supports it
 	if is_ground_enemy and node.has_method("apply_slow"):
 		node.apply_slow(enemy_slow_amount, 2.0)

@@ -10,6 +10,8 @@ extends Node
 signal upgrade_applied(upgrade: UpgradeData)
 ## The current offer is over (a card was chosen or the offer was skipped)
 signal offer_finished
+## An effect card was taken for the first time (its node now exists)
+signal effect_added(effect: UpgradeEffect)
 
 @export var pool: UpgradePool
 ## Offer cards after every n-th completed wave (2 = after wave 2, 4, 6, ...)
@@ -24,6 +26,8 @@ signal offer_finished
 
 ## Card id -> how often it was taken in this run
 var taken: Dictionary = {}
+## Card id -> UpgradeEffect node of the effect cards taken in this run
+var effects: Dictionary = {}
 
 
 func _ready() -> void:
@@ -79,6 +83,8 @@ func draw_choices() -> Array[UpgradeData]:
 func choose(upgrade: UpgradeData) -> void:
 	upgrade.apply(GameManager.player_stats)
 	taken[upgrade.id] = get_stacks(upgrade) + 1
+	if upgrade.is_effect():
+		_add_effect_stack(upgrade)
 	print("Upgrade taken: %s (%d)" % [upgrade.id, taken[upgrade.id]])
 	upgrade_applied.emit(upgrade)
 	offer_finished.emit()
@@ -87,6 +93,33 @@ func choose(upgrade: UpgradeData) -> void:
 ## Ends an offer without a card (e.g. nothing left to offer)
 func skip_offer() -> void:
 	offer_finished.emit()
+
+
+## First stack: creates the effect node (child of this manager, so it is freed
+## with the main scene on restart). Further stacks only raise its stacks.
+func _add_effect_stack(upgrade: UpgradeData) -> void:
+	var effect: UpgradeEffect = effects.get(upgrade.id)
+	if effect:
+		effect.stacks += 1
+		return
+	effect = upgrade.effect_script.new() as UpgradeEffect
+	if effect == null:
+		push_error("Upgrade '%s': effect_script does not extend UpgradeEffect" % upgrade.id)
+		return
+	effect.name = "Effect_" + String(upgrade.id)
+	effect.upgrade = upgrade
+	effect.main = get_parent()
+	effects[upgrade.id] = effect
+	add_child(effect)
+	effect_added.emit(effect)
+
+
+## One statistics line per effect card taken in this run (game over menu)
+func get_effect_stat_lines() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	for id in effects:
+		lines.append(effects[id].get_stat_line())
+	return lines
 
 
 ## "id ×n" lines of all cards taken in this run (debug label)
