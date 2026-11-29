@@ -19,7 +19,7 @@ signal coin_deposited(coin)
 @export var deposit_distance: float = 30.0
 
 # Repair parameters
-@export var heal_percentage: float = 0.1  # 10% of max health per heal tick
+@export var heal_percentage: float = 0.05  # 5% of max health per heal tick
 @export var heal_cooldown: float = 1.0    # Heal every second
 ## Horizontal distance to a structure's center at which repairing starts
 @export var heal_range: float = 70.0
