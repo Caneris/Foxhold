@@ -1,7 +1,5 @@
 [gd_scene format=3 uid="uid://dv6eawmryioh4"]
 
-[ext_resource type="Script" path="res://scripts/builder_foxling.gd" id="1_builder"]
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(16, 16)
 
@@ -12,9 +10,6 @@ radius = 50.0
 
 [node name="BuilderFoxling" type="CharacterBody2D" unique_id=2001218251]
 collision_layer = 64
-script = ExtResource("1_builder")
-speed = 80.0
-patrol_radius = 65.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=239334359]
 z_index = 1
