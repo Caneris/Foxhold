@@ -49,13 +49,29 @@ var action_buttons: Dictionary = {}
 @onready var repair_wall_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer3/HBoxContainer/Label
 
 
+## Shows the gold a destroy button gives back ("+30")
+func set_refund_label(label: Label, amount: int) -> void:
+	label.text = "+" + str(amount)
+
+
 # func _ready() -> void:
 
 # 	# Connect button signals
 # 	build_house_button.pressed.connect(_on_build_house_button_pressed)
 # 	build_wall_button.pressed.connect(_on_build_wall_button_pressed)
 
+## Destroy buttons: red text (tears something down). Their number is gold the
+## player gets back, shown as "+N" in green so it does not read as a price.
+const DESTROY_TEXT_COLOR := Color(0.9, 0.25, 0.2)
+const REFUND_TEXT_COLOR := Color(0.1, 0.45, 0.1)
+
+
 func _ready() -> void:
+	for button in [destroy_house_button, destroy_wall_button]:
+		for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+			button.add_theme_color_override(state, DESTROY_TEXT_COLOR)
+	for label in [destroy_house_cost_label, destroy_wall_cost_label]:
+		label.add_theme_color_override("font_color", REFUND_TEXT_COLOR)
 	action_buttons = {
 		# House action buttons
 		"House_Upgrade": upgrade_house_button,

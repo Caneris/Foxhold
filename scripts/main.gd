@@ -551,16 +551,14 @@ func _update_wall_cost_labels() -> void:
 		return
 
 	var upgrade_cost = wall_array[0].menu_item_costs[0]
-	var destroy_cost = wall_array[0].menu_item_costs[1]
 	var repair_cost = wall_array[0].menu_item_costs[2]
 
 	# Assuming you have Label nodes for each cost in the UI
 	var upgrade_cost_label: Label = ui.upgrade_wall_cost_label
-	var destroy_cost_label: Label = ui.destroy_wall_cost_label
 	var repair_cost_label: Label = ui.repair_wall_cost_label
 
 	upgrade_cost_label.text = str(upgrade_cost)
-	destroy_cost_label.text = str(destroy_cost)
+	# the destroy label shows the refund (update_focused_wall_labels)
 	repair_cost_label.text = str(repair_cost)
 
 
@@ -901,7 +899,7 @@ func update_focused_wall_labels():
 		return
 	var refund = int(wall.get_health_ratio() * get_refund(wall.get_refund_items()))
 
-	ui.destroy_wall_cost_label.text = str(refund)
+	ui.set_refund_label(ui.destroy_wall_cost_label, refund)
 
 
 func update_focused_house_labels():
@@ -913,7 +911,7 @@ func update_focused_house_labels():
 	if not is_instance_valid(house) or house.is_queued_for_deletion() or not house.has_method("get_refund_items"):
 		return
 	var refund = get_refund(house.get_refund_items())
-	ui.destroy_house_cost_label.text = str(refund)
+	ui.set_refund_label(ui.destroy_house_cost_label, refund)
 
 
 func _focus_heart_after_setup() -> void:
