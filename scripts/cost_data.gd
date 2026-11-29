@@ -19,7 +19,7 @@ extends Resource
 	"Heal": 10,
 	"Destroy_Wall": 0,
 	"Destroy_House": 0,
-	"Click_Upgrade": 40,
+	"Click_Upgrade": 30,
 }
 
 ## Extra cost per wave (0 = off, kept as an option)

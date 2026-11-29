@@ -27,7 +27,7 @@ extends Resource
 
 @export_group("Thrower foxlings")
 ## 1 = (almost) always hits, 0 = very inaccurate
-@export_range(0.0, 1.0) var thrower_accuracy: float = 0.6
+@export_range(0.0, 1.0) var thrower_accuracy: float = 0.8
 ## Multiplies the damage of the thrower projectiles
 @export var thrower_damage_mult: float = 1.0
 

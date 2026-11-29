@@ -36,6 +36,8 @@ var action_buttons: Dictionary = {}
 @onready var build_wall_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer2/HBoxContainer/Label
 @onready var heal_heart_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer4/HBoxContainer/Label
 @onready var click_upgrade_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer5/HBoxContainer/Label
+## Next to the price: click damage now and after the upgrade ("3 → 4")
+@onready var click_damage_label: Label = %ClickDamageLabel
 
 
 # Wall menu buttons
@@ -95,10 +97,15 @@ func _ready() -> void:
 	wave_preview.start_wave_pressed.connect(start_wave_pressed.emit)
 
 
-## Shows the current click damage in the upgrade button's tooltip
+## Shows the current and the next click damage next to the price ("3 → 4")
+## and in the upgrade button's tooltip
 func update_click_upgrade_info() -> void:
 	var damage : int = GameManager.player_stats.click_damage
 	click_upgrade_button.tooltip_text = "Click damage +1 (now %d)" % damage
+	# the pixel font has no arrow glyph: fall back to "->"
+	var font : Font = click_damage_label.get_theme_font("font")
+	var arrow : String = " → " if font.has_char(0x2192) else "->"
+	click_damage_label.text = "%d%s%d" % [damage, arrow, damage + 1]
 
 
 ## Disables every action button whose action is not allowed right now

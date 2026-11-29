@@ -92,6 +92,10 @@ var building_type : String = ""
 # it. Tearing a building down takes its purchases back (see _refund_items).
 var purchase_counts: Dictionary = {}
 
+const DAMAGE_NUMBER_SCRIPT := preload("res://scripts/damage_number.gd")
+## Where a click damage number appears, relative to the enemy (above its health bar)
+const DAMAGE_NUMBER_OFFSET := Vector2(0, -16)
+
 # build phase: new buildings can only be placed between waves
 @export_group("Build phase")
 ## Heal the heart / repair walls while a wave is running
@@ -184,6 +188,7 @@ func _ready() -> void:
 	upgrade_manager.offer_finished.connect(_on_upgrade_offer_finished)
 	upgrade_manager.effect_added.connect(ui.active_effects_bar.add_effect)
 	ui.action_button_pressed.connect(_on_ui_action_pressed)
+	GameEvents.enemy_hit.connect(_on_enemy_hit)
 	
 	# build phase between the waves (the spawner starts in a build phase,
 	# deferred, so these connections are in place in time)
@@ -461,6 +466,12 @@ func _get_cost(item_name: String, n_bought: int) -> int:
 	return cost
 
 
+## Price of a wall's next upgrade. It grows with the level of that wall, not
+## with a global purchase count, so every new wall starts at the base price.
+func get_wall_upgrade_cost(wall_level: int) -> int:
+	return _get_cost("Upgrade_Wall", wall_level)
+
+
 ## Counts one purchase of a cost_data item and refreshes all prices
 func _register_purchase(item_name: String) -> void:
 	purchase_counts[item_name] = purchase_counts.get(item_name, 0) + 1
@@ -550,16 +561,31 @@ func _update_wall_cost_labels() -> void:
 	if wall_array.is_empty():
 		return
 
-	var upgrade_cost = wall_array[0].menu_item_costs[0]
-	var repair_cost = wall_array[0].menu_item_costs[2]
+	# the upgrade price depends on the wall's level: show the focused wall
+	var wall = _get_focused_wall()
+	if wall == null:
+		wall = wall_array[0]
+	var repair_cost = wall.menu_item_costs[2]
 
 	# Assuming you have Label nodes for each cost in the UI
 	var upgrade_cost_label: Label = ui.upgrade_wall_cost_label
 	var repair_cost_label: Label = ui.repair_wall_cost_label
 
-	upgrade_cost_label.text = str(upgrade_cost)
+	upgrade_cost_label.text = "MAX" if wall.is_max_level() else str(wall.menu_item_costs[0])
 	# the destroy label shows the refund (update_focused_wall_labels)
 	repair_cost_label.text = str(repair_cost)
+
+
+## The focused wall, or null if no wall has the focus
+func _get_focused_wall() -> Area2D:
+	if current_focus_type != FocusType.WALL:
+		return null
+	if current_focus_index < 0 or current_focus_index >= focusable_structures.size():
+		return null
+	var wall = focusable_structures[current_focus_index]
+	if not is_instance_valid(wall) or wall.is_queued_for_deletion() or not wall.is_in_group("walls"):
+		return null
+	return wall
 
 
 func _on_preview_area_entered(area: Area2D):
@@ -814,6 +840,16 @@ func update_coin_count(amount: int, is_refund: bool = false) -> void:
 	coin_count += amount
 	ui_coin_count_label.text = str(coin_count)
 
+## Click hits show their damage above the enemy
+func _on_enemy_hit(enemy: Node, amount: float, source: StringName) -> void:
+	if source != &"click" or not enemy is Node2D:
+		return
+	var number : Label = DAMAGE_NUMBER_SCRIPT.new()
+	number.amount = amount
+	number.position = game_world.to_local(enemy.global_position + DAMAGE_NUMBER_OFFSET)
+	game_world.add_child(number)
+
+
 ## Called by enemies before they take click damage. Uses one click charge,
 ## returns false if none is left (the click then does no damage).
 func try_use_click_charge() -> bool:
@@ -863,8 +899,17 @@ func _selected_wall_menu_item(wall_id: int, cost: int, menu_item_type: String) -
 		return
 
 	match menu_item_type:
+		"Wall_Upgrade":
+			var wall = wall_array[wall_id]
+			if wall.is_max_level():
+				print("Wall is already at max level!")
+				return
+			update_coin_count(-cost)
+			wall.upgrade_wall()
+			_update_all_cost_labels()
 		"Wall_Destroy":
 			var wall = wall_array[wall_id]
+			# upgrades are not refunded (see wall.get_refund_items)
 			# a damaged wall gives back less (no free repair by rebuilding)
 			var health_ratio : float = wall.get_health_ratio()
 			var refund : int = int(health_ratio * _take_back_purchases(wall.get_refund_items()))
@@ -900,6 +945,7 @@ func update_focused_wall_labels():
 	var refund = int(wall.get_health_ratio() * get_refund(wall.get_refund_items()))
 
 	ui.set_refund_label(ui.destroy_wall_cost_label, refund)
+	_update_wall_cost_labels()
 
 
 func update_focused_house_labels():

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_ot1xr")
 base_costs = {
-"Click_Upgrade": 40,
+"Click_Upgrade": 30,
 "Destroy_House": 0,
 "Destroy_Wall": 0,
 "Heal": 10,

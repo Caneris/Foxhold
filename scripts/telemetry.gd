@@ -14,7 +14,7 @@ const LOG_FILE: String = "user://balance_log.csv"
 const COLUMNS: PackedStringArray = [
 	"debug", "run_id", "wave", "enemies", "wave_duration_s", "heart_damage_taken",
 	"heart_hp_end", "gold_earned", "gold_spent", "gold_end", "knights", "throwers",
-	"workers", "houses", "walls", "click_damage", "kills_click", "kills_knight",
+	"workers", "houses", "walls", "wall_upgrades", "click_damage", "kills_click", "kills_knight",
 	"kills_thrower", "kills_bounce", "kills_thorns", "cards_taken", "effect_triggers",
 ]
 const KILL_SOURCES: Array[StringName] = [&"click", &"knight", &"thrower", &"bounce", &"thorns"]
@@ -159,6 +159,7 @@ func _build_row(wave: int, enemies: int, counters: Dictionary, triggers: String)
 		_count_group(&"workers"),
 		main.house_array.size(),
 		main.wall_array.size(),
+		_count_wall_upgrades(),
 		GameManager.player_stats.click_damage,
 		counters["kills_click"],
 		counters["kills_knight"],
@@ -175,6 +176,15 @@ func _count_group(group: StringName) -> int:
 	for node in get_tree().get_nodes_in_group(group):
 		if not node.is_queued_for_deletion():
 			n += 1
+	return n
+
+
+## Sum of the levels of all walls
+func _count_wall_upgrades() -> int:
+	var n := 0
+	for wall in _main.wall_array:
+		if is_instance_valid(wall) and not wall.is_queued_for_deletion():
+			n += wall.level
 	return n
 
 
@@ -205,6 +215,7 @@ func _get_effect_triggers(per_wave: bool) -> String:
 
 
 func _append_row(values: Array) -> void:
+	_archive_outdated_log()
 	var is_new := not FileAccess.file_exists(LOG_FILE)
 	var file := FileAccess.open(LOG_FILE, FileAccess.WRITE if is_new else FileAccess.READ_WRITE)
 	if file == null:
@@ -217,3 +228,21 @@ func _append_row(values: Array) -> void:
 	for value in values:
 		fields.append(str(value))
 	file.store_line(",".join(fields))
+
+
+## A log written with other columns (older version) is renamed to
+## balance_log_<unix time>.csv, so the new rows do not end up under a wrong header
+func _archive_outdated_log() -> void:
+	if not FileAccess.file_exists(LOG_FILE):
+		return
+	var file := FileAccess.open(LOG_FILE, FileAccess.READ)
+	if file == null:
+		return
+	var header := file.get_line()
+	file.close()
+	if header == ",".join(COLUMNS):
+		return
+	var archive := LOG_FILE.get_basename() + "_%d.csv" % int(Time.get_unix_time_from_system())
+	var err := DirAccess.rename_absolute(LOG_FILE, archive)
+	if err != OK:
+		push_warning("Telemetry: cannot archive %s (error %d)" % [LOG_FILE, err])

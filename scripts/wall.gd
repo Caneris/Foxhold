@@ -7,6 +7,13 @@ var focused: bool = false
 
 @export var max_health: int = 100
 @export var repair_perc: float = 0.25
+## Max health (and healing) per wall upgrade
+@export var upgrade_health := 10
+## Upgrades per wall; the price grows with this wall's own level
+@export var max_level := 5
+
+## Upgrades bought for this wall (0 = never upgraded)
+var level := 0
 
 var is_destroyed: bool = false
 
@@ -55,7 +62,8 @@ func _process(delta: float) -> void:
 
 ## Current prices from main (cost_data.tres)
 func update_costs() -> void:
-	menu_item_costs[0] = main_scene.get_item_cost("Upgrade_Wall")
+	# at max level the upgrade costs nothing (main reports the max level)
+	menu_item_costs[0] = 0 if is_max_level() else main_scene.get_wall_upgrade_cost(level)
 	menu_item_costs[1] = main_scene.get_item_cost("Destroy_Wall")
 	menu_item_costs[2] = main_scene.get_item_cost("Repair_Wall")
 
@@ -146,7 +154,9 @@ func _set_destroyed(destroyed: bool):
 		$Sprite2D.play("default")  # or "intact"/"normal"
 
 
-## cost_data items refunded when this wall is torn down
+## cost_data items refunded when this wall is torn down. Upgrades are not
+## refunded: their price follows this wall's own level, not the global
+## purchase_counts that main._take_back_purchases() works with.
 func get_refund_items() -> Array[String]:
 	return ["Wall"]
 
@@ -180,6 +190,19 @@ func add_max_health(amount: int) -> void:
 	heal(amount)
 	if focused:
 		main_scene.update_focused_wall_labels()
+
+
+func is_max_level() -> bool:
+	return level >= max_level
+
+
+## One upgrade: more max health, healed by the same amount
+func upgrade_wall() -> void:
+	if is_max_level():
+		return
+	level += 1
+	add_max_health(upgrade_health)
+	update_costs()
 
 
 func rebuild():

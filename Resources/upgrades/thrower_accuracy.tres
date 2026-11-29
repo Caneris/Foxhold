@@ -6,11 +6,11 @@
 script = ExtResource("1_data")
 id = &"thrower_accuracy"
 title = "Steady Paw"
-description = "Throwers aim better (+10% accuracy)"
+description = "Throwers aim better (+5 % accuracy)"
 rarity = 0
 max_stacks = 4
 stat = &"thrower_accuracy"
 operation = 0
-amount = 0.1
+amount = 0.05
 clamp_min = 0.0
 clamp_max = 1.0
