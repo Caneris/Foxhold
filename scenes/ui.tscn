@@ -598,14 +598,11 @@ texture = SubResource("AtlasTexture_8dubc")
 [node name="CoinCountLabel" type="Label" parent="." unique_id=680540321]
 texture_filter = 1
 layout_mode = 0
+theme_type_variation = &"HudLabel"
 offset_left = 158.0
 offset_top = 64.0
 offset_right = 207.0
 offset_bottom = 109.0
-theme_override_colors/font_color = Color(0.9643937, 0.6229003, 0.8900115, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 20
-theme_override_font_sizes/font_size = 50
 text = "10"
 
 [node name="TopRightInfo" type="VBoxContainer" parent="."]
@@ -620,20 +617,14 @@ theme_override_constants/separation = 0
 [node name="WaveCountLabel" type="Label" parent="TopRightInfo" unique_id=1516167080]
 visible = false
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9647059, 0.62352943, 0.8901961, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 20
-theme_override_font_sizes/font_size = 50
+theme_type_variation = &"HudLabel"
 text = "WAVE# 1"
 
 [node name="PauseHintLabel" type="Label" parent="TopRightInfo"]
 texture_filter = 1
 layout_mode = 2
+theme_type_variation = &"HudHintLabel"
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.9647059, 0.62352943, 0.8901961, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 14
-theme_override_font_sizes/font_size = 28
 text = "ESC: PAUSE"
 
 [node name="WavePreview" parent="." instance=ExtResource("6_wavepreview")]
