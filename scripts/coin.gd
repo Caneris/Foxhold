@@ -24,13 +24,26 @@ var _time_left : float = 0.0
 @export var max_throw_speed : float = 150.0
 @export var min_throw_speed : float = 100.0
 
+## Grab area for the mouse, as large as the coin used to be (22x22): the coin
+## is drawn at 1x now (11 px, like its physics shape), grabbing it must not get
+## harder. Layer 8 is only used for this picking, nothing collides with it.
+@onready var pick_area: Area2D = $PickArea
+
 func _ready() -> void:
-	input_pickable = true
+	# only pick_area takes clicks: the viewport delivers a click to the first
+	# hit object only, a pickable body would swallow it
+	input_pickable = false
+	set_grabbable(true)
+	pick_area.input_event.connect(_on_pick_area_input_event)
 	continuous_cd = RigidBody2D.CCD_MODE_CAST_SHAPE
 	freeze_mode = RigidBody2D.FREEZE_MODE_KINEMATIC
 	_time_left = lifetime
 
-func _input_event(viewport: Viewport, event: InputEvent, shape_idx: int) -> void:
+## Whether the player can grab the coin (off while a worker carries it)
+func set_grabbable(grabbable: bool) -> void:
+	pick_area.input_pickable = grabbable
+
+func _on_pick_area_input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.is_pressed():
 			clicked.emit(self)

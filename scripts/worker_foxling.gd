@@ -393,7 +393,7 @@ func _pick_up_coin(coin: RigidBody2D) -> void:
 	# Disable physics on the coin, the player can't grab it out of our paws
 	carried_coin.freeze = true
 	carried_coin.gravity_scale = 0
-	carried_coin.input_pickable = false
+	carried_coin.set_grabbable(false)
 	if carried_coin.has_node("CollisionShape2D"):
 		carried_coin.get_node("CollisionShape2D").disabled = true
 
@@ -423,7 +423,7 @@ func cleanup() -> void:
 		carried_coin.reparent(game_world)
 		carried_coin.freeze = false
 		carried_coin.gravity_scale = 1
-		carried_coin.input_pickable = true
+		carried_coin.set_grabbable(true)
 		if carried_coin.has_node("CollisionShape2D"):
 			carried_coin.get_node("CollisionShape2D").disabled = false
 		carried_coin = null
