@@ -456,7 +456,7 @@ func _open_upgrade_offer() -> void:
 		upgrade_manager.skip_offer()
 		return
 	upgrade_choice_open = true
-	ui.wave_preview.hide()
+	ui.wave_preview.hide_now()
 	_refresh_action_lock()
 	upgrade_choice_screen.show_choices(choices)
 
@@ -490,7 +490,7 @@ func _on_upgrade_offer_finished() -> void:
 
 
 func _on_build_phase_ended() -> void:
-	ui.wave_preview.hide()
+	ui.wave_preview.slide_out()
 	_refresh_action_lock()
 
 
