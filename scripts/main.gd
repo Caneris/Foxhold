@@ -15,7 +15,7 @@ extends Node
 @onready var pause_menu: Control = $UI_Layer/PauseMenu
 @onready var bird_indicator: Control = $UI_Layer/BirdIndicator
 @onready var ui_coin_count_label: Control = $UI_Layer/UI/CoinCountLabel
-@onready var ui_wave_count_label: Control = $UI_Layer/UI/WaveCountLabel
+@onready var ui_wave_count_label: Control = $UI_Layer/UI/TopRightInfo/WaveCountLabel
 @onready var house_container: Node2D = %HouseContainer
 @onready var wall_container: Node2D = %WallContainer
 @onready var enemy_spawner: Node2D = %EnemySpawner
@@ -555,12 +555,11 @@ func _get_waves_survived() -> int:
 	return enemy_spawner.wave_number
 
 
-## Shows the running wave, or during the build phase the coming one
+## Shows the running wave. Hidden outside a wave: during the build phase the
+## wave preview panel already names the coming wave.
 func _update_wave_count_label() -> void:
-	var wave_number : int = enemy_spawner.wave_number
-	if not enemy_spawner.wave_in_progress:
-		wave_number += 1
-	ui_wave_count_label.text = "WAVE# " + str(wave_number)
+	ui_wave_count_label.text = "WAVE# " + str(enemy_spawner.wave_number)
+	ui_wave_count_label.visible = enemy_spawner.wave_in_progress
 
 ## Current price of the next unit of a cost_data item (wave inflation and the
 ## surcharge for every unit of this item already bought)

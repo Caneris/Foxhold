@@ -591,25 +591,27 @@ theme_override_constants/outline_size = 20
 theme_override_font_sizes/font_size = 50
 text = "10"
 
-[node name="WaveCountLabel" type="Label" parent="." unique_id=1516167080]
+[node name="TopRightInfo" type="VBoxContainer" parent="."]
 layout_mode = 0
 offset_left = 1591.0
 offset_top = 64.0
-offset_right = 1740.0
-offset_bottom = 125.0
+offset_right = 1840.0
+offset_bottom = 172.0
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="WaveCountLabel" type="Label" parent="TopRightInfo" unique_id=1516167080]
+visible = false
+layout_mode = 2
 theme_override_colors/font_color = Color(0.9647059, 0.62352943, 0.8901961, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 20
 theme_override_font_sizes/font_size = 50
 text = "WAVE# 1"
 
-[node name="PauseHintLabel" type="Label" parent="."]
+[node name="PauseHintLabel" type="Label" parent="TopRightInfo"]
 texture_filter = 1
-layout_mode = 0
-offset_left = 1591.0
-offset_top = 130.0
-offset_right = 1840.0
-offset_bottom = 172.0
+layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.9647059, 0.62352943, 0.8901961, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
