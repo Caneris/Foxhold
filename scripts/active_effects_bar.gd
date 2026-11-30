@@ -1,13 +1,18 @@
 class_name ActiveEffectsBar
 extends HBoxContainer
-## Small row of the effect cards taken in this run (bottom left of the high-res
-## UI): title and stack count per card. A tile lights up whenever its effect
-## triggers (at most every FLASH_INTERVAL seconds, so it doesn't flicker).
+## Row of the effect cards taken in this run (bottom left of the high-res UI):
+## one wooden chip per card with its title and stack count, the card's
+## description as tooltip. A chip lights up whenever its effect triggers (at
+## most every FLASH_INTERVAL seconds, so it doesn't flicker).
+##
+## Look: theme type variations "EffectChip" (wood fill, dark "frame") and
+## "EffectChipLabel" in ui_theme.tres. Only the rarity line inside the frame
+## is drawn here, in the card's rarity colour.
 
 const FLASH_INTERVAL: float = 0.2
-const TILE_SIZE := Vector2(120, 44)
-const TILE_BG := Color(0.2, 0.12, 0.08, 0.85)
-const TEXT_COLOR := Color(1.0, 0.94, 0.82)
+const TILE_MIN_HEIGHT: float = 60.0
+## One pixel of the 5x UI art
+const ART_PIXEL: float = 5.0
 
 ## UpgradeEffect -> tile (PanelContainer)
 var _tiles: Dictionary = {}
@@ -17,7 +22,7 @@ var _last_flash: Dictionary = {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override("separation", 8)
+	add_theme_constant_override("separation", 10)
 
 
 ## Called by main when an effect card is taken for the first time
@@ -43,27 +48,23 @@ func refresh() -> void:
 func _create_tile(effect: UpgradeEffect) -> PanelContainer:
 	var rarity_color: Color = UpgradeChoiceScreen.RARITY_COLORS.get(
 		effect.upgrade.rarity if effect.upgrade else UpgradeData.Rarity.COMMON, Color.WHITE)
-	var style := StyleBoxFlat.new()
-	style.bg_color = TILE_BG
-	style.border_color = rarity_color
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(4)
-	style.set_content_margin_all(3)
 
 	var tile := PanelContainer.new()
-	tile.custom_minimum_size = TILE_SIZE
-	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tile.add_theme_stylebox_override("panel", style)
+	tile.theme_type_variation = &"EffectChip"
+	tile.custom_minimum_size.y = TILE_MIN_HEIGHT
+	# PASS: shows the tooltip, clicks still go through
+	tile.mouse_filter = Control.MOUSE_FILTER_PASS
+	tile.tooltip_text = effect.upgrade.description if effect.upgrade else ""
+	tile.draw.connect(_draw_tile_frame.bind(tile, _make_rarity_style(rarity_color)))
 
-	var box := VBoxContainer.new()
+	var box := HBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 0)
+	box.add_theme_constant_override("separation", 8)
 	tile.add_child(box)
 
-	var title := _make_label(effect.upgrade.title if effect.upgrade else String(effect.name), 14)
-	box.add_child(title)
-	var stacks := _make_label("", 14)
+	box.add_child(_make_label(effect.upgrade.title if effect.upgrade else String(effect.name)))
+	var stacks := _make_label("")
 	stacks.add_theme_color_override("font_color", rarity_color.lightened(0.3))
 	box.add_child(stacks)
 	tile.set_meta("stacks_label", stacks)
@@ -72,13 +73,30 @@ func _create_tile(effect: UpgradeEffect) -> PanelContainer:
 	return tile
 
 
-func _make_label(text: String, font_size: int) -> Label:
+## Rarity coloured line, one art pixel wide, inside the dark wood frame
+func _make_rarity_style(rarity_color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.draw_center = false
+	style.border_color = rarity_color
+	style.set_border_width_all(int(ART_PIXEL))
+	style.anti_aliasing = false
+	return style
+
+
+## Drawn over the wood fill, below the labels
+func _draw_tile_frame(tile: PanelContainer, rarity_style: StyleBoxFlat) -> void:
+	var rect := Rect2(Vector2.ZERO, tile.size)
+	tile.draw_style_box(tile.get_theme_stylebox("frame"), rect)
+	tile.draw_style_box(rarity_style, rect.grow(-ART_PIXEL))
+
+
+func _make_label(text: String) -> Label:
 	var label := Label.new()
+	label.theme_type_variation = &"EffectChipLabel"
 	label.text = text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", TEXT_COLOR)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return label
 
 
