@@ -1,8 +1,9 @@
-[gd_scene load_steps=16 format=3 uid="uid://ckxt7xyn3omwu"]
+[gd_scene load_steps=15 format=3 uid="uid://ckxt7xyn3omwu"]
 
 [ext_resource type="Script" uid="uid://350td0tmwfhc" path="res://scripts/wall.gd" id="1_2ktk7"]
 [ext_resource type="Shader" uid="uid://bffojwotabgha" path="res://shaders/outline.gdshader" id="1_e00m8"]
 [ext_resource type="Texture2D" uid="uid://bb80lxkpest17" path="res://assets/Wall.png" id="1_wykyb"]
+[ext_resource type="Theme" path="res://Resources/world_theme.tres" id="2_worldtheme"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2ktk7"]
 size = Vector2(33, 48)
@@ -76,20 +77,6 @@ animations = [{
 "speed": 8.0
 }]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2ktk7"]
-bg_color = Color(0.203922, 0.137255, 0.137255, 0.360784)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e00m8"]
-bg_color = Color(0.784314, 0.133333, 0.235294, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
 [node name="Wall" type="Area2D" groups=["focusable_structures", "wall"]]
 collision_layer = 32
 collision_mask = 4
@@ -107,26 +94,15 @@ material = SubResource("ShaderMaterial_e00m8")
 position = Vector2(1, -32)
 sprite_frames = SubResource("SpriteFrames_sbeqh")
 
-[node name="Control" type="Control" parent="."]
-layout_mode = 3
-anchors_preset = 0
-offset_left = -15.0
-offset_top = -48.0
-offset_right = 17.0
-offset_bottom = -16.0
-mouse_filter = 2
-metadata/_edit_use_anchors_ = true
-
-[node name="HealthBar" type="ProgressBar" parent="Control"]
+[node name="HealthBar" type="ProgressBar" parent="."]
 unique_name_in_owner = true
 texture_filter = 1
-layout_mode = 0
-offset_left = -9.0
-offset_top = -19.0
-offset_right = 42.0
-offset_bottom = -15.0
-theme_override_styles/background = SubResource("StyleBoxFlat_2ktk7")
-theme_override_styles/fill = SubResource("StyleBoxFlat_e00m8")
+offset_left = -11.0
+offset_top = -54.0
+offset_right = 10.0
+offset_bottom = -50.0
+mouse_filter = 2
+theme = ExtResource("2_worldtheme")
+theme_type_variation = &"WallHealthBar"
 value = 50.0
 show_percentage = false
-metadata/_edit_use_anchors_ = true

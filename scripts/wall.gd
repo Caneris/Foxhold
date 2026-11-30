@@ -21,6 +21,13 @@ var is_destroyed: bool = false
 @onready var animated_sprite: AnimatedSprite2D = $Sprite2D
 @onready var health_bar: ProgressBar = %HealthBar
 var damage_tween: Tween  # Add this 
+## The painted wall is not centred in its 64x64 frame: x of its middle pixel
+## column, unflipped and flipped. The HP bar (21 px wide) is centred on it.
+const HEALTH_BAR_CENTER_X := -1.0
+const HEALTH_BAR_CENTER_X_FLIPPED := 2.0
+## Flash and shake of the HP bar when the wall takes damage
+var health_bar_flash_tween: Tween
+var health_bar_shake_tween: Tween
 @onready var shader_material : ShaderMaterial = $Sprite2D.material
 @onready var main_scene : Node = get_tree().current_scene
 var heart_position_x : float
@@ -59,6 +66,29 @@ func _process(delta: float) -> void:
 		animated_sprite.flip_h = true  # Wall is left of heart, flip sprite
 	else:
 		animated_sprite.flip_h = false  # Wall is right of heart, normal orientation
+	if not (health_bar_shake_tween and health_bar_shake_tween.is_running()):
+		health_bar.position.x = _get_health_bar_x()
+
+
+## Left edge of the HP bar, centred over the wall sprite
+func _get_health_bar_x() -> float:
+	var center_x := HEALTH_BAR_CENTER_X_FLIPPED if animated_sprite.flip_h else HEALTH_BAR_CENTER_X
+	return center_x - floorf(health_bar.size.x / 2.0)
+
+
+## Short flash and 1 px shake of the HP bar (pixel steps, no sub-pixel slide)
+func _flash_health_bar() -> void:
+	if health_bar_flash_tween:
+		health_bar_flash_tween.kill()
+	if health_bar_shake_tween:
+		health_bar_shake_tween.kill()
+	health_bar.modulate = Color(2.5, 2.5, 2.5, 1)
+	health_bar_flash_tween = create_tween()
+	health_bar_flash_tween.tween_property(health_bar, "modulate", Color.WHITE, 0.2)
+	var base_x := _get_health_bar_x()
+	health_bar_shake_tween = create_tween()
+	for dx in [1.0, -1.0, 1.0, 0.0]:
+		health_bar_shake_tween.tween_callback(func(): health_bar.position.x = base_x + dx).set_delay(0.04)
 
 
 ## Current prices from main (cost_data.tres)
@@ -126,6 +156,7 @@ func take_damage(amount: int, attacker: Node = null):
 	
 	health_bar.value = max(health_bar.value - amount, 0)
 	GameEvents.wall_damaged.emit(self, amount, attacker)
+	_flash_health_bar()
 
 	# Kill any existing tween before creating a new one
 	if damage_tween:
