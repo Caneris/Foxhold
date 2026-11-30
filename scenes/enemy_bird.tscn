@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://ds5yc64sm73y6" path="res://assets/raven-Sheet.png" id="1_pdm0q"]
 [ext_resource type="PackedScene" uid="uid://bpj2c1vlwdihr" path="res://scenes/bird_poop.tscn" id="2_poop"]
 [ext_resource type="PackedScene" uid="uid://dit852ngrx8tm" path="res://scenes/coin.tscn" id="3_coin"]
+[ext_resource type="Theme" path="res://Resources/world_theme.tres" id="9_worldtheme"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_oghkq"]
 atlas = ExtResource("1_pdm0q")
@@ -58,20 +59,6 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lwax1"]
 size = Vector2(16, 16)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pdm0q"]
-bg_color = Color(0.203922, 0.137255, 0.137255, 0.360784)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6xa5d"]
-bg_color = Color(0.785712, 0.134075, 0.234949, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
 [node name="enemy_bird" type="Area2D" unique_id=1776093933 groups=["enemy"]]
 scale = Vector2(2, 2)
 collision_layer = 4
@@ -112,9 +99,8 @@ offset_right = 6.88
 offset_bottom = -9.456
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 11
-theme_override_styles/background = SubResource("StyleBoxFlat_pdm0q")
-theme_override_styles/fill = SubResource("StyleBoxFlat_6xa5d")
+theme = ExtResource("9_worldtheme")
+theme_type_variation = &"EnemyHealthBar"
 max_value = 5.0
 step = 1.0
 value = 5.0

@@ -4,6 +4,7 @@
 [ext_resource type="Shader" uid="uid://bffojwotabgha" path="res://shaders/outline.gdshader" id="1_e00m8"]
 [ext_resource type="Texture2D" uid="uid://bb80lxkpest17" path="res://assets/Wall.png" id="1_wykyb"]
 [ext_resource type="Theme" path="res://Resources/world_theme.tres" id="2_worldtheme"]
+[ext_resource type="Script" path="res://scripts/structure_health_bar.gd" id="3_healthbar"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2ktk7"]
 size = Vector2(33, 48)
@@ -103,6 +104,7 @@ offset_right = 10.0
 offset_bottom = -50.0
 mouse_filter = 2
 theme = ExtResource("2_worldtheme")
-theme_type_variation = &"WallHealthBar"
+theme_type_variation = &"StructureHealthBar"
 value = 50.0
 show_percentage = false
+script = ExtResource("3_healthbar")

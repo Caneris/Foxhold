@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://cojp2nac3arah" path="res://scripts/heart.gd" id="1_v30as"]
 [ext_resource type="Shader" uid="uid://bffojwotabgha" path="res://shaders/outline.gdshader" id="2_ycbwg"]
 [ext_resource type="Texture2D" uid="uid://c40j7g8wkb30h" path="res://assets/heart-Sheet.png" id="3_krgnv"]
+[ext_resource type="Theme" path="res://Resources/world_theme.tres" id="4_worldtheme"]
+[ext_resource type="Script" path="res://scripts/structure_health_bar.gd" id="5_healthbar"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jmd42"]
 size = Vector2(53, 76)
@@ -49,20 +51,6 @@ animations = [{
 "speed": 6.0
 }]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v30as"]
-bg_color = Color(0.203922, 0.137255, 0.137255, 0.360784)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ycbwg"]
-bg_color = Color(0.784314, 0.133333, 0.235294, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
 [node name="Heart" type="Area2D" unique_id=1107012593 groups=["focusable_structures", "heart"]]
 collision_layer = 18
 collision_mask = 77
@@ -80,24 +68,16 @@ scale = Vector2(2, 2)
 sprite_frames = SubResource("SpriteFrames_u10h0")
 frame_progress = 0.5476543
 
-[node name="Control" type="Control" parent="." unique_id=1740532961]
-layout_mode = 3
-anchors_preset = 0
-offset_left = -16.0
-offset_top = -16.0
-offset_right = 16.0
-offset_bottom = 16.0
-mouse_filter = 2
-
-[node name="HealthBar" type="ProgressBar" parent="Control" unique_id=921772257]
+[node name="HealthBar" type="ProgressBar" parent="." unique_id=921772257]
 unique_name_in_owner = true
 texture_filter = 1
-layout_mode = 0
-offset_left = -9.0
-offset_top = -29.0
-offset_right = 42.0
-offset_bottom = -25.0
-theme_override_styles/background = SubResource("StyleBoxFlat_v30as")
-theme_override_styles/fill = SubResource("StyleBoxFlat_ycbwg")
+offset_left = -17.0
+offset_top = -45.0
+offset_right = 24.0
+offset_bottom = -41.0
+mouse_filter = 2
+theme = ExtResource("4_worldtheme")
+theme_type_variation = &"StructureHealthBar"
 value = 50.0
 show_percentage = false
+script = ExtResource("5_healthbar")

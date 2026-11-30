@@ -12,12 +12,20 @@ border_color = Color(0.2, 0.23529412, 0.34117648, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wallbar_fill"]
-bg_color = Color(0.69411767, 0.24313726, 0.3254902, 1)
+bg_color = Color(0.21960784, 0.7176471, 0.39215687, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.2, 0.23529412, 0.34117648, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_enemybar_bg"]
+bg_color = Color(0.2, 0.23529412, 0.34117648, 0.6)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_enemybar_fill"]
+bg_color = Color(0.69411767, 0.24313726, 0.3254902, 1)
 anti_aliasing = false
 
 [resource]
@@ -26,6 +34,9 @@ default_font_size = 8
 Label/colors/font_color = Color(0.9647059, 0.62352943, 0.8901961, 1)
 Label/colors/font_outline_color = Color(0, 0, 0, 1)
 Label/constants/outline_size = 2
-WallHealthBar/base_type = &"ProgressBar"
-WallHealthBar/styles/background = SubResource("StyleBoxFlat_wallbar_bg")
-WallHealthBar/styles/fill = SubResource("StyleBoxFlat_wallbar_fill")
+EnemyHealthBar/base_type = &"ProgressBar"
+EnemyHealthBar/styles/background = SubResource("StyleBoxFlat_enemybar_bg")
+EnemyHealthBar/styles/fill = SubResource("StyleBoxFlat_enemybar_fill")
+StructureHealthBar/base_type = &"ProgressBar"
+StructureHealthBar/styles/background = SubResource("StyleBoxFlat_wallbar_bg")
+StructureHealthBar/styles/fill = SubResource("StyleBoxFlat_wallbar_fill")
