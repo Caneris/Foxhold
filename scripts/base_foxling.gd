@@ -26,9 +26,10 @@ var current_patrol_radius: float
 var has_reversed: bool = false
 
 
-## Animated sprite (optional). Sheets from art/foxling_*.aseprite: "idle" is
-## front-facing, "run" and the one-shot actions are side views facing right,
-## mirrored with flip_h for the left.
+## Animated sprite (optional). Sheets from assets/new_assets/{knight,archer,
+## worker}.aseprite (16x24 frames, feet on the bottom row): "idle" is
+## front-facing, "run" and optional one-shot actions are side views facing
+## right, mirrored with flip_h for the left.
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
 ## One-shot animation that is playing (attack/throw), empty while looping
 var _action_anim: StringName = &""
@@ -73,6 +74,9 @@ func _update_animation() -> void:
 	if _action_anim != &"":
 		return
 	var target := _get_loop_animation()
+	# Sheets without a state loop (e.g. no "work") fall back to idle
+	if not anim.sprite_frames.has_animation(target):
+		target = &"idle"
 	if anim.animation != target or not anim.is_playing():
 		anim.play(target)
 

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/thrower_foxling.gd" id="1_thrower"]
 [ext_resource type="PackedScene" path="res://scenes/thrower_projectile.tscn" id="2_proj"]
 [ext_resource type="SpriteFrames" path="res://assets/foxlings/foxling_thrower_frames.tres" id="fx_frames"]
+[ext_resource type="Texture2D" path="res://assets/foxlings/archer_bow.png" id="fx_bow"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(16, 16)
@@ -23,5 +24,10 @@ sprite_frames = ExtResource("fx_frames")
 animation = &"idle"
 autoplay = "idle"
 
-[node name="ThrowPoint" type="Marker2D" parent="."]
-position = Vector2(8, -2)
+[node name="BowPivot" type="Node2D" parent="."]
+z_index = 2
+position = Vector2(0, -3)
+
+[node name="Bow" type="Sprite2D" parent="BowPivot"]
+position = Vector2(9, 0)
+texture = ExtResource("fx_bow")

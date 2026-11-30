@@ -9,6 +9,8 @@ class_name WorkerFoxling
 ## 4. the nearest coin in the work area is collected
 ## 5. otherwise return home / patrol
 ## Repairing is free but slow (heal_percentage every heal_cooldown seconds).
+## The worker walks up to the structure and strikes it with its floating
+## hammer; every strike is one heal tick.
 
 signal coin_deposited(coin)
 
@@ -21,8 +23,30 @@ signal coin_deposited(coin)
 # Repair parameters
 @export var heal_percentage: float = 0.05  # 5% of max health per heal tick
 @export var heal_cooldown: float = 1.0    # Heal every second
-## Horizontal distance to a structure's center at which repairing starts
+## Horizontal distance to a structure's center at which repairing starts.
+## Only used for structures without a rectangle collision shape; the others
+## are repaired from repair_reach in front of their edge.
 @export var heal_range: float = 70.0
+## Gap between the worker's center and a structure's edge at which repairing
+## starts (close enough for the hammer to reach)
+@export var repair_reach: float = 10.0
+
+@export_group("Hammer")
+## Horizontal distance of the hammer's grip from the worker's center
+@export var hammer_offset_x: float = 11.0
+## Resting angle (-90 = upright, shows the sprite unrotated and crisp)
+@export var hammer_rest_angle_degrees: float = -90.0
+## Wind-up angle before a strike (more negative = further back)
+@export var hammer_windup_angle_degrees: float = -125.0
+## Angle at impact (0 = horizontal toward the structure)
+@export var hammer_strike_angle_degrees: float = 15.0
+@export var hammer_bob_amplitude: float = 1.0
+@export var hammer_bob_frequency: float = 3.0
+@export_group("")
+
+@onready var hammer_pivot: Node2D = $HammerPivot
+var _hammer_tween: Tween
+var _hammer_time: float = 0.0
 
 @onready var coin_position: Marker2D = $CoinPosition
 
@@ -44,6 +68,9 @@ const CLAIM_META := &"claimed_by_worker"
 
 
 func _on_foxling_ready() -> void:
+	hammer_pivot.position.x = hammer_offset_x * sprite_facing
+	hammer_pivot.rotation = _hammer_angle(hammer_rest_angle_degrees)
+	_hammer_time = randf() * TAU
 	heart_reference = get_tree().current_scene.get_node("%Heart")
 	add_to_group("workers")
 	# first patrol already follows the work area (base _ready used the scene value)
@@ -75,6 +102,8 @@ func _process_state(delta: float) -> void:
 			_state_repairing(delta)
 		State.RETURNING_HOME:
 			_state_returning_home(delta)
+
+	_update_hammer(delta)
 
 
 # --- Work area ----------------------------------------------------------------
@@ -147,7 +176,7 @@ func _state_moving_to_structure(delta: float) -> void:
 
 	move_towards(current_target.global_position, delta)
 
-	if horizontal_distance_to(current_target.global_position) < heal_range:
+	if _in_repair_range(current_target):
 		current_state = State.REPAIRING
 		heal_timer = 0.0  # Start repairing immediately
 
@@ -167,8 +196,74 @@ func _state_repairing(delta: float) -> void:
 	set_sprite_facing(current_target.global_position.x - global_position.x)
 	heal_timer -= delta
 	if heal_timer <= 0.0:
-		_apply_heal()
+		_strike()
 		heal_timer = heal_cooldown
+
+
+## Close enough to hit the structure with the hammer: measured to the edge of
+## its rectangle collision shape (structures differ in width), otherwise to
+## its center with heal_range
+func _in_repair_range(target: Node2D) -> bool:
+	var shape := target.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape and shape.shape is RectangleShape2D:
+		var half_width: float = (shape.shape as RectangleShape2D).size.x * 0.5 * absf(shape.global_scale.x)
+		return absf(shape.global_position.x - global_position.x) - half_width <= repair_reach
+	return horizontal_distance_to(target.global_position) < heal_range
+
+
+# --- Hammer -------------------------------------------------------------------
+
+## Angle mirrored for the facing (angles are authored for facing right)
+func _hammer_angle(degrees: float) -> float:
+	var a := deg_to_rad(degrees)
+	return a if sprite_facing > 0.0 else PI - a
+
+
+## Wind-up, strike, heal on impact, back to rest
+func _strike() -> void:
+	_kill_hammer_tween()
+	var rest := _hammer_angle(hammer_rest_angle_degrees)
+	var windup := hammer_pivot.rotation + angle_difference(hammer_pivot.rotation, _hammer_angle(hammer_windup_angle_degrees))
+	# the strike swings forward through the top (not backwards through the floor)
+	var strike := windup + sprite_facing * (deg_to_rad(hammer_strike_angle_degrees - hammer_windup_angle_degrees))
+	_hammer_tween = create_tween()
+	_hammer_tween.tween_property(hammer_pivot, "rotation", windup, 0.18) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_hammer_tween.tween_property(hammer_pivot, "rotation", strike, 0.08) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_hammer_tween.tween_callback(_on_hammer_impact)
+	_hammer_tween.tween_interval(0.06)
+	_hammer_tween.tween_property(hammer_pivot, "rotation", strike + angle_difference(strike, rest), 0.25) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _on_hammer_impact() -> void:
+	if current_state == State.REPAIRING and is_instance_valid(current_target):
+		_apply_heal()
+
+
+## Rest pose with a small float; strikes are driven by _hammer_tween
+func _update_hammer(delta: float) -> void:
+	_hammer_time += delta
+	var bob_y := 0.0 if current_state == State.REPAIRING else sin(_hammer_time * hammer_bob_frequency) * hammer_bob_amplitude
+	hammer_pivot.position.y = lerpf(hammer_pivot.position.y, 2.0 + bob_y, clampf(10.0 * delta, 0.0, 1.0))
+	if _hammer_tween and _hammer_tween.is_valid() and _hammer_tween.is_running():
+		return
+	hammer_pivot.rotation = lerp_angle(hammer_pivot.rotation, _hammer_angle(hammer_rest_angle_degrees), clampf(12.0 * delta, 0.0, 1.0))
+
+
+func _on_facing_changed(direction: float) -> void:
+	hammer_pivot.position.x = hammer_offset_x * direction
+
+
+func _kill_hammer_tween() -> void:
+	if _hammer_tween and _hammer_tween.is_valid():
+		_hammer_tween.kill()
+	_hammer_tween = null
+
+
+func _exit_tree() -> void:
+	_kill_hammer_tween()
 
 
 # --- Decisions ----------------------------------------------------------------
@@ -321,6 +416,7 @@ func _deposit_coin() -> void:
 
 
 func cleanup() -> void:
+	_kill_hammer_tween()
 	_release_coin()
 	current_target = null
 	if carried_coin and is_instance_valid(carried_coin):

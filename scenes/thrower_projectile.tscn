@@ -1,11 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/thrower_projectile.gd" id="1_proj"]
+[ext_resource type="Texture2D" path="res://assets/foxlings/arrow.png" id="2_arrow"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_tip"]
 radius = 2.0
-
-[sub_resource type="CanvasTexture" id="CanvasTexture_proj"]
 
 [node name="ThrowerProjectile" type="Area2D"]
 z_index = 5
@@ -17,19 +16,6 @@ script = ExtResource("1_proj")
 position = Vector2(7, 0)
 shape = SubResource("CircleShape2D_tip")
 
-[node name="Shaft" type="Sprite2D" parent="."]
-modulate = Color(0.55, 0.36, 0.2, 1)
-scale = Vector2(14, 2)
-texture = SubResource("CanvasTexture_proj")
-
-[node name="Tip" type="Sprite2D" parent="."]
-modulate = Color(0.75, 0.75, 0.78, 1)
-position = Vector2(7.5, 0)
-scale = Vector2(3, 3)
-texture = SubResource("CanvasTexture_proj")
-
-[node name="Fletching" type="Sprite2D" parent="."]
-modulate = Color(0.9, 0.9, 0.85, 1)
-position = Vector2(-6, 0)
-scale = Vector2(3, 3)
-texture = SubResource("CanvasTexture_proj")
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(1, 0)
+texture = ExtResource("2_arrow")

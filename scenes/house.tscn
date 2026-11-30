@@ -50,7 +50,7 @@ animations = [{
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_se78b"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_x8wvn"]
-size = Vector2(58, 71)
+size = Vector2(29, 35)
 
 [node name="House" type="Area2D" groups=["focusable_structures", "house"]]
 z_index = -1
@@ -63,20 +63,19 @@ max_foxlings = 2
 [node name="Sprite2D" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
 material = SubResource("ShaderMaterial_3bgk5")
-position = Vector2(0, -40.000004)
-scale = Vector2(2, 2)
+position = Vector2(0, -20)
 sprite_frames = SubResource("SpriteFrames_ptc3g")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 visible = false
 z_index = 1
 material = SubResource("ShaderMaterial_se78b")
-position = Vector2(-2, -35.5)
+position = Vector2(-1, -17.5)
 shape = SubResource("RectangleShape2D_x8wvn")
 
 [node name="FoxlingNumberLabel" type="Label" parent="."]
-offset_left = -31.0
-offset_top = -99.0
-offset_right = 28.0
-offset_bottom = -76.0
+offset_left = -30.0
+offset_top = -62.0
+offset_right = 29.0
+offset_bottom = -39.0
 text = "🦊 0 / 3"

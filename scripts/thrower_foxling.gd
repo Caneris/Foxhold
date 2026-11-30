@@ -1,6 +1,8 @@
 extends BaseFoxling
 class_name ThrowerFoxling
-## Thrower foxling - patrols and shoots arrows at birds and ground enemies (slimes).
+## Thrower (archer) foxling - patrols and shoots arrows at birds and ground enemies (slimes).
+## The bow floats beside it like the knight's sword: it rests tilted up, aims
+## along the launch direction of the arc, is drawn back and released.
 ## Arrows fly in a high arc (Kingdom style) whose launch velocity is derived from
 ## the desired apex height. The target's velocity is measured every frame and the
 ## shot leads the target; a random spread (see PlayerStats.thrower_accuracy) makes many arrows miss.
@@ -32,11 +34,27 @@ enum TargetPriority { NEAREST, BIRDS_FIRST, GROUND_FIRST }
 @export var min_apex_above_ground: float = 70.0
 @export_group("")
 
+@export_group("Bow")
+## Distance from the bow pivot to the bow
+@export var bow_orbit_radius: float = 9.0
+## How fast the bow turns toward its aim (lerp_angle weight per second)
+@export var bow_turn_speed: float = 12.0
+## Resting angle of the bow (negative = tilted upward), mirrored with the facing.
+## 0 shows the sprite unrotated (crisp pixels).
+@export var bow_rest_angle_degrees: float = 0.0
+## Seconds the bow is drawn back before the arrow leaves
+@export var draw_duration: float = 0.18
+@export var draw_distance: float = 3.0
+@export var bow_bob_amplitude: float = 1.5
+@export var bow_bob_frequency: float = 3.0
+@export_group("")
+
 ## Distance from the foxling's origin to its feet (body shape is 16 px high)
 const FEET_OFFSET: float = 8.0
 const LEAD_ITERATIONS: int = 6
 
-@onready var throw_point: Marker2D = $ThrowPoint
+@onready var bow_pivot: Node2D = $BowPivot
+@onready var bow: Node2D = $BowPivot/Bow
 
 enum State { IDLE, AIMING, RETURNING }
 var current_state: State = State.IDLE
@@ -51,42 +69,38 @@ var _target_velocity: Vector2 = Vector2.ZERO
 var _has_velocity_sample: bool = false
 
 
-## Frame of the "throw" animation in which the projectile leaves the sling
-## (0 = windup, 1 = release, 2 = follow-through)
-const THROW_RELEASE_FRAME: int = 1
-
-## Target of a throw whose animation is still winding up
+## Target of a shot whose bow is still being drawn
 var _pending_throw_target: Node2D = null
+
+var _bow_tween: Tween
+var _bow_time: float = 0.0
 
 
 func _on_foxling_ready() -> void:
 	add_to_group("throwers")
-	if anim:
-		anim.frame_changed.connect(_on_anim_frame_changed)
+	bow.position.x = bow_orbit_radius
+	_bow_time = randf() * TAU
 
 
-## Turns toward the target and plays the throw; the projectile spawns on the
-## release frame. Without an animated sprite it throws at once.
+## Turns toward the target and draws the bow; the arrow leaves when it is
+## fully drawn (_release_arrow).
 func _begin_throw(target: Node2D) -> void:
 	set_sprite_facing(target.global_position.x - global_position.x)
-	if play_action(&"throw"):
-		_pending_throw_target = target
-	else:
-		_throw_at(target)
+	_pending_throw_target = target
+	_kill_bow_tween()
+	_bow_tween = create_tween()
+	_bow_tween.tween_property(bow, "position:x", bow_orbit_radius - draw_distance, draw_duration) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_bow_tween.tween_callback(_release_arrow)
+	_bow_tween.tween_property(bow, "position:x", bow_orbit_radius, 0.15) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-func _on_anim_frame_changed() -> void:
-	if _pending_throw_target == null or anim.animation != &"throw" or anim.frame < THROW_RELEASE_FRAME:
-		return
+func _release_arrow() -> void:
 	var target := _pending_throw_target
 	_pending_throw_target = null
 	if _is_valid_target(target):
 		_throw_at(target)
-
-
-## The throw point sits at the sling paw: mirror it with the facing
-func _on_facing_changed(direction: float) -> void:
-	throw_point.position.x = absf(throw_point.position.x) * direction
 
 
 func _process_state(delta: float) -> void:
@@ -99,6 +113,25 @@ func _process_state(delta: float) -> void:
 			_state_aiming(delta)
 		State.RETURNING:
 			_state_returning(delta)
+
+	_update_bow(delta)
+
+
+## Rest pose with a small float, or aiming along the arc's launch direction
+## (without lead and spread: the real shot snaps the bow to its exact angle)
+func _update_bow(delta: float) -> void:
+	var aiming := current_state == State.AIMING and _is_valid_target(current_target)
+	_bow_time += delta
+	var bob_y := 0.0 if aiming else sin(_bow_time * bow_bob_frequency) * bow_bob_amplitude
+	bow_pivot.position.y = lerpf(bow_pivot.position.y, -3.0 + bob_y, clampf(10.0 * delta, 0.0, 1.0))
+
+	var desired: float
+	if aiming:
+		desired = _arc_velocity(_throw_origin(), current_target.global_position, 0.0).angle()
+	else:
+		var rest := deg_to_rad(bow_rest_angle_degrees)
+		desired = rest if sprite_facing > 0.0 else PI - rest
+	bow_pivot.rotation = lerp_angle(bow_pivot.rotation, desired, clampf(bow_turn_speed * delta, 0.0, 1.0))
 
 
 func _state_idle(delta: float) -> void:
@@ -209,8 +242,9 @@ func _update_target_velocity(delta: float) -> void:
 	_has_velocity_sample = true
 
 
+## Center of the bow's orbit: used for range checks and aiming
 func _throw_origin() -> Vector2:
-	return throw_point.global_position if throw_point else global_position
+	return bow_pivot.global_position
 
 
 func _ground_y() -> float:
@@ -221,8 +255,10 @@ func _throw_at(target: Node2D) -> void:
 	if projectile_scene == null:
 		return
 
-	var origin := _throw_origin()
+	# The arrow leaves from the bow itself
+	var origin := bow.global_position
 	var launch_velocity := _compute_launch_velocity(origin, target.global_position, _target_velocity)
+	bow_pivot.rotation = launch_velocity.angle()
 
 	var projectile: ThrowerProjectile = projectile_scene.instantiate()
 	projectile.velocity = launch_velocity
@@ -280,6 +316,18 @@ func _arc_velocity(origin: Vector2, aim_point: Vector2, extra_height: float) -> 
 	return Vector2(vx, vy)
 
 
+func _kill_bow_tween() -> void:
+	if _bow_tween and _bow_tween.is_valid():
+		_bow_tween.kill()
+	_bow_tween = null
+
+
 func cleanup() -> void:
+	_kill_bow_tween()
+	bow.position.x = bow_orbit_radius
 	_pending_throw_target = null
 	_set_target(null)
+
+
+func _exit_tree() -> void:
+	_kill_bow_tween()
