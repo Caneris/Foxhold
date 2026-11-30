@@ -159,7 +159,7 @@ size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer/HBoxContainer" unique_id=45303476]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(33, 33)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -189,7 +189,7 @@ size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer2/HBoxContainer" unique_id=687915452]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(33, 33)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -219,7 +219,7 @@ size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer4/HBoxContainer" unique_id=1908620834]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(33, 33)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -250,7 +250,7 @@ size_flags_vertical = 4
 text = "30"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer5/HBoxContainer" unique_id=802613954]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(33, 33)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -304,7 +304,7 @@ size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer/HBoxContainer" unique_id=1084922424]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(33, 33)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -334,7 +334,7 @@ size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer2/HBoxContainer" unique_id=1067982733]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(33, 33)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -365,7 +365,7 @@ size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer3/HBoxContainer" unique_id=2093705992]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(33, 33)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -415,7 +415,7 @@ size_flags_horizontal = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer/HBoxContainer" unique_id=1434812580]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(33, 33)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -446,7 +446,7 @@ size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer2/HBoxContainer" unique_id=700075366]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(33, 33)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -476,7 +476,7 @@ size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer3/HBoxContainer" unique_id=807007102]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(33, 33)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -506,7 +506,7 @@ size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer6/HBoxContainer" unique_id=1739204565]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(33, 33)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -536,7 +536,7 @@ size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer4/HBoxContainer" unique_id=162433453]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(33, 33)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -589,19 +589,19 @@ item_0/id = 0
 [node name="TextureRect" type="TextureRect" parent="." unique_id=2050465749]
 texture_filter = 1
 layout_mode = 0
-offset_left = 48.0
-offset_top = 48.0
-offset_right = 128.0
-offset_bottom = 128.0
+offset_left = 52.0
+offset_top = 69.0
+offset_right = 96.0
+offset_bottom = 113.0
 texture = SubResource("AtlasTexture_8dubc")
 
 [node name="CoinCountLabel" type="Label" parent="." unique_id=680540321]
 texture_filter = 1
 layout_mode = 0
 theme_type_variation = &"HudLabel"
-offset_left = 158.0
+offset_left = 98.0
 offset_top = 64.0
-offset_right = 207.0
+offset_right = 147.0
 offset_bottom = 109.0
 text = "10"
 
