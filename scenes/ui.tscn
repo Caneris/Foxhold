@@ -4,7 +4,6 @@
 [ext_resource type="Theme" uid="uid://xuvuht6ohmhu" path="res://Resources/ui_theme.tres" id="1_x4jx1"]
 [ext_resource type="Texture2D" uid="uid://cedfx41chfn0p" path="res://assets/UiSprites/medieval-export-5x.png" id="3_8dubc"]
 [ext_resource type="Texture2D" uid="uid://sc6w2rrvk8my" path="res://assets/ItemSprites/coins-chests-etc-2-0.png" id="4_gdt2y"]
-[ext_resource type="FontFile" uid="uid://c3debd14kiu08" path="res://fonts/Minecraft.ttf" id="5_wm3ai"]
 [ext_resource type="PackedScene" path="res://scenes/wave_preview.tscn" id="6_wavepreview"]
 [ext_resource type="Script" path="res://scripts/click_charge_display.gd" id="7_clickcharges"]
 [ext_resource type="Script" path="res://scripts/active_effects_bar.gd" id="8_activeeffects"]
@@ -155,10 +154,12 @@ size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer/HBoxContainer" unique_id=1412721731]
 layout_mode = 2
+theme_type_variation = &"CostLabel"
+size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer/HBoxContainer" unique_id=45303476]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -183,10 +184,12 @@ size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer2/HBoxContainer" unique_id=278739296]
 layout_mode = 2
+theme_type_variation = &"CostLabel"
+size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer2/HBoxContainer" unique_id=687915452]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -211,10 +214,12 @@ size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer4/HBoxContainer" unique_id=1840840342]
 layout_mode = 2
+theme_type_variation = &"CostLabel"
+size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer4/HBoxContainer" unique_id=1908620834]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -240,10 +245,12 @@ size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer5/HBoxContainer" unique_id=1215843077]
 layout_mode = 2
+theme_type_variation = &"CostLabel"
+size_flags_vertical = 4
 text = "30"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer5/HBoxContainer" unique_id=802613954]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -252,6 +259,8 @@ texture = SubResource("AtlasTexture_wm3ai")
 [node name="ClickDamageLabel" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer5/HBoxContainer" unique_id=1784530912]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"CostLabel"
+size_flags_vertical = 4
 tooltip_text = "Click damage now -> after the upgrade"
 mouse_filter = 1
 theme_override_font_sizes/font_size = 28
@@ -290,10 +299,12 @@ size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer/HBoxContainer" unique_id=232219562]
 layout_mode = 2
+theme_type_variation = &"CostLabel"
+size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer/HBoxContainer" unique_id=1084922424]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -318,10 +329,12 @@ size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer2/HBoxContainer" unique_id=1018602302]
 layout_mode = 2
+theme_type_variation = &"CostLabel"
+size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer2/HBoxContainer" unique_id=1067982733]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -347,10 +360,12 @@ size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer3/HBoxContainer" unique_id=119184218]
 layout_mode = 2
+theme_type_variation = &"CostLabel"
+size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer3/HBoxContainer" unique_id=2093705992]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -390,19 +405,17 @@ text = "Upgrade"
 [node name="HBoxContainer" type="HBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer" unique_id=1456514570]
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 8
-alignment = 1
+size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer/HBoxContainer" unique_id=2002811512]
 layout_mode = 2
+theme_type_variation = &"CostLabel"
+size_flags_vertical = 4
 size_flags_horizontal = 4
-size_flags_vertical = 8
-theme_override_fonts/font = ExtResource("5_wm3ai")
-theme_override_font_sizes/font_size = 34
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer/HBoxContainer" unique_id=1434812580]
-custom_minimum_size = Vector2(30, 30)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -428,11 +441,12 @@ size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer2/HBoxContainer" unique_id=900603990]
 layout_mode = 2
-size_flags_vertical = 8
+theme_type_variation = &"CostLabel"
+size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer2/HBoxContainer" unique_id=700075366]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -457,11 +471,12 @@ size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer3/HBoxContainer" unique_id=305837208]
 layout_mode = 2
-size_flags_vertical = 8
+theme_type_variation = &"CostLabel"
+size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer3/HBoxContainer" unique_id=807007102]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -486,11 +501,12 @@ size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer6/HBoxContainer" unique_id=1739204564]
 layout_mode = 2
-size_flags_vertical = 8
+theme_type_variation = &"CostLabel"
+size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer6/HBoxContainer" unique_id=1739204565]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -515,11 +531,12 @@ size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer4/HBoxContainer" unique_id=1151972468]
 layout_mode = 2
-size_flags_vertical = 8
+theme_type_variation = &"CostLabel"
+size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer4/HBoxContainer" unique_id=162433453]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
