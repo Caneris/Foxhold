@@ -1,0 +1,10 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://fonts/minecraft_pixel.tres" id="1_pixelfont"]
+
+[resource]
+default_font = ExtResource("1_pixelfont")
+default_font_size = 8
+Label/colors/font_color = Color(0.9647059, 0.62352943, 0.8901961, 1)
+Label/colors/font_outline_color = Color(0, 0, 0, 1)
+Label/constants/outline_size = 2

@@ -19,7 +19,7 @@ signal menu_item_selected(house_id, cost, menu_item_type)
 
 @onready var main_scene : Node = get_tree().current_scene
 @onready var shader_material : ShaderMaterial = $Sprite2D.material
-@onready var foxling_number_label : Label = $FoxlingNumberLabel
+@onready var foxling_number_label : Label = $FoxlingCount/FoxlingNumberLabel
 
 var foxling_scenes = {
 	"Knight_Foxling": preload("res://scenes/knight_foxling.tscn"),
@@ -187,7 +187,8 @@ func get_refund_items() -> Array[String]:
 
 
 func update_foxling_number_label() -> void:
-	foxling_number_label.text = "🦊" + str(n_foxlings) + "/" + str(max_foxlings)
+	# the fox icon next to the label is a TextureRect (the pixel font has no emoji)
+	foxling_number_label.text = str(n_foxlings) + "/" + str(max_foxlings)
 
 
 func destroy() -> void:

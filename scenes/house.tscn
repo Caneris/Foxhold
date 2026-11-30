@@ -1,8 +1,10 @@
-[gd_scene load_steps=12 format=3 uid="uid://cagc640uyr0gl"]
+[gd_scene load_steps=14 format=3 uid="uid://cagc640uyr0gl"]
 
 [ext_resource type="Script" uid="uid://dy4dyp3sytag5" path="res://scripts/house.gd" id="1_d7po0"]
 [ext_resource type="Texture2D" uid="uid://cgf40hhvuxc2a" path="res://assets/foxling_house-Sheet.png" id="2_qtlar"]
 [ext_resource type="Shader" uid="uid://bffojwotabgha" path="res://shaders/outline.gdshader" id="2_rk7hg"]
+[ext_resource type="Theme" path="res://Resources/world_theme.tres" id="3_worldtheme"]
+[ext_resource type="Texture2D" path="res://assets/UiSprites/fox_head_icon.png" id="4_foxicon"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_3bgk5"]
 resource_local_to_scene = true
@@ -73,9 +75,27 @@ material = SubResource("ShaderMaterial_se78b")
 position = Vector2(-1, -17.5)
 shape = SubResource("RectangleShape2D_x8wvn")
 
-[node name="FoxlingNumberLabel" type="Label" parent="."]
-offset_left = -30.0
-offset_top = -62.0
-offset_right = 29.0
-offset_bottom = -39.0
-text = "🦊 0 / 3"
+[node name="FoxlingCount" type="HBoxContainer" parent="."]
+texture_filter = 1
+offset_left = -20.0
+offset_top = -47.0
+offset_right = 20.0
+offset_bottom = -38.0
+mouse_filter = 2
+theme = ExtResource("3_worldtheme")
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="FoxIcon" type="TextureRect" parent="FoxlingCount"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_foxicon")
+stretch_mode = 2
+
+[node name="FoxlingNumberLabel" type="Label" parent="FoxlingCount"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+text = "0/3"
+vertical_alignment = 1
