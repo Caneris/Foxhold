@@ -1,16 +1,16 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/thrower_foxling.gd" id="1_thrower"]
-[ext_resource type="PackedScene" path="res://scenes/thrower_projectile.tscn" id="2_proj"]
-[ext_resource type="SpriteFrames" path="res://assets/foxlings/foxling_thrower_frames.tres" id="fx_frames"]
+[ext_resource type="Script" path="res://scripts/archer_foxling.gd" id="1_archer"]
+[ext_resource type="PackedScene" path="res://scenes/archer_projectile.tscn" id="2_proj"]
+[ext_resource type="SpriteFrames" path="res://assets/foxlings/foxling_archer_frames.tres" id="fx_frames"]
 [ext_resource type="Texture2D" path="res://assets/foxlings/archer_bow.png" id="fx_bow"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(16, 16)
 
-[node name="ThrowerFoxling" type="CharacterBody2D"]
+[node name="ArcherFoxling" type="CharacterBody2D"]
 collision_layer = 64
-script = ExtResource("1_thrower")
+script = ExtResource("1_archer")
 projectile_scene = ExtResource("2_proj")
 patrol_radius = 80.0
 

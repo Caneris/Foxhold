@@ -1,5 +1,5 @@
 extends UpgradeEffect
-## Ricochet: a thrower arrow hit jumps to the nearest other enemy within
+## Ricochet: a archer arrow hit jumps to the nearest other enemy within
 ## BOUNCE_RANGE for BOUNCE_FACTOR of the damage. One jump per stack (chain).
 ## Bounces have the source &"bounce" and never trigger Ricochet again: the
 ## whole chain runs here.
@@ -14,7 +14,7 @@ func _connect_events() -> void:
 
 
 func _on_enemy_hit(enemy: Node, amount: float, source: StringName) -> void:
-	if source != &"thrower" or not enemy is Node2D:
+	if source != &"archer" or not enemy is Node2D:
 		return
 	var hit_ids := {enemy.get_instance_id(): true}
 	var from := enemy as Node2D

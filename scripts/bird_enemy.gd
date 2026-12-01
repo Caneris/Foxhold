@@ -218,7 +218,7 @@ func get_max_health() -> float:
 	return float(max_health)
 
 
-## source: GameEvents damage source (&"click", &"knight", &"thrower", ...)
+## source: GameEvents damage source (&"click", &"knight", &"archer", ...)
 func take_damage(amount: float, source: StringName = &"other") -> void:
 	# dead or already at 0 (dies next frame): keep the killing blow's source
 	if is_dead or health_bar.value <= 0:

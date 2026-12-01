@@ -91,7 +91,7 @@ Knight: fights ground enemies and slows them down.
 
 Worker: repairs the heart and walls during the wave and brings coins to the heart (no click charges needed). Works only inside the area around its house (shown when the house is selected).
 
-Thrower: throws projectiles at flying enemies."
+Archer: shoots arrows at flying and ground enemies."
 autowrap_mode = 3
 
 [node name="BackButton" type="Button" parent="CenterContainer/Panel/VBoxContainer"]

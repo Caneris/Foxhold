@@ -3,7 +3,7 @@ extends Node
 ## them, effect upgrade cards (UpgradeEffect) react to them. Effects never know
 ## each other; combos arise when an effect causes a new event.
 ##
-## Damage sources (StringName): &"click", &"knight", &"thrower", &"bounce"
+## Damage sources (StringName): &"click", &"knight", &"archer", &"bounce"
 ## (Ricochet), &"thorns" (Thorn Heart), &"other" (default, e.g. debug kills).
 
 signal enemy_hit(enemy: Node, amount: float, source: StringName)

@@ -25,11 +25,11 @@ extends Resource
 ## the price stops rising when the card is taken). -1 = not frozen.
 @export var knight_price_frozen_at: int = -1
 
-@export_group("Thrower foxlings")
+@export_group("Archer foxlings")
 ## 1 = (almost) always hits, 0 = very inaccurate
-@export_range(0.0, 1.0) var thrower_accuracy: float = 0.8
-## Multiplies the damage of the thrower projectiles
-@export var thrower_damage_mult: float = 1.0
+@export_range(0.0, 1.0) var archer_accuracy: float = 0.8
+## Multiplies the damage of the archer projectiles
+@export var archer_damage_mult: float = 1.0
 
 @export_group("Worker foxlings")
 ## Half width of a worker's work area around its house (horizontal). Workers

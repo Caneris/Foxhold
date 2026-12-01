@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://b5vomav4o3bjd"]
+
+[ext_resource type="Script" path="res://scripts/thrower_foxling.gd" id="1_thrower"]
+[ext_resource type="PackedScene" path="res://scenes/thrower_projectile.tscn" id="2_proj"]
+[ext_resource type="Texture2D" uid="uid://d1vbvwa0oaend" path="res://assets/foxlings/archer_bow.png" id="fx_bow"]
+[ext_resource type="SpriteFrames" path="res://assets/foxlings/foxling_thrower_frames.tres" id="fx_frames"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(16, 16)
+
+[node name="ThrowerFoxling" type="CharacterBody2D" unique_id=1753378164]
+collision_layer = 64
+script = ExtResource("1_thrower")
+projectile_scene = ExtResource("2_proj")
+patrol_radius = 80.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=181652408]
+z_index = 1
+shape = SubResource("RectangleShape2D_body")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1563400387]
+position = Vector2(0, -4)
+sprite_frames = ExtResource("fx_frames")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="BowPivot" type="Node2D" parent="." unique_id=285583693]
+z_index = 2
+position = Vector2(0, -3)
+
+[node name="Bow" type="Sprite2D" parent="BowPivot" unique_id=1607566384]
+position = Vector2(9, 0)
+texture = ExtResource("fx_bow")

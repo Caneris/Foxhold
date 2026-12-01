@@ -125,7 +125,7 @@ func on_clicked() -> void:
 	take_damage(GameManager.player_stats.click_damage * click_damage_multiplier, &"click")
 
 
-## source: GameEvents damage source (&"click", &"knight", &"thrower", ...)
+## source: GameEvents damage source (&"click", &"knight", &"archer", ...)
 func take_damage(amount: float, source: StringName = &"other") -> void:
 	# dead or already at 0 (dies next physics step): the killing blow's source
 	# stays the one reported with enemy_killed

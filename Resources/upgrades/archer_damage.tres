@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource("1_data")
-id = &"thrower_damage"
+id = &"archer_damage"
 title = "Sharp Stones"
-description = "+20% thrower damage"
+description = "+20% archer damage"
 rarity = 0
 max_stacks = 5
-stat = &"thrower_damage_mult"
+stat = &"archer_damage_mult"
 operation = 0
 amount = 0.2

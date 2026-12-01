@@ -11,7 +11,7 @@ extends Resource
 	"House": 30,
 	"Knight_Foxling": 20,
 	"Worker_Foxling": 30,
-	"Thrower_Foxling": 30,
+	"Archer_Foxling": 30,
 	"House_Upgrade": 30,
 	"Wall": 50,
 	"Upgrade_Wall": 30,

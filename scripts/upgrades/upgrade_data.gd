@@ -25,7 +25,7 @@ enum Operation { ADD, MULTIPLY }
 @export var stat: StringName
 @export var operation: Operation = Operation.ADD
 @export var amount: float = 0.0
-## Optional clamp, e.g. thrower_accuracy max 1.0 (ignored if min == max)
+## Optional clamp, e.g. archer_accuracy max 1.0 (ignored if min == max)
 @export var clamp_min: float = 0.0
 @export var clamp_max: float = 0.0
 

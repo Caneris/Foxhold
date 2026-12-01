@@ -486,13 +486,13 @@ texture = SubResource("AtlasTexture_wm3ai")
 layout_mode = 2
 size_flags_vertical = 4
 
-[node name="RecruitThrowerButton" type="Button" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer6" unique_id=1739204562]
+[node name="RecruitArcherButton" type="Button" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer6" unique_id=1739204562]
 texture_filter = 1
 custom_minimum_size = Vector2(60, 40)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 4
-text = "Thrower"
+text = "Archer"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer6" unique_id=1739204563]
 layout_mode = 2

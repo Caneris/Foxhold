@@ -13,14 +13,14 @@ var action_buttons: Dictionary = {}
 @onready var upgrade_house_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer/UpgradeHouseButton
 @onready var recruit_knight_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer2/RecruitKnightButton
 @onready var recruit_worker_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer3/RecruitWorkerButton
-@onready var recruit_thrower_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer6/RecruitThrowerButton
+@onready var recruit_archer_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer6/RecruitArcherButton
 @onready var destroy_house_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer4/DestroyHouse
 
 # house menu cost labels
 @onready var upgrade_house_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer/HBoxContainer/Label
 @onready var recruit_knight_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer2/HBoxContainer/Label
 @onready var recruit_worker_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer3/HBoxContainer/Label
-@onready var recruit_thrower_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer6/HBoxContainer/Label
+@onready var recruit_archer_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer6/HBoxContainer/Label
 @onready var destroy_house_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer4/HBoxContainer/Label
 
 # var focused_structure_type : String = "Heart" # Default focused structure type
@@ -79,7 +79,7 @@ func _ready() -> void:
 		"House_Upgrade": upgrade_house_button,
 		"Knight_Foxling": recruit_knight_button,
 		"Worker_Foxling": recruit_worker_button,
-		"Thrower_Foxling": recruit_thrower_button,
+		"Archer_Foxling": recruit_archer_button,
 		"House_Destroy": destroy_house_button,
 		# Heart action buttons
 		"House": build_house_button,

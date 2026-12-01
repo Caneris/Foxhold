@@ -1,25 +1,6 @@
-[gd_resource type="Resource" script_class="CostData" load_steps=2 format=3 uid="uid://cdqyltm26qfh0"]
+[gd_resource type="Resource" script_class="CostData" format=3 uid="uid://cdqyltm26qfh0"]
 
 [ext_resource type="Script" uid="uid://cnktbn1ywvyuw" path="res://scripts/cost_data.gd" id="1_ot1xr"]
 
 [resource]
 script = ExtResource("1_ot1xr")
-base_costs = {
-"Click_Upgrade": 30,
-"Destroy_House": 0,
-"Destroy_Wall": 0,
-"Heal": 10,
-"House": 30,
-"House_Upgrade": 30,
-"Knight_Foxling": 20,
-"Repair_Wall": 20,
-"Thrower_Foxling": 30,
-"Upgrade_Wall": 30,
-"Wall": 50,
-"Worker_Foxling": 30
-}
-inflation_rate = 0.0
-count_growth = 0.35
-count_growth_overrides = {
-"Click_Upgrade": 0.28
-}

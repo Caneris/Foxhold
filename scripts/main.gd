@@ -109,7 +109,7 @@ const BUILD_ACTIONS: Array[String] = ["House", "Wall"]
 const BUILD_COST_MULT_ITEMS: Array[String] = ["House", "Wall"]
 const REPAIR_ACTIONS: Array[String] = ["Heal", "Wall_Repair"]
 # "Click_Upgrade" is in none of these lists: it can always be bought
-const RECRUIT_ACTIONS: Array[String] = ["Knight_Foxling", "Worker_Foxling", "Thrower_Foxling"]
+const RECRUIT_ACTIONS: Array[String] = ["Knight_Foxling", "Worker_Foxling", "Archer_Foxling"]
 # counts the build phases (and upgrade offers), so a debug auto start timer of
 # an old phase is ignored
 var _build_phase_id: int = 0
@@ -657,7 +657,7 @@ func _update_house_cost_labels() -> void:
 	var upgrade_cost = house_array[0].menu_item_costs[0]
 	var knight_cost = house_array[0].menu_item_costs[1]
 	var worker_cost = house_array[0].menu_item_costs[2]
-	var thrower_cost = house_array[0].menu_item_costs[5]
+	var archer_cost = house_array[0].menu_item_costs[5]
 
 	# Assuming you have Label nodes for each cost in the UI
 	var upgrade_cost_label: Label = ui.upgrade_house_cost_label
@@ -666,7 +666,7 @@ func _update_house_cost_labels() -> void:
 	upgrade_cost_label.text = str(upgrade_cost)
 	knight_cost_label.text = str(knight_cost)
 	ui.recruit_worker_cost_label.text = str(worker_cost)
-	ui.recruit_thrower_cost_label.text = str(thrower_cost)
+	ui.recruit_archer_cost_label.text = str(archer_cost)
 
 
 func _update_wall_cost_labels() -> void:
@@ -1135,7 +1135,7 @@ func _create_house_item(house_id : int, cost: int, type: String) -> void:
 				_register_purchase("House_Upgrade")
 			else:
 				print("Not enough coins to upgrade house!")
-		"Knight_Foxling", "Worker_Foxling", "Thrower_Foxling":
+		"Knight_Foxling", "Worker_Foxling", "Archer_Foxling":
 			if coin_count >= cost and house.n_foxlings < house.max_foxlings:
 				update_coin_count(-cost)
 				house._spawn_foxling(type)

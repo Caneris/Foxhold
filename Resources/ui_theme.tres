@@ -44,8 +44,34 @@ texture_margin_right = 30.0
 texture_margin_bottom = 20.0
 region_rect = Rect2(2645, 490, 70, 65)
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_costlabel"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 5.0
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_khvw3"]
 bg_color = Color(0.6156863, 0.16862746, 0, 0.76862746)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_effectchip_frame"]
+draw_center = false
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.14117648, 0.05882353, 0.011764706, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_effectchip"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+texture = ExtResource("1_xguql")
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+region_rect = Rect2(2655, 1365, 450, 150)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_effectchiplabel"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pkys1"]
 bg_color = Color(0.1882353, 0.43137255, 0.23137255, 0.76862746)
@@ -101,32 +127,6 @@ axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 region_rect = Rect2(2584, 1600, 591, 240)
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_effectchip"]
-content_margin_left = 20.0
-content_margin_top = 12.0
-content_margin_right = 20.0
-content_margin_bottom = 12.0
-texture = ExtResource("1_xguql")
-axis_stretch_horizontal = 1
-axis_stretch_vertical = 1
-region_rect = Rect2(2655, 1365, 450, 150)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_effectchip_frame"]
-draw_center = false
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-border_color = Color(0.14117648, 0.05882353, 0.011764706, 1)
-anti_aliasing = false
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_effectchiplabel"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_costlabel"]
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 5.0
-
 [resource]
 Button/colors/font_color = Color(1, 1, 1, 1)
 Button/font_sizes/font_size = 34
@@ -149,6 +149,8 @@ EffectChipLabel/colors/font_outline_color = Color(0.14117648, 0.05882353, 0.0117
 EffectChipLabel/constants/outline_size = 8
 EffectChipLabel/font_sizes/font_size = 24
 EffectChipLabel/styles/normal = SubResource("StyleBoxEmpty_effectchiplabel")
+HealButton/base_type = &"Button"
+HealButton/styles/normal = SubResource("StyleBoxFlat_pkys1")
 HudHintLabel/base_type = &"HudLabel"
 HudHintLabel/constants/outline_size = 14
 HudHintLabel/font_sizes/font_size = 28
@@ -157,8 +159,6 @@ HudLabel/colors/font_color = Color(1, 0.94, 0.82, 1)
 HudLabel/colors/font_outline_color = Color(0, 0, 0, 1)
 HudLabel/constants/outline_size = 20
 HudLabel/font_sizes/font_size = 50
-HealButton/base_type = &"Button"
-HealButton/styles/normal = SubResource("StyleBoxFlat_pkys1")
 Label/colors/font_color = Color(0, 0, 0, 1)
 Label/colors/font_outline_color = Color(0, 0, 0, 1)
 Label/colors/font_shadow_color = Color(0, 0, 0, 0)

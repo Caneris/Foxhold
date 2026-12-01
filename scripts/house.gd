@@ -32,7 +32,7 @@ signal menu_item_selected(house_id, cost, menu_item_type)
 var foxling_scenes = {
 	"Knight_Foxling": preload("res://scenes/knight_foxling.tscn"),
 	"Worker_Foxling": preload("res://scenes/worker_foxling.tscn"),
-	"Thrower_Foxling": preload("res://scenes/thrower_foxling.tscn")
+	"Archer_Foxling": preload("res://scenes/archer_foxling.tscn")
 }
 
 
@@ -41,7 +41,7 @@ var menu_item_ids = {
 	"Knight_Foxling": 1,
 	"Worker_Foxling": 2,
 	"House_Destroy": 3,
-	"Thrower_Foxling": 5
+	"Archer_Foxling": 5
 }
 
 
@@ -50,7 +50,7 @@ var menu_item_costs = {
 	1: 0,  # Knight Foxling cost
 	2: 0,  # Worker Foxling cost
 	3: 0,  # House Destroy cost
-	5: 0   # Thrower Foxling cost
+	5: 0   # Archer Foxling cost
 }
 
 
@@ -74,7 +74,7 @@ func update_costs() -> void:
 	menu_item_costs[0] = main_scene.get_item_cost("House_Upgrade")
 	menu_item_costs[1] = main_scene.get_item_cost("Knight_Foxling")
 	menu_item_costs[2] = main_scene.get_item_cost("Worker_Foxling")
-	menu_item_costs[5] = main_scene.get_item_cost("Thrower_Foxling")
+	menu_item_costs[5] = main_scene.get_item_cost("Archer_Foxling")
 
 
 func handle_ui_action(action_type: String) -> void:

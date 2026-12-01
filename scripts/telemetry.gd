@@ -13,11 +13,11 @@ extends Node
 const LOG_FILE: String = "user://balance_log.csv"
 const COLUMNS: PackedStringArray = [
 	"debug", "run_id", "wave", "enemies", "wave_duration_s", "heart_damage_taken",
-	"heart_hp_end", "gold_earned", "gold_spent", "gold_end", "knights", "throwers",
+	"heart_hp_end", "gold_earned", "gold_spent", "gold_end", "knights", "archers",
 	"workers", "houses", "walls", "wall_upgrades", "click_damage", "kills_click", "kills_knight",
-	"kills_thrower", "kills_bounce", "kills_thorns", "cards_taken", "effect_triggers",
+	"kills_archer", "kills_bounce", "kills_thorns", "cards_taken", "effect_triggers",
 ]
-const KILL_SOURCES: Array[StringName] = [&"click", &"knight", &"thrower", &"bounce", &"thorns"]
+const KILL_SOURCES: Array[StringName] = [&"click", &"knight", &"archer", &"bounce", &"thorns"]
 
 ## Switch to turn the log off (it is never written in exported builds anyway)
 @export var telemetry_enabled := true
@@ -155,7 +155,7 @@ func _build_row(wave: int, enemies: int, counters: Dictionary, triggers: String)
 		counters["gold_spent"],
 		main.coin_count,
 		_count_group(&"knights"),
-		_count_group(&"throwers"),
+		_count_group(&"archers"),
 		_count_group(&"workers"),
 		main.house_array.size(),
 		main.wall_array.size(),
@@ -163,7 +163,7 @@ func _build_row(wave: int, enemies: int, counters: Dictionary, triggers: String)
 		GameManager.player_stats.click_damage,
 		counters["kills_click"],
 		counters["kills_knight"],
-		counters["kills_thrower"],
+		counters["kills_archer"],
 		counters["kills_bounce"],
 		counters["kills_thorns"],
 		_get_cards_taken(),

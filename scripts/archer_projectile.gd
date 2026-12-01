@@ -1,6 +1,6 @@
 extends Area2D
-class_name ThrowerProjectile
-## Arrow shot by ThrowerFoxling. Flies along a ballistic arc and always points in
+class_name ArcherProjectile
+## Arrow shot by ArcherFoxling. Flies along a ballistic arc and always points in
 ## its flight direction. Damages birds (areas) and ground enemies (bodies) once.
 ## Misses stick in the floor for a moment, then fade out.
 ## The Wall layer is intentionally not in the collision mask: arrows fly over walls.
@@ -43,7 +43,7 @@ func _on_area_entered(area: Area2D) -> void:
 	# slimes are hit through their body (no double hits)
 	if area is BirdEnemy and not area.is_dead:
 		has_hit = true
-		area.take_damage(damage, &"thrower")
+		area.take_damage(damage, &"archer")
 		queue_free()
 
 
@@ -54,7 +54,7 @@ func _on_body_entered(body: Node2D) -> void:
 		# Dying enemies are ignored: the arrow keeps flying
 		if not body.is_dead:
 			has_hit = true
-			body.take_damage(damage, &"thrower")
+			body.take_damage(damage, &"archer")
 			queue_free()
 		return
 	# Only the floor is left on the mask

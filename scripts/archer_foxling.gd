@@ -1,11 +1,11 @@
 extends BaseFoxling
-class_name ThrowerFoxling
-## Thrower (archer) foxling - patrols and shoots arrows at birds and ground enemies (slimes).
+class_name ArcherFoxling
+## Archer foxling - patrols and shoots arrows at birds and ground enemies (slimes).
 ## The bow floats beside it like the knight's sword: it rests tilted up, aims
 ## along the launch direction of the arc, is drawn back and released.
 ## Arrows fly in a high arc (Kingdom style) whose launch velocity is derived from
 ## the desired apex height. The target's velocity is measured every frame and the
-## shot leads the target; a random spread (see PlayerStats.thrower_accuracy) makes many arrows miss.
+## shot leads the target; a random spread (see PlayerStats.archer_accuracy) makes many arrows miss.
 
 enum TargetPriority { NEAREST, BIRDS_FIRST, GROUND_FIRST }
 
@@ -21,7 +21,7 @@ enum TargetPriority { NEAREST, BIRDS_FIRST, GROUND_FIRST }
 
 @export_group("Arc & Accuracy")
 # Accuracy (1 = almost always hits, 0 = very inaccurate) is an upgradable value:
-# GameManager.player_stats.thrower_accuracy
+# GameManager.player_stats.archer_accuracy
 ## Standard deviation of the horizontal spread in px at accuracy = 0
 @export var max_spread: float = 60.0
 ## Scale the spread with the distance to the target (close shots are tighter)
@@ -77,7 +77,7 @@ var _bow_time: float = 0.0
 
 
 func _on_foxling_ready() -> void:
-	add_to_group("throwers")
+	add_to_group("archers")
 	bow.position.x = bow_orbit_radius
 	_bow_time = randf() * TAU
 
@@ -260,11 +260,11 @@ func _throw_at(target: Node2D) -> void:
 	var launch_velocity := _compute_launch_velocity(origin, target.global_position, _target_velocity)
 	bow_pivot.rotation = launch_velocity.angle()
 
-	var projectile: ThrowerProjectile = projectile_scene.instantiate()
+	var projectile: ArcherProjectile = projectile_scene.instantiate()
 	projectile.velocity = launch_velocity
 	projectile.fall_gravity = projectile_gravity
-	# upgrades are read per throw, so they also apply to existing throwers
-	projectile.damage = damage * GameManager.player_stats.thrower_damage_mult
+	# upgrades are read per throw, so they also apply to existing archers
+	projectile.damage = damage * GameManager.player_stats.archer_damage_mult
 	game_world.add_child(projectile)
 	projectile.global_position = origin
 
@@ -281,7 +281,7 @@ func _compute_launch_velocity(origin: Vector2, target_pos: Vector2, target_vel: 
 		var t := _arc_flight_time(origin, aim_point, extra_height)
 		aim_point = target_pos + target_vel * t
 
-	var accuracy := clampf(GameManager.player_stats.thrower_accuracy, 0.0, 1.0)
+	var accuracy := clampf(GameManager.player_stats.archer_accuracy, 0.0, 1.0)
 	var sigma := (1.0 - accuracy) * max_spread
 	if spread_scales_with_distance and throw_range > 0.0:
 		sigma *= lerpf(0.4, 1.0, clampf(origin.distance_to(aim_point) / throw_range, 0.0, 1.0))
