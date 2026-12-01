@@ -6,6 +6,13 @@ var house_id : int
 var n_foxlings : int = 0
 var foxlings: Array = []
 var level : int = 1
+## From this level on the house shows the animated tree house (level 1 + 2 upgrades)
+const TREEHOUSE_LEVEL : int = 3
+## Tree house sprite: 64x80 frames, content ends 2 px above the frame bottom
+const TREEHOUSE_SPRITE_POS := Vector2(0, -38)
+const TREEHOUSE_SHAPE_SIZE := Vector2(58, 74)
+const TREEHOUSE_SHAPE_POS := Vector2(0, -37)
+const TREEHOUSE_COUNT_OFFSET_TOP : float = -86.0
 var game_world : Node2D
 
 # id in the structures array in main.gd
@@ -20,6 +27,7 @@ signal menu_item_selected(house_id, cost, menu_item_type)
 @onready var main_scene : Node = get_tree().current_scene
 @onready var shader_material : ShaderMaterial = $Sprite2D.material
 @onready var foxling_number_label : Label = $FoxlingCount/FoxlingNumberLabel
+@onready var sprite : AnimatedSprite2D = $Sprite2D
 
 var foxling_scenes = {
 	"Knight_Foxling": preload("res://scenes/knight_foxling.tscn"),
@@ -150,7 +158,23 @@ func _upgrade_house() -> void:
 	level += 1
 	max_foxlings += 2
 	update_foxling_number_label()
-	# You can add more upgrade logic here (e.g., change appearance, stats, etc.)
+	if level == TREEHOUSE_LEVEL:
+		_become_treehouse()
+
+
+## Swap to the bigger animated tree house (sprite, click area, foxling counter)
+func _become_treehouse() -> void:
+	sprite.position = TREEHOUSE_SPRITE_POS
+	sprite.play("stufe2")
+	var shape_node : CollisionShape2D = $CollisionShape2D
+	var rect := RectangleShape2D.new()  # own shape: the scene's one is shared by all houses
+	rect.size = TREEHOUSE_SHAPE_SIZE
+	shape_node.shape = rect
+	shape_node.position = TREEHOUSE_SHAPE_POS
+	var count : Control = $FoxlingCount
+	var h := count.offset_bottom - count.offset_top
+	count.offset_top = TREEHOUSE_COUNT_OFFSET_TOP
+	count.offset_bottom = TREEHOUSE_COUNT_OFFSET_TOP + h
 
 func _spawn_foxling(type : String) -> void:
 	print("create a foxling of type ", type)
