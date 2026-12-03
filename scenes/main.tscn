@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://b57d0lhm3n03w" path="res://scenes/player.tscn" id="6_tefeu"]
 [ext_resource type="Script" uid="uid://dr5on1xpq0xff" path="res://scripts/camera.gd" id="7_camera"]
 [ext_resource type="PackedScene" uid="uid://d2vvy3tg7twlf" path="res://scenes/enemy_bird.tscn" id="10_choun"]
+[ext_resource type="Script" uid="uid://ddkx34m4adqtn" path="res://scripts/day_night_background.gd" id="10_pm3ni"]
 [ext_resource type="Script" uid="uid://siare2evhv4s" path="res://scripts/grid_overlay.gd" id="10_ya4ey"]
 [ext_resource type="Texture2D" uid="uid://do1oemxqygh" path="res://assets/background/sky.png" id="10_yc10j"]
 [ext_resource type="PackedScene" path="res://scenes/game_over_menu.tscn" id="11_gameover"]
@@ -20,7 +21,7 @@
 [ext_resource type="Script" uid="uid://dygm1gkix4a7" path="res://scripts/click_charges.gd" id="14_clickcharges"]
 [ext_resource type="TileSet" uid="uid://dmv3kibr5t1sw" path="res://Resources/floor_tileset.tres" id="14_jscy8"]
 [ext_resource type="Script" uid="uid://60kpa15tbyjy" path="res://scripts/upgrades/upgrade_manager.gd" id="15_upgrademanager"]
-[ext_resource type="Resource" path="res://Resources/upgrades/upgrade_pool.tres" id="16_upgradepool"]
+[ext_resource type="Resource" uid="uid://jfdtirfno7yd" path="res://Resources/upgrades/upgrade_pool.tres" id="16_upgradepool"]
 [ext_resource type="PackedScene" path="res://scenes/upgrade_choice_screen.tscn" id="17_upgradescreen"]
 
 [node name="Main" type="Node" unique_id=685308988]
@@ -104,6 +105,8 @@ script = ExtResource("10_ya4ey")
 
 [node name="Background" type="Node2D" parent="SubViewportContainer/SubViewport/GameWorld" unique_id=517581330]
 z_index = -20
+script = ExtResource("10_pm3ni")
+enemy_spawner_path = NodePath("../EnemySpawner")
 
 [node name="Sky" type="Parallax2D" parent="SubViewportContainer/SubViewport/GameWorld/Background" unique_id=1817976931]
 scroll_scale = Vector2(0.1, 1)

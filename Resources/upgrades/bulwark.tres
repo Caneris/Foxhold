@@ -2,12 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://scripts/upgrades/effects/bulwark_effect.gd" id="2_effect"]
+[ext_resource type="Texture2D" path="res://assets/UiSprites/effect_icons/bulwark.png" id="3_icon"]
 
 [resource]
 script = ExtResource("1_data")
 id = &"bulwark"
 title = "Bulwark"
 description = "After each wave every intact wall gains +2 max HP per stack and heals by that amount"
+icon = ExtResource("3_icon")
 rarity = 1
 max_stacks = 2
 effect_script = ExtResource("2_effect")

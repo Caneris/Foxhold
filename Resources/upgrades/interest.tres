@@ -2,12 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://scripts/upgrades/effects/interest_effect.gd" id="2_effect"]
+[ext_resource type="Texture2D" path="res://assets/UiSprites/effect_icons/interest.png" id="3_icon"]
 
 [resource]
 script = ExtResource("1_data")
 id = &"interest"
 title = "Interest"
 description = "After each wave gain 15% of your gold (max 30 per stack)"
+icon = ExtResource("3_icon")
 rarity = 1
 max_stacks = 3
 effect_script = ExtResource("2_effect")

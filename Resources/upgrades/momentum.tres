@@ -2,12 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/upgrades/upgrade_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://scripts/upgrades/effects/momentum_effect.gd" id="2_effect"]
+[ext_resource type="Texture2D" path="res://assets/UiSprites/effect_icons/momentum.png" id="3_icon"]
 
 [resource]
 script = ExtResource("1_data")
 id = &"momentum"
 title = "Momentum"
 description = "Killing an enemy with a click refunds the click charge"
+icon = ExtResource("3_icon")
 rarity = 2
 max_stacks = 1
 effect_script = ExtResource("2_effect")

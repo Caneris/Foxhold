@@ -1,7 +1,6 @@
 extends Camera2D
 
 @export var pan_speed: float = 300.0
-@export var edge_margin: float = 50.0
 @export var floor_left: float = -320.0
 @export var floor_right: float = 960.0
 @export var floor_y: float = 300.0  # world Y position of the floor
@@ -38,19 +37,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var pan_direction := 0.0
 
-	# Keyboard panning
+	# Keyboard panning only (no mouse edge panning)
 	if Input.is_action_pressed("camera_left"):
 		pan_direction -= 1.0
 	if Input.is_action_pressed("camera_right"):
-		pan_direction += 1.0
-
-	# Mouse edge panning
-	var mouse_pos: Vector2 = get_viewport().get_mouse_position()
-	var viewport_size: Vector2 = get_viewport_rect().size
-
-	if mouse_pos.x < edge_margin:
-		pan_direction -= 1.0
-	elif mouse_pos.x > viewport_size.x - edge_margin:
 		pan_direction += 1.0
 
 	# Keyboard zoom
