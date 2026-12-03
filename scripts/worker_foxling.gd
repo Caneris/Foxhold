@@ -328,6 +328,8 @@ func _find_damaged_structure() -> Node2D:
 func _is_repairable(target: Node2D) -> bool:
 	if target == null or not is_instance_valid(target) or target.is_queued_for_deletion():
 		return false
+	if target.get("placing"):
+		return false
 	if not is_in_work_area(target.global_position):
 		return false
 	if target.has_node("%HealthBar"):

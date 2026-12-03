@@ -136,10 +136,10 @@ func patrol(delta: float) -> void:
 	if not is_paused:
 		velocity.x = patrol_direction * speed * 0.5  # Half speed while patrolling
 
-		# Check boundaries with some randomness
+		# Check boundaries with some randomness (always steer back toward home)
 		var distance_from_home: float = abs(global_position.x - home_position.x)
 		if distance_from_home >= current_patrol_radius and not has_reversed:
-			patrol_direction *= -1  # Reverse direction
+			patrol_direction = 1 if home_position.x >= global_position.x else -1
 			current_patrol_radius = patrol_radius * randf_range(0.95, 1.05)
 			has_reversed = true
 		elif distance_from_home < current_patrol_radius * 0.9:
@@ -194,6 +194,15 @@ func move_towards(target_position: Vector2, _delta: float) -> void:
 	else:
 		velocity.x = 0.0
 	move_and_slide()
+
+
+## Updates home_position when this foxling's house is moved
+func set_home_position(new_home: Vector2) -> void:
+	home_position = new_home
+	has_reversed = false
+	if absf(global_position.x - home_position.x) >= current_patrol_radius:
+		patrol_direction = 1 if home_position.x >= global_position.x else -1
+		is_paused = false
 
 
 ## Horizontal distance to a point (foxlings and their targets are on different heights)

@@ -98,6 +98,8 @@ func hide_outline() -> void:
 
 
 func _on_heart_input_event(viewport: Viewport, event: InputEvent, shape_idx: int) -> void:
+	if main_scene.building_mode:
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
 		# Left click focuses this heart
 		main_scene.set_focus(main_scene.FocusType.HEART, structure_index)

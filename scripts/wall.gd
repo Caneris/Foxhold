@@ -4,6 +4,8 @@ extends Area2D
 var wall_id : int
 var structure_index : int = -1
 var focused: bool = false
+## True while this wall is being placed or moved as a preview
+var placing: bool = false
 
 @export var max_health: int = 100
 @export var repair_perc: float = 0.25
@@ -33,14 +35,16 @@ var heart_position_x : float
 var menu_item_ids = {
 	"Wall_Upgrade": 0,
 	"Wall_Destroy": 1,
-	"Wall_Repair": 2
+	"Wall_Repair": 2,
+	"Wall_Move": 3
 }
 
 
 var menu_item_costs = {
 	0: 0,  # Wall Upgrade cost
 	1: 0,  # Wall Destroy cost
-	2: 0   # Wall Repair cost
+	2: 0,  # Wall Repair cost
+	3: 0   # Wall Move cost (free)
 }
 
 signal menu_item_selected(wall_id, cost, menu_item_type)
@@ -94,10 +98,17 @@ func handle_ui_action(action_type:String) -> void:
 
 
 func _on_wall_input_event(viewport: Viewport, event: InputEvent, shape_idx: int) -> void:
+	if main_scene.building_mode:
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
 		# Left click focuses this wall
 		print("Focus wall at index " + str(structure_index))
 		main_scene.set_focus(main_scene.FocusType.WALL, structure_index)
+
+
+## Called by main while this wall is being placed or moved
+func set_placing(is_placing: bool) -> void:
+	placing = is_placing
 
 
 func set_focused(is_focused: bool) -> void:
@@ -133,8 +144,8 @@ func initiate_health(value: int) -> void:
 
 ## attacker: the enemy that hit (null if unknown)
 func take_damage(amount: int, attacker: Node = null):
-	if is_destroyed:
-		return  # Can't damage a destroyed wall
+	if is_destroyed or placing:
+		return  # Can't damage a destroyed wall or one being moved
 	
 	health_bar.value = max(health_bar.value - amount, 0)
 	GameEvents.wall_damaged.emit(self, amount, attacker)

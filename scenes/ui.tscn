@@ -315,36 +315,6 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 texture = SubResource("AtlasTexture_wm3ai")
 
-[node name="VBoxContainer2" type="VBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection" unique_id=16344532]
-layout_mode = 2
-size_flags_vertical = 4
-
-[node name="DestroyWallButton" type="Button" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer2" unique_id=398492981]
-texture_filter = 1
-custom_minimum_size = Vector2(60, 40)
-layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 4
-text = "Destroy"
-
-[node name="HBoxContainer" type="HBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer2" unique_id=721786460]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-
-[node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer2/HBoxContainer" unique_id=1018602302]
-layout_mode = 2
-theme_type_variation = &"CostLabel"
-size_flags_vertical = 4
-text = "2"
-
-[node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer2/HBoxContainer" unique_id=1067982733]
-custom_minimum_size = Vector2(33, 33)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-texture = SubResource("AtlasTexture_wm3ai")
-
 [node name="VBoxContainer3" type="VBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection" unique_id=1955287595]
 layout_mode = 2
 size_flags_horizontal = 4
@@ -370,6 +340,61 @@ size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer3/HBoxContainer" unique_id=2093705992]
+custom_minimum_size = Vector2(33, 33)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = SubResource("AtlasTexture_wm3ai")
+
+[node name="VBoxContainer4" type="VBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection" unique_id=1739204570]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="MoveWallButton" type="Button" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer4" unique_id=1739204571]
+texture_filter = 1
+custom_minimum_size = Vector2(60, 40)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+text = "Move"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer4" unique_id=1739204572]
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer4/HBoxContainer" unique_id=1739204573]
+layout_mode = 2
+theme_type_variation = &"CostLabel"
+size_flags_vertical = 4
+text = "Free"
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection" unique_id=16344532]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="DestroyWallButton" type="Button" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer2" unique_id=398492981]
+texture_filter = 1
+custom_minimum_size = Vector2(60, 40)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+text = "Destroy"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer2" unique_id=721786460]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer2/HBoxContainer" unique_id=1018602302]
+layout_mode = 2
+theme_type_variation = &"CostLabel"
+size_flags_vertical = 4
+text = "2"
+
+[node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer2/HBoxContainer" unique_id=1067982733]
 custom_minimum_size = Vector2(33, 33)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -516,6 +541,30 @@ layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 texture = SubResource("AtlasTexture_wm3ai")
+
+[node name="VBoxContainer5" type="VBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection" unique_id=1739204574]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="MoveHouseButton" type="Button" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer5" unique_id=1739204575]
+texture_filter = 1
+custom_minimum_size = Vector2(60, 40)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+text = "Move"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer5" unique_id=1739204576]
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer5/HBoxContainer" unique_id=1739204577]
+layout_mode = 2
+theme_type_variation = &"CostLabel"
+size_flags_vertical = 4
+text = "Free"
 
 [node name="VBoxContainer4" type="VBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection" unique_id=998424482]
 layout_mode = 2

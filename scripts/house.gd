@@ -41,6 +41,7 @@ var menu_item_ids = {
 	"Knight_Foxling": 1,
 	"Worker_Foxling": 2,
 	"House_Destroy": 3,
+	"House_Move": 4,
 	"Archer_Foxling": 5
 }
 
@@ -50,6 +51,7 @@ var menu_item_costs = {
 	1: 0,  # Knight Foxling cost
 	2: 0,  # Worker Foxling cost
 	3: 0,  # House Destroy cost
+	4: 0,  # House Move cost (free)
 	5: 0   # Archer Foxling cost
 }
 
@@ -123,6 +125,8 @@ func hide_outline() -> void:
 
 
 func _on_house_input_event(viewport: Viewport, event: InputEvent, shape_idx: int) -> void:
+	if main_scene.building_mode:
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
 		# Left click focuses this house
 		print("Focus house " + str(house_id) + " at index " + str(structure_index))
@@ -151,6 +155,35 @@ func _on_menu_item_selected(id: int) -> void:
 # 	match type:
 # 		"House_Upgrade" : _upgrade_house()
 # 		"Knight_Foxling", "Worker_Foxling": _spawn_foxling(type) 
+
+
+## Whether the next upgrade enlarges this house's footprint (becoming a treehouse)
+func will_grow_on_upgrade() -> bool:
+	return level + 1 == TREEHOUSE_LEVEL
+
+
+## World-space collision rectangle this house would occupy after its next upgrade
+func get_next_upgrade_world_rect() -> Rect2:
+	if will_grow_on_upgrade():
+		var target_size := TREEHOUSE_SHAPE_SIZE * global_scale.abs()
+		var target_center := to_global(TREEHOUSE_SHAPE_POS)
+		return Rect2(target_center - target_size * 0.5, target_size)
+	var shape_node := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape_node and shape_node.shape is RectangleShape2D:
+		var size := (shape_node.shape as RectangleShape2D).size * shape_node.global_scale.abs()
+		return Rect2(shape_node.global_position - size * 0.5, size)
+	return Rect2(global_position, Vector2.ZERO)
+
+
+## Updates the home position of every living foxling after this house moved
+func update_foxling_homes() -> void:
+	var new_home := global_position + Vector2(0, -10)
+	for foxling in foxlings:
+		if is_instance_valid(foxling) and not foxling.is_queued_for_deletion():
+			if foxling.has_method("set_home_position"):
+				foxling.set_home_position(new_home)
+			else:
+				foxling.home_position = new_home
 
 
 func _upgrade_house() -> void:

@@ -14,10 +14,12 @@ var action_buttons: Dictionary = {}
 @onready var recruit_knight_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer2/RecruitKnightButton
 @onready var recruit_worker_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer3/RecruitWorkerButton
 @onready var recruit_archer_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer6/RecruitArcherButton
+@onready var move_house_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer5/MoveHouseButton
 @onready var destroy_house_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer4/DestroyHouse
 
 # house menu cost labels
 @onready var upgrade_house_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer/HBoxContainer/Label
+@onready var upgrade_house_coin_icon: TextureRect = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer/HBoxContainer/TextureRect
 @onready var recruit_knight_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer2/HBoxContainer/Label
 @onready var recruit_worker_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer3/HBoxContainer/Label
 @onready var recruit_archer_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer6/HBoxContainer/Label
@@ -44,6 +46,7 @@ var action_buttons: Dictionary = {}
 @onready var upgrade_wall_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer/UpgradeWallButton
 @onready var destroy_wall_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer2/DestroyWallButton
 @onready var repair_wall_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer3/RepairWallButton
+@onready var move_wall_button: Button = $BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer4/MoveWallButton
 
 # Wall menu cost labels
 @onready var upgrade_wall_cost_label: Label = $BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer/HBoxContainer/Label
@@ -80,6 +83,7 @@ func _ready() -> void:
 		"Knight_Foxling": recruit_knight_button,
 		"Worker_Foxling": recruit_worker_button,
 		"Archer_Foxling": recruit_archer_button,
+		"House_Move": move_house_button,
 		"House_Destroy": destroy_house_button,
 		# Heart action buttons
 		"House": build_house_button,
@@ -90,6 +94,7 @@ func _ready() -> void:
 		"Wall_Upgrade": upgrade_wall_button,
 		"Wall_Destroy": destroy_wall_button,
 		"Wall_Repair": repair_wall_button,
+		"Wall_Move": move_wall_button,
 	}
 	for action_type in action_buttons:
 		action_buttons[action_type].pressed.connect(action_button_pressed.emit.bind(action_type))
@@ -106,6 +111,21 @@ func update_click_upgrade_info() -> void:
 	var font : Font = click_damage_label.get_theme_font("font")
 	var arrow : String = " → " if font.has_char(0x2192) else "->"
 	click_damage_label.text = "%d%s%d" % [damage, arrow, damage + 1]
+
+
+## Shows "No space" (and a tooltip) when the focused house cannot grow on its
+## next upgrade without touching another structure, or restores the normal cost.
+func set_house_upgrade_blocked(blocked: bool, cost: int) -> void:
+	if blocked:
+		upgrade_house_cost_label.text = "No space"
+		upgrade_house_cost_label.add_theme_color_override("font_color", DESTROY_TEXT_COLOR)
+		upgrade_house_coin_icon.visible = false
+		upgrade_house_button.tooltip_text = "Not enough space! Move this house or nearby structures."
+	else:
+		upgrade_house_cost_label.text = str(cost)
+		upgrade_house_cost_label.remove_theme_color_override("font_color")
+		upgrade_house_coin_icon.visible = true
+		upgrade_house_button.tooltip_text = ""
 
 
 ## Disables every action button whose action is not allowed right now

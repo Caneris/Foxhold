@@ -52,6 +52,12 @@ var building_scenes = {
 # building mode and placement variables
 var building_mode: bool = false
 var building_preview: Area2D = null  # Changed to Area2D to match house scene root
+# moving an existing structure (reuses building_mode & building_preview)
+var moving_structure: Area2D = null
+var moving_origin_parent: Node = null
+var moving_origin_global_pos: Vector2 = Vector2.ZERO
+var moving_origin_collision_layer: int = 0
+var moving_origin_collision_mask: int = 0
 @export var grid_size: int = 64
 @export var house_floor_y: float = 233.267
 var grid_dots: Array[Sprite2D] = []
@@ -103,8 +109,11 @@ const DAMAGE_NUMBER_OFFSET := Vector2(0, -16)
 @export var allow_repair_during_wave: bool = false
 ## Recruit foxlings while a wave is running
 @export var allow_recruit_during_wave: bool = true
+## Move houses and walls while a wave is running
+@export var allow_move_during_wave: bool = false
 @export_group("")
 const BUILD_ACTIONS: Array[String] = ["House", "Wall"]
+const MOVE_ACTIONS: Array[String] = ["House_Move", "Wall_Move"]
 # items whose price PlayerStats.build_cost_mult scales (not heal, click upgrade...)
 const BUILD_COST_MULT_ITEMS: Array[String] = ["House", "Wall"]
 const REPAIR_ACTIONS: Array[String] = ["Heal", "Wall_Repair"]
@@ -144,8 +153,8 @@ func _input(event: InputEvent) -> void:
 			dragged_item = null
 	
 	# Add focus switching using input actions (the arrow keys belong to the
-	# cards while an upgrade offer is open)
-	if upgrade_choice_open:
+	# cards while an upgrade offer is open, and stay locked while placing/moving)
+	if upgrade_choice_open or building_mode:
 		pass
 	elif Input.is_action_just_pressed("ui_left"):
 		print("left pressed")
@@ -156,8 +165,10 @@ func _input(event: InputEvent) -> void:
 
 	if building_mode and event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			get_viewport().set_input_as_handled()
 			_place_building()
 		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			get_viewport().set_input_as_handled()
 			_cancel_building()
 
 
@@ -170,6 +181,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if GameManager.debug_mode and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_U:
 		if not upgrade_choice_open:
 			_open_upgrade_offer()
+		return
+	if building_mode and event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
+		_cancel_building()
 		return
 	if GameManager.is_pause_menu_disabled():
 		return
@@ -251,25 +266,30 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if building_mode and building_preview:
-		var mouse_pos = game_world.get_global_mouse_position()
-		# snap preview X to grid
-		var snapped_x = snap_to_grid(mouse_pos.x)
-		# preview must stay inside the world (whole floor, not just the
-		# 640 px of the default screen), on a grid point that keeps the
-		# full building width on the floor
-		var animated_sprite = building_preview.get_node("Sprite2D")
-		var current_texture = animated_sprite.sprite_frames.get_frame_texture(animated_sprite.animation, animated_sprite.frame)
-		var house_width = current_texture.get_size().x
-		var house_scale = animated_sprite.scale.x
-		var half_width = house_width * house_scale / 2.0
-		var bounds := get_build_bounds()
-		var min_x: float = ceil((bounds.x + half_width) / grid_size) * grid_size
-		var max_x: float = floor((bounds.y - half_width) / grid_size) * grid_size
-		building_preview.position.x = clampf(snapped_x, min_x, max_x)
+		_update_building_preview_position()
+		# ensure grid is drawn while in building mode
+		grid_overlay.queue_redraw()
 
-		if building_mode:
-			# ensure grid is drawn while in building mode
-			grid_overlay.queue_redraw()
+
+func _update_building_preview_position() -> void:
+	if not building_preview:
+		return
+	var mouse_pos = game_world.get_global_mouse_position()
+	# snap preview X to grid
+	var snapped_x = snap_to_grid(mouse_pos.x)
+	# preview must stay inside the world (whole floor, not just the
+	# 640 px of the default screen), on a grid point that keeps the
+	# full building width on the floor
+	var animated_sprite = building_preview.get_node("Sprite2D")
+	var current_texture = animated_sprite.sprite_frames.get_frame_texture(animated_sprite.animation, animated_sprite.frame)
+	var house_width = current_texture.get_size().x
+	var house_scale = animated_sprite.scale.x
+	var half_width = house_width * house_scale / 2.0
+	var bounds := get_build_bounds()
+	var min_x: float = ceil((bounds.x + half_width) / grid_size) * grid_size
+	var max_x: float = floor((bounds.y - half_width) / grid_size) * grid_size
+	building_preview.position.x = clampf(snapped_x, min_x, max_x)
+	_refresh_preview_overlap_state()
 
 
 func _notification(what: int) -> void:
@@ -511,14 +531,20 @@ func _start_next_wave() -> void:
 
 
 ## Whether a UI action may be used right now. During a wave no new buildings
-## can be placed; repairing and recruiting depend on the export switches.
+## can be placed; repairing, recruiting and moving depend on the export switches.
 func is_action_allowed(action_type: String) -> bool:
 	if upgrade_choice_open:
 		return false
+	if action_type == "House_Upgrade":
+		var focused_house := _get_focused_house()
+		if focused_house != null and not can_upgrade_house(focused_house):
+			return false
 	if not enemy_spawner.wave_in_progress:
 		return true
 	if action_type in BUILD_ACTIONS:
 		return false
+	if action_type in MOVE_ACTIONS:
+		return allow_move_during_wave
 	if action_type in REPAIR_ACTIONS:
 		return allow_repair_during_wave
 	if action_type in RECRUIT_ACTIONS:
@@ -701,16 +727,58 @@ func _get_focused_wall() -> Area2D:
 	return wall
 
 
-func _on_preview_area_entered(area: Area2D):
+## The focused house, or null if no house has the focus
+func _get_focused_house() -> Area2D:
+	if current_focus_type != FocusType.HOUSE:
+		return null
+	if current_focus_index < 0 or current_focus_index >= focusable_structures.size():
+		return null
+	var house = focusable_structures[current_focus_index]
+	if not is_instance_valid(house) or house.is_queued_for_deletion() or not house.is_in_group("house"):
+		return null
+	return house
+
+
+## World-space collision rectangle of a focusable structure (Heart, House, Wall)
+func get_structure_world_rect(structure: Area2D) -> Rect2:
+	var shape_node := structure.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape_node == null or not (shape_node.shape is RectangleShape2D):
+		return Rect2(structure.global_position, Vector2.ZERO)
+	var size := (shape_node.shape as RectangleShape2D).size * shape_node.global_scale.abs()
+	return Rect2(shape_node.global_position - size * 0.5, size)
+
+
+## All other placed structures whose collision rect touches or overlaps candidate_rect
+func get_overlapping_structures(candidate_rect: Rect2, exclude: Area2D = null) -> Array[Area2D]:
+	var result: Array[Area2D] = []
+	for node in get_tree().get_nodes_in_group("focusable_structures"):
+		if not (node is Area2D) or node == exclude:
+			continue
+		if not is_instance_valid(node) or node.is_queued_for_deletion():
+			continue
+		if candidate_rect.intersects(get_structure_world_rect(node), true):
+			result.append(node)
+	return result
+
+
+## Whether house can be upgraded without growing into another structure (or outside the floor)
+func can_upgrade_house(house: Area2D) -> bool:
+	if house == null or not is_instance_valid(house) or house.is_queued_for_deletion():
+		return false
+	if not house.has_method("will_grow_on_upgrade") or not house.will_grow_on_upgrade():
+		return true
+	var target_rect: Rect2 = house.get_next_upgrade_world_rect()
+	var bounds := get_build_bounds()
+	if target_rect.position.x < bounds.x or target_rect.end.x > bounds.y:
+		return false
+	return get_overlapping_structures(target_rect, house).is_empty()
+
+
+func _refresh_preview_overlap_state() -> void:
 	if not building_preview:
+		_reset_preview_overlap_state()
 		return
-	if area.is_in_group("focusable_structures") and area not in overlapping_areas:
-		overlapping_areas.append(area)
-	_update_preview_overlap_state()
-
-
-func _on_preview_area_exited(area: Area2D):
-	overlapping_areas.erase(area)
+	overlapping_areas = get_overlapping_structures(get_structure_world_rect(building_preview), building_preview)
 	_update_preview_overlap_state()
 
 
@@ -762,6 +830,7 @@ func _create_building_preview():
 	# Clear state of a previous preview (it was kept after cancel/placement, so a
 	# preview cancelled while red made every following placement fail)
 	_reset_preview_overlap_state()
+	moving_structure = null
 	building_preview = building_scenes[building_type].instantiate()
 	# Mask 16 only saw houses and the heart, walls could be placed on walls/houses
 	building_preview.collision_mask = PREVIEW_COLLISION_MASK
@@ -770,81 +839,147 @@ func _create_building_preview():
 	building_preview.modulate = preview_normal_color
 	game_world.add_child(building_preview)
 	building_preview.position.y = house_floor_y
-	if building_type == "House":
-		building_preview.set_placing(true) # show the workers' work area
+	if building_preview.has_method("set_placing"):
+		building_preview.set_placing(true) # show the workers' work area on houses
 	# Disable UI so buttons cannot be clicked while preview is active
 	_set_ui_interactable(false)
-	# Connect area signals for overlap detection
-	building_preview.area_entered.connect(_on_preview_area_entered)
-	building_preview.area_exited.connect(_on_preview_area_exited)
+	_update_building_preview_position()
+	grid_overlay.queue_redraw()
+
+
+func _start_moving_structure(structure: Area2D, type: String) -> void:
+	if building_mode or not is_instance_valid(structure):
+		return
+	_reset_preview_overlap_state()
+	moving_structure = structure
+	moving_origin_parent = structure.get_parent()
+	moving_origin_global_pos = structure.global_position
+	moving_origin_collision_layer = structure.collision_layer
+	moving_origin_collision_mask = structure.collision_mask
+
+	structure.set_focused(false)
+	if structure.has_method("set_placing"):
+		structure.set_placing(true)
+	structure.reparent(game_world, true)
+	structure.position.y = house_floor_y
+
+	building_mode = true
+	building_type = type
+	pending_build_cost = 0
+	building_preview = structure
+	building_preview.collision_layer = 0
+	building_preview.collision_mask = PREVIEW_COLLISION_MASK
+	building_preview.modulate = preview_normal_color
+
+	_set_ui_interactable(false)
+	_update_building_preview_position()
+	grid_overlay.queue_redraw()
 
 
 func _place_building() -> void:
 	if not building_preview:
 		return
-	if not is_action_allowed(building_type):
+	var is_moving := moving_structure != null
+	var action_to_check := ("House_Move" if building_type == "House" else "Wall_Move") if is_moving else building_type
+	if not is_action_allowed(action_to_check):
 		_cancel_building()
 		return
 
-	# Re-check against the physics state instead of only trusting the signal list
-	for area in building_preview.get_overlapping_areas():
-		if area.is_in_group("focusable_structures") and area not in overlapping_areas:
-			overlapping_areas.append(area)
-	_update_preview_overlap_state()
+	_refresh_preview_overlap_state()
 	if is_overlapping:
 		print("Cannot place building here, overlapping with another structure.")
 		return
 
-	if building_preview:
-		var final_global_position = building_preview.global_position
-		# The placed building is no longer a preview: stop reporting overlaps
-		building_preview.area_entered.disconnect(_on_preview_area_entered)
-		building_preview.area_exited.disconnect(_on_preview_area_exited)
-		
-		# reset modulate to solid
-		building_preview.modulate = Color(1, 1, 1, 1)  # Make it solid
-		building_preview.get_node("Sprite2D").modulate = Color(1, 1, 1, 1)
-		
-		if building_type == "House":
-			building_preview.set_placing(false)
-			building_preview.house_id = n_house
-			house_array.append(building_preview)
-			building_preview.menu_item_selected.connect(_selected_house_menu_item)
-			# # Reparent while keeping global transform so it doesn't jump/disappear
-			building_preview.reparent(house_container, true)
-			building_preview.global_position = final_global_position
-			building_preview.collision_layer = 16 # to not collide with enemies
-			building_preview.collision_mask = 17
-			building_preview.game_world = %GameWorld
-			n_house += 1
-		elif building_type == "Wall":
-			building_preview.wall_id = n_wall
-			wall_array.append(building_preview)
-			building_preview.menu_item_selected.connect(_selected_wall_menu_item)
-			# For walls and other structures, just reparent to main scene
-			building_preview.reparent(wall_container, true)
-			building_preview.global_position = final_global_position
-			building_preview.collision_layer = 32 # to not collide with enemies
-			building_preview.collision_mask = 4
-			n_wall += 1
+	var placed_structure := building_preview
+	var final_global_position = placed_structure.global_position
 
-		# get animatedsprite2d node from building preview
-		var bp_animated_sprite : AnimatedSprite2D = building_preview.get_node("Sprite2D")
-		bp_animated_sprite.play("default")
+	# reset modulate to solid
+	placed_structure.modulate = Color(1, 1, 1, 1)  # Make it solid
+	placed_structure.get_node("Sprite2D").modulate = Color(1, 1, 1, 1)
+	if placed_structure.has_method("set_placing"):
+		placed_structure.set_placing(false)
 
-		# the purchase counts once the building is placed (cancel refunds it)
+	if is_moving:
+		placed_structure.reparent(moving_origin_parent, true)
+		placed_structure.global_position = final_global_position
+		placed_structure.collision_layer = moving_origin_collision_layer
+		placed_structure.collision_mask = moving_origin_collision_mask
+		if building_type == "House" and placed_structure.has_method("update_foxling_homes"):
+			placed_structure.update_foxling_homes()
+		moving_structure = null
+		moving_origin_parent = null
 		building_preview = null
-		_register_purchase(building_type)
 		building_mode = false
 		grid_overlay.queue_redraw()  # Clear the grid
-		# Re-enable UI after placement
-		_set_ui_interactable(true)
-		_setup_focus_system()
-		pending_build_cost = 0
 		_reset_preview_overlap_state()
+		_setup_focus_system()
+		var moved_index := focusable_structures.find(placed_structure)
+		if moved_index >= 0:
+			_focus_structure_at_index(moved_index)
+		_set_ui_interactable(true)
+		return
+
+	if building_type == "House":
+		placed_structure.house_id = n_house
+		house_array.append(placed_structure)
+		placed_structure.menu_item_selected.connect(_selected_house_menu_item)
+		# Reparent while keeping global transform so it doesn't jump/disappear
+		placed_structure.reparent(house_container, true)
+		placed_structure.global_position = final_global_position
+		placed_structure.collision_layer = 16 # to not collide with enemies
+		placed_structure.collision_mask = 17
+		placed_structure.game_world = %GameWorld
+		n_house += 1
+	elif building_type == "Wall":
+		placed_structure.wall_id = n_wall
+		wall_array.append(placed_structure)
+		placed_structure.menu_item_selected.connect(_selected_wall_menu_item)
+		# For walls and other structures, just reparent to wall container
+		placed_structure.reparent(wall_container, true)
+		placed_structure.global_position = final_global_position
+		placed_structure.collision_layer = 32 # to not collide with enemies
+		placed_structure.collision_mask = 4
+		n_wall += 1
+
+	# get animatedsprite2d node from building preview
+	var bp_animated_sprite : AnimatedSprite2D = placed_structure.get_node("Sprite2D")
+	bp_animated_sprite.play("default")
+
+	# the purchase counts once the building is placed (cancel refunds it)
+	building_preview = null
+	_register_purchase(building_type)
+	building_mode = false
+	grid_overlay.queue_redraw()  # Clear the grid
+	# Re-enable UI after placement
+	_set_ui_interactable(true)
+	_setup_focus_system()
+	pending_build_cost = 0
+	_reset_preview_overlap_state()
 
 
 func _cancel_building() -> void:
+	if moving_structure != null:
+		var restored := moving_structure
+		restored.modulate = Color(1, 1, 1, 1)
+		restored.get_node("Sprite2D").modulate = Color(1, 1, 1, 1)
+		if restored.has_method("set_placing"):
+			restored.set_placing(false)
+		restored.reparent(moving_origin_parent, true)
+		restored.global_position = moving_origin_global_pos
+		restored.collision_layer = moving_origin_collision_layer
+		restored.collision_mask = moving_origin_collision_mask
+		moving_structure = null
+		moving_origin_parent = null
+		building_preview = null
+		_reset_preview_overlap_state()
+		building_mode = false
+		grid_overlay.queue_redraw()  # Clear the grid
+		var idx := focusable_structures.find(restored)
+		if idx >= 0:
+			_focus_structure_at_index(idx)
+		_set_ui_interactable(true)
+		return
+
 	if building_preview:
 		building_preview.queue_free()
 		building_preview = null
@@ -945,6 +1080,7 @@ func _update_ui_visibility() -> void:
 	heart_action_section.visible = (current_focus_type == FocusType.HEART)
 	house_action_section.visible = (current_focus_type == FocusType.HOUSE)
 	wall_action_section.visible = (current_focus_type == FocusType.WALL)
+	_refresh_action_lock()
 
 ## is_refund: coins given back (cancelled building, torn down structure), the
 ## telemetry counts them as less gold spent instead of gold earned
@@ -1011,13 +1147,14 @@ func _selected_house_menu_item(house_id: int, cost: int, menu_item_type: String)
 func _selected_wall_menu_item(wall_id: int, cost: int, menu_item_type: String) -> void:
 	print("Wall " + str(wall_id) + " selected item: " + str(menu_item_type) + " with cost: " + str(cost))
 	
-	# Destroying refunds coins and costs nothing. Before, every wall action
-	# required cost < coin_count (wrong comparison, and blocked destroying).
-	if menu_item_type != "Wall_Destroy" and cost > coin_count:
+	# Destroying and moving cost nothing.
+	if menu_item_type != "Wall_Destroy" and menu_item_type != "Wall_Move" and cost > coin_count:
 		print("Not enough coins!")
 		return
 
 	match menu_item_type:
+		"Wall_Move":
+			_start_moving_structure(wall_array[wall_id], "Wall")
 		"Wall_Upgrade":
 			var wall = wall_array[wall_id]
 			if wall.is_max_level():
@@ -1079,6 +1216,8 @@ func update_focused_house_labels():
 		return
 	var refund = get_refund(house.get_refund_items())
 	ui.set_refund_label(ui.destroy_house_cost_label, refund)
+	ui.set_house_upgrade_blocked(not can_upgrade_house(house), house.menu_item_costs[0])
+	_refresh_action_lock()
 
 
 func _focus_heart_after_setup() -> void:
@@ -1128,6 +1267,9 @@ func _create_house_item(house_id : int, cost: int, type: String) -> void:
 	var house : Area2D = house_array[house_id]
 	match type:
 		"House_Upgrade":
+			if not can_upgrade_house(house):
+				print("Cannot upgrade house: not enough space!")
+				return
 			if coin_count >= cost:
 				update_coin_count(-cost)
 				# Call the house's upgrade function
@@ -1135,6 +1277,8 @@ func _create_house_item(house_id : int, cost: int, type: String) -> void:
 				_register_purchase("House_Upgrade")
 			else:
 				print("Not enough coins to upgrade house!")
+		"House_Move":
+			_start_moving_structure(house, "House")
 		"Knight_Foxling", "Worker_Foxling", "Archer_Foxling":
 			if coin_count >= cost and house.n_foxlings < house.max_foxlings:
 				update_coin_count(-cost)
