@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://ds5yc64sm73y6" path="res://assets/raven-Sheet.png" id="1_pdm0q"]
 [ext_resource type="PackedScene" uid="uid://bpj2c1vlwdihr" path="res://scenes/bird_poop.tscn" id="2_poop"]
 [ext_resource type="PackedScene" uid="uid://dit852ngrx8tm" path="res://scenes/coin.tscn" id="3_coin"]
-[ext_resource type="Theme" path="res://Resources/world_theme.tres" id="9_worldtheme"]
+[ext_resource type="Theme" uid="uid://cw87r27yjpo8y" path="res://Resources/world_theme.tres" id="9_worldtheme"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_oghkq"]
 atlas = ExtResource("1_pdm0q")
@@ -51,7 +51,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_5u160")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 10.0
 }]
@@ -60,7 +60,6 @@ animations = [{
 size = Vector2(16, 16)
 
 [node name="enemy_bird" type="Area2D" unique_id=1776093933 groups=["enemy"]]
-scale = Vector2(2, 2)
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("1_bird")
@@ -93,9 +92,9 @@ anchor_left = 0.5
 anchor_top = 0.466
 anchor_right = 0.82
 anchor_bottom = 0.466
-offset_left = -4.0
+offset_left = -8.0
 offset_top = -11.456
-offset_right = 6.88
+offset_right = 2.88
 offset_bottom = -9.456
 grow_horizontal = 2
 grow_vertical = 2
@@ -105,12 +104,3 @@ max_value = 5.0
 step = 1.0
 value = 5.0
 show_percentage = false
-
-[node name="Label" type="Label" parent="." unique_id=1893841439]
-unique_name_in_owner = true
-offset_left = -33.0
-offset_top = -30.5
-offset_right = 39.0
-offset_bottom = -7.5
-theme_override_font_sizes/font_size = 11
-text = "Direction: "

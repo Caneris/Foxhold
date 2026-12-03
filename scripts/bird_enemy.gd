@@ -46,8 +46,6 @@ var heart_node: Node2D
 var main_scene: Node
 var heart_x: float
 
-@onready var debug_label: Label = %Label
-
 @onready var health_bar: ProgressBar = %HealthBar
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 
@@ -84,7 +82,6 @@ func _ready() -> void:
 	_setup_input()
 	animated_sprite.play("default")
 	add_to_group("birds")
-	debug_label.visible = false
 
 
 func _setup_health() -> void:
@@ -125,7 +122,6 @@ func _process(delta: float) -> void:
 		State.ATTACKING:
 			_state_attacking()
 	
-	debug_label.text = "D: %.2f | dir: %d | x: %.1f | tR: %.1f" % [distance_to_target, move_direction, position.x, target_x]
 
 
 func _state_ascending(delta: float) -> void:
