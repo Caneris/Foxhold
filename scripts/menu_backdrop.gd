@@ -10,7 +10,7 @@ const VILLAGE_MAX_X: float = 855.0
 
 const HEART_TEX: Texture2D = preload("res://assets/heart-Sheet.png")
 const HOUSE_SMALL_TEX: Texture2D = preload("res://assets/foxling_house-Sheet.png")
-const HOUSE_LARGE_TEX: Texture2D = preload("res://assets/baumhaus_stufe2-Sheet.png")
+const HOUSE_LARGE_TEX: Texture2D = preload("res://assets/baumhaus_stufe2_bearbeitung-Sheet.png")
 const WALL_TEX: Texture2D = preload("res://assets/Wall.png")
 
 const KNIGHT_FRAMES: SpriteFrames = preload("res://assets/foxlings/foxling_knight_frames.tres")
@@ -23,10 +23,10 @@ const BOW_TEX: Texture2D = preload("res://assets/foxlings/archer_bow.png")
 
 ## Exact frame durations for the level-2 treehouse animation (matches house.tscn)
 const TREEHOUSE_DURATIONS: Array[float] = [
-	14.0, 1.8, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6,
-	1.1, 3.0, 1.8, 16.0, 1.6, 1.6, 6.0, 1.1, 5.0, 1.1,
-	3.0, 1.4, 1.4, 15.0, 1.8, 2.2, 1.6, 7.0, 1.1, 5.0,
-	1.6, 2.0, 1.8, 15.0, 1.6, 1.6, 7.0, 1.1, 4.0, 1.4, 1.4,
+	1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6,
+	1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6,
+	1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6,
+	1.6, 1.6, 1.6, 1.6, 1.6,
 ]
 
 const HALF_WIDTHS: Dictionary = {
