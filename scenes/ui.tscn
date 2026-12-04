@@ -13,9 +13,9 @@
 [ext_resource type="Texture2D" path="res://assets/UiSprites/key_hints/key_d.png" id="12_keyd"]
 [ext_resource type="Texture2D" path="res://assets/UiSprites/key_hints/key_d_pressed.png" id="13_keydp"]
 [ext_resource type="Texture2D" path="res://assets/UiSprites/fox_head_icon.png" id="14_foxhead"]
-[ext_resource type="Texture2D" path="res://assets/foxlings/foxling_knight.png" id="15_knight"]
-[ext_resource type="Texture2D" path="res://assets/foxlings/foxling_worker.png" id="16_worker"]
-[ext_resource type="Texture2D" path="res://assets/foxlings/foxling_archer.png" id="17_archer"]
+[ext_resource type="Texture2D" path="res://assets/foxlings/knight_sword.png" id="15_knight_icon"]
+[ext_resource type="Texture2D" path="res://assets/foxlings/worker_hammer.png" id="16_worker_icon"]
+[ext_resource type="Texture2D" path="res://assets/foxlings/arrow.png" id="17_archer_icon"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gdt2y"]
 
@@ -30,18 +30,6 @@ region = Rect2(306, 21, 11, 11)
 [sub_resource type="AtlasTexture" id="AtlasTexture_8dubc"]
 atlas = ExtResource("4_gdt2y")
 region = Rect2(418, 21, 11, 11)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_knight_icon"]
-atlas = ExtResource("15_knight")
-region = Rect2(0, 0, 16, 24)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_worker_icon"]
-atlas = ExtResource("16_worker")
-region = Rect2(0, 0, 16, 24)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_archer_icon"]
-atlas = ExtResource("17_archer")
-region = Rect2(0, 0, 16, 24)
 
 [node name="UI" type="Control" unique_id=1339503301]
 layout_mode = 3
@@ -735,16 +723,16 @@ theme_type_variation = &"EffectChip"
 [node name="VBoxContainer" type="VBoxContainer" parent="FoxlingCountPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 10
 
 [node name="TotalRow" type="HBoxContainer" parent="FoxlingCountPanel/VBoxContainer"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 
 [node name="TotalIcon" type="TextureRect" parent="FoxlingCountPanel/VBoxContainer/TotalRow"]
 texture_filter = 1
-custom_minimum_size = Vector2(28, 28)
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("14_foxhead")
@@ -756,24 +744,26 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"EffectChipLabel"
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 34
 text = "0"
 
 [node name="TypesRow" type="HBoxContainer" parent="FoxlingCountPanel/VBoxContainer"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 18
 
 [node name="KnightRow" type="HBoxContainer" parent="FoxlingCountPanel/VBoxContainer/TypesRow"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
 [node name="KnightIcon" type="TextureRect" parent="FoxlingCountPanel/VBoxContainer/TypesRow/KnightRow"]
 texture_filter = 1
-custom_minimum_size = Vector2(22, 30)
+custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 mouse_filter = 2
-texture = SubResource("AtlasTexture_knight_icon")
+texture = ExtResource("15_knight_icon")
 expand_mode = 1
 stretch_mode = 5
 
@@ -782,19 +772,21 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"EffectChipLabel"
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 30
 text = "0"
 
 [node name="WorkerRow" type="HBoxContainer" parent="FoxlingCountPanel/VBoxContainer/TypesRow"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
 [node name="WorkerIcon" type="TextureRect" parent="FoxlingCountPanel/VBoxContainer/TypesRow/WorkerRow"]
 texture_filter = 1
-custom_minimum_size = Vector2(22, 30)
+custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 mouse_filter = 2
-texture = SubResource("AtlasTexture_worker_icon")
+texture = ExtResource("16_worker_icon")
 expand_mode = 1
 stretch_mode = 5
 
@@ -803,19 +795,21 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"EffectChipLabel"
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 30
 text = "0"
 
 [node name="ArcherRow" type="HBoxContainer" parent="FoxlingCountPanel/VBoxContainer/TypesRow"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
 [node name="ArcherIcon" type="TextureRect" parent="FoxlingCountPanel/VBoxContainer/TypesRow/ArcherRow"]
 texture_filter = 1
-custom_minimum_size = Vector2(22, 30)
+custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 mouse_filter = 2
-texture = SubResource("AtlasTexture_archer_icon")
+texture = ExtResource("17_archer_icon")
 expand_mode = 1
 stretch_mode = 5
 
@@ -824,6 +818,8 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"EffectChipLabel"
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 30
 text = "0"
 
 [node name="ActiveEffectsBar" type="HFlowContainer" parent="."]
