@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bpj2c1vlwdihr" path="res://scenes/bird_poop.tscn" id="2_poop"]
 [ext_resource type="PackedScene" uid="uid://dit852ngrx8tm" path="res://scenes/coin.tscn" id="3_coin"]
 [ext_resource type="Theme" uid="uid://cw87r27yjpo8y" path="res://Resources/world_theme.tres" id="9_worldtheme"]
+[ext_resource type="Script" path="res://scripts/status_effects.gd" id="10_status"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_oghkq"]
 atlas = ExtResource("1_pdm0q")
@@ -104,3 +105,6 @@ max_value = 5.0
 step = 1.0
 value = 5.0
 show_percentage = false
+
+[node name="StatusEffects" type="Node" parent="."]
+script = ExtResource("10_status")

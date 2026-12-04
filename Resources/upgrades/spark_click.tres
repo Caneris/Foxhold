@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" uid="uid://bdhphiqvm0v3g" path="res://scripts/upgrades/upgrade_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/upgrades/effects/spark_click_effect.gd" id="2_effect"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"spark_click"
+title = "Spark Click"
+description = "Clicks chain lightning to 1 nearby enemy for 50% damage. +1 jump per stack"
+rarity = 1
+max_stacks = 3
+effect_script = ExtResource("2_effect")

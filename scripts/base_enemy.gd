@@ -23,10 +23,9 @@ var attack_cooldown: float = 0.0
 ## Value of the dropped coin (does not grow with the wave)
 @export var coin_value: int = 8
 
-# Slowdown
-var original_speed: float
-var is_slowed: bool = false
-var slowdown_timer: Timer
+# Status visuals
+const CHILL_TINT := Color(0.65, 0.85, 1.0, 1.0)
+const BURN_TINT := Color(1.0, 0.65, 0.4, 1.0)
 
 # References
 var heart_node: Node2D
@@ -37,6 +36,7 @@ var game_world: Node2D
 @onready var health_bar: ProgressBar = %HealthBar
 @onready var click_area: Area2D = $Area2D
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var status: StatusEffects = get_node_or_null("StatusEffects")
 
 signal enemy_died
 
@@ -54,9 +54,9 @@ func _ready() -> void:
 	
 	_setup_health()
 	_setup_click_area()
-	_setup_slowdown_timer()
-	
-	original_speed = speed
+	if status:
+		status.effect_applied.connect(_on_status_changed)
+		status.effect_ended.connect(_on_status_changed)
 	
 	# Child-specific setup
 	_on_enemy_ready()
@@ -103,13 +103,6 @@ func _setup_click_area() -> void:
 	click_area.input_event.connect(_on_click_area_input)
 
 
-func _setup_slowdown_timer() -> void:
-	slowdown_timer = Timer.new()
-	slowdown_timer.one_shot = true
-	slowdown_timer.timeout.connect(_on_slowdown_timeout)
-	add_child(slowdown_timer)
-
-
 func _on_click_area_input(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
 		on_clicked()
@@ -141,17 +134,25 @@ func get_max_health() -> float:
 	return float(max_health)
 
 
+func get_effective_speed() -> float:
+	return speed * (status.get_speed_multiplier() if status else 1.0)
+
+
 func apply_slow(slowdown_factor: float = 0.3, duration: float = 1.5) -> void:
-	if not is_slowed:
-		is_slowed = true
-		speed = original_speed * slowdown_factor
-		slowdown_timer.wait_time = duration
-		slowdown_timer.start()
+	if status:
+		status.apply(&"slow", duration, 1.0 - slowdown_factor, &"knight")
 
 
-func _on_slowdown_timeout() -> void:
-	speed = original_speed
-	is_slowed = false
+func _on_status_changed(_id: StringName) -> void:
+	if animated_sprite == null or status == null:
+		return
+	match status.get_latest_visual_effect():
+		&"chill":
+			animated_sprite.modulate = CHILL_TINT
+		&"burn":
+			animated_sprite.modulate = BURN_TINT
+		_:
+			animated_sprite.modulate = Color.WHITE
 
 
 ## Coin value including the run's coin value upgrade (rounded up, at least 1)

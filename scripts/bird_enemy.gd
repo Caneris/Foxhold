@@ -46,8 +46,12 @@ var heart_node: Node2D
 var main_scene: Node
 var heart_x: float
 
+const CHILL_TINT := Color(0.65, 0.85, 1.0, 1.0)
+const BURN_TINT := Color(1.0, 0.65, 0.4, 1.0)
+
 @onready var health_bar: ProgressBar = %HealthBar
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var status: StatusEffects = get_node_or_null("StatusEffects")
 
 signal enemy_died
 
@@ -80,8 +84,27 @@ func _ready() -> void:
 
 	_setup_health()
 	_setup_input()
+	if status:
+		status.effect_applied.connect(_on_status_changed)
+		status.effect_ended.connect(_on_status_changed)
 	animated_sprite.play("default")
 	add_to_group("birds")
+
+
+func get_effective_speed() -> float:
+	return fly_speed * (status.get_speed_multiplier() if status else 1.0)
+
+
+func _on_status_changed(_id: StringName) -> void:
+	if animated_sprite == null or status == null:
+		return
+	match status.get_latest_visual_effect():
+		&"chill":
+			animated_sprite.modulate = CHILL_TINT
+		&"burn":
+			animated_sprite.modulate = BURN_TINT
+		_:
+			animated_sprite.modulate = Color.WHITE
 
 
 func _setup_health() -> void:
@@ -125,8 +148,9 @@ func _process(delta: float) -> void:
 
 
 func _state_ascending(delta: float) -> void:
+	var eff_speed := get_effective_speed()
 	# Move up toward target height
-	global_position.y = move_toward(global_position.y, target_height, 3*fly_speed * delta)
+	global_position.y = move_toward(global_position.y, target_height, 3 * eff_speed * delta)
 
 	# Move toward target turning point (not heart directly)
 	var dir_to_target: int = signi(roundi(target_x - global_position.x))
@@ -134,7 +158,7 @@ func _state_ascending(delta: float) -> void:
 	# move_direction becomes 0 and the bird hovers forever in PATROLLING
 	if dir_to_target != 0:
 		move_direction = dir_to_target
-	global_position.x += dir_to_target * fly_speed * delta
+	global_position.x += dir_to_target * eff_speed * delta
 
 	# Flip sprite based on movement direction
 	animated_sprite.flip_h = move_direction > 0
@@ -153,7 +177,7 @@ func _state_patrolling(delta: float) -> void:
 	time_elapsed += delta
 
 	# Horizontal movement
-	global_position.x += move_direction * fly_speed * delta
+	global_position.x += move_direction * get_effective_speed() * delta
 
 	# Bob up and down
 	# global_position.y = base_y + sin(time_elapsed * bob_frequency) * bob_amplitude

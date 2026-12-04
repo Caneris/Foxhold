@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" uid="uid://bdhphiqvm0v3g" path="res://scripts/upgrades/upgrade_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/upgrades/effects/ember_click_effect.gd" id="2_effect"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"ember_click"
+title = "Ember Click"
+description = "Clicks burn enemies for 3s (2 ticks/s, 15% click damage). +1s duration per stack"
+rarity = 1
+max_stacks = 3
+effect_script = ExtResource("2_effect")

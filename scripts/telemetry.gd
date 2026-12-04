@@ -15,9 +15,12 @@ const COLUMNS: PackedStringArray = [
 	"debug", "run_id", "wave", "enemies", "wave_duration_s", "heart_damage_taken",
 	"heart_hp_end", "gold_earned", "gold_spent", "gold_end", "knights", "archers",
 	"workers", "houses", "walls", "wall_upgrades", "click_damage", "kills_click", "kills_knight",
-	"kills_archer", "kills_bounce", "kills_thorns", "cards_taken", "effect_triggers",
+	"kills_archer", "kills_bounce", "kills_thorns", "kills_fire", "kills_lightning", "kills_shatter",
+	"cards_taken", "effect_triggers",
 ]
-const KILL_SOURCES: Array[StringName] = [&"click", &"knight", &"archer", &"bounce", &"thorns"]
+const KILL_SOURCES: Array[StringName] = [
+	&"click", &"knight", &"archer", &"bounce", &"thorns", &"fire", &"lightning", &"shatter",
+]
 
 ## Switch to turn the log off (it is never written in exported builds anyway)
 @export var telemetry_enabled := true
@@ -166,6 +169,9 @@ func _build_row(wave: int, enemies: int, counters: Dictionary, triggers: String)
 		counters["kills_archer"],
 		counters["kills_bounce"],
 		counters["kills_thorns"],
+		counters["kills_fire"],
+		counters["kills_lightning"],
+		counters["kills_shatter"],
 		_get_cards_taken(),
 		triggers,
 	]

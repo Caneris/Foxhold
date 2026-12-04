@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://dit852ngrx8tm" path="res://scenes/coin.tscn" id="2_yo5jk"]
 [ext_resource type="Texture2D" uid="uid://ejqspfgxsa88" path="res://assets/slime-Sheet.png" id="3_hsqvu"]
 [ext_resource type="Theme" uid="uid://cw87r27yjpo8y" path="res://Resources/world_theme.tres" id="9_worldtheme"]
+[ext_resource type="Script" path="res://scripts/status_effects.gd" id="10_status"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4v77h"]
 size = Vector2(17, 13)
@@ -286,3 +287,6 @@ z_index = 2
 position = Vector2(1, -0.5)
 shape = SubResource("RectangleShape2D_yo5jk")
 debug_color = Color(0.614852, 0.115266, 0.449245, 0.42)
+
+[node name="StatusEffects" type="Node" parent="."]
+script = ExtResource("10_status")

@@ -21,7 +21,13 @@
 [ext_resource type="Resource" path="res://Resources/upgrades/veterans.tres" id="19_veterans"]
 [ext_resource type="Resource" path="res://Resources/upgrades/fox_factory.tres" id="20_fox_factory"]
 [ext_resource type="Resource" uid="uid://bl0euu1tgi8ft" path="res://Resources/upgrades/volley.tres" id="21_volley"]
+[ext_resource type="Resource" path="res://Resources/upgrades/frost_click.tres" id="22_frost_click"]
+[ext_resource type="Resource" path="res://Resources/upgrades/ember_click.tres" id="23_ember_click"]
+[ext_resource type="Resource" path="res://Resources/upgrades/spark_click.tres" id="24_spark_click"]
+[ext_resource type="Resource" path="res://Resources/upgrades/shockfrost.tres" id="25_shockfrost"]
+[ext_resource type="Resource" path="res://Resources/upgrades/shatter.tres" id="26_shatter"]
+[ext_resource type="Resource" path="res://Resources/upgrades/overload.tres" id="27_overload"]
 
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("12_data")]([ExtResource("2_more_charges"), ExtResource("3_faster_recharge"), ExtResource("4_archer_accuracy"), ExtResource("5_archer_damage"), ExtResource("6_knight_damage"), ExtResource("7_knight_speed"), ExtResource("8_worker_radius"), ExtResource("9_coin_value"), ExtResource("10_build_discount"), ExtResource("11_heart_hp"), ExtResource("13_momentum"), ExtResource("14_ricochet"), ExtResource("15_interest"), ExtResource("16_thorn_heart"), ExtResource("17_bulwark"), ExtResource("18_overcharge"), ExtResource("19_veterans"), ExtResource("20_fox_factory"), ExtResource("21_volley")])
+upgrades = Array[ExtResource("12_data")]([ExtResource("2_more_charges"), ExtResource("3_faster_recharge"), ExtResource("4_archer_accuracy"), ExtResource("5_archer_damage"), ExtResource("6_knight_damage"), ExtResource("7_knight_speed"), ExtResource("8_worker_radius"), ExtResource("9_coin_value"), ExtResource("10_build_discount"), ExtResource("11_heart_hp"), ExtResource("13_momentum"), ExtResource("14_ricochet"), ExtResource("15_interest"), ExtResource("16_thorn_heart"), ExtResource("17_bulwark"), ExtResource("18_overcharge"), ExtResource("19_veterans"), ExtResource("20_fox_factory"), ExtResource("21_volley"), ExtResource("22_frost_click"), ExtResource("23_ember_click"), ExtResource("24_spark_click"), ExtResource("25_shockfrost"), ExtResource("26_shatter"), ExtResource("27_overload")])

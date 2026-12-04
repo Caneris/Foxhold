@@ -15,6 +15,8 @@ enum Operation { ADD, MULTIPLY }
 @export var rarity: Rarity = Rarity.COMMON
 ## How often this card can be taken per run (0 = unlimited)
 @export var max_stacks: int = 5
+## Card IDs the player must already own before this card can be offered
+@export var requires: Array[StringName] = []
 
 @export_group("Effect")
 ## Script extending UpgradeEffect. Set = effect card (stat is ignored).
@@ -71,6 +73,14 @@ func is_valid(stats: PlayerStats) -> bool:
 ## Effect card (UpgradeEffect node) instead of a stat change
 func is_effect() -> bool:
 	return effect_script != null
+
+
+## Whether all required prerequisite cards have been taken at least once
+func meets_requirements(taken: Dictionary) -> bool:
+	for req_id in requires:
+		if int(taken.get(req_id, 0)) <= 0:
+			return false
+	return true
 
 
 ## Display name of a rarity (shown on the cards)

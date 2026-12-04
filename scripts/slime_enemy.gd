@@ -49,7 +49,7 @@ func _process_movement(delta: float) -> void:
 		velocity.x = 0.0
 		_try_attack(delta, col)
 	else:
-		velocity.x = dir.x * speed
+		velocity.x = dir.x * get_effective_speed()
 	
 	move_and_slide()
 

@@ -67,9 +67,11 @@ func get_stacks(upgrade: UpgradeData) -> int:
 	return taken.get(upgrade.id, 0)
 
 
-## Whether the card can still be taken in this run (max_stacks 0 = unlimited)
+## Whether the card can still be taken in this run (max_stacks 0 = unlimited, plus `requires`)
 func is_available(upgrade: UpgradeData) -> bool:
-	return upgrade.max_stacks <= 0 or get_stacks(upgrade) < upgrade.max_stacks
+	if upgrade.max_stacks > 0 and get_stacks(upgrade) >= upgrade.max_stacks:
+		return false
+	return upgrade.meets_requirements(taken)
 
 
 ## Draws up to choices_per_offer different available cards, weighted by rarity.
@@ -77,8 +79,8 @@ func is_available(upgrade: UpgradeData) -> bool:
 func draw_choices() -> Array[UpgradeData]:
 	var candidates: Array[UpgradeData] = []
 	if pool:
-		for upgrade in pool.upgrades:
-			if upgrade != null and is_available(upgrade) and _get_weight(upgrade) > 0.0:
+		for upgrade in pool.get_available(taken):
+			if _get_weight(upgrade) > 0.0:
 				candidates.append(upgrade)
 
 	var choices: Array[UpgradeData] = []
