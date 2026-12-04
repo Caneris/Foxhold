@@ -16,7 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://be7h8wo7or1vq" path="res://assets/background/far_hills.png" id="11_jscy8"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="12_pause"]
 [ext_resource type="Texture2D" uid="uid://dq3n0nvpmmor7" path="res://assets/background/mid_hills.png" id="12_pm3ni"]
-[ext_resource type="Script" uid="uid://4g3crmg1tdk6" path="res://scripts/bird_indicator.gd" id="13_birdindicator"]
+[ext_resource type="Script" uid="uid://4g3crmg1tdk6" path="res://scripts/enemy_indicator.gd" id="13_enemyindicator"]
 [ext_resource type="Texture2D" uid="uid://xvqdeptxsife" path="res://assets/background/near_hills.png" id="13_y6deb"]
 [ext_resource type="Script" uid="uid://dygm1gkix4a7" path="res://scripts/click_charges.gd" id="14_clickcharges"]
 [ext_resource type="TileSet" uid="uid://dmv3kibr5t1sw" path="res://Resources/floor_tileset.tres" id="14_jscy8"]
@@ -163,7 +163,7 @@ pool = ExtResource("16_upgradepool")
 [node name="UI" parent="UI_Layer" unique_id=1898511819 instance=ExtResource("2_85g3d")]
 metadata/_edit_lock_ = true
 
-[node name="BirdIndicator" type="Control" parent="UI_Layer" unique_id=2066141767]
+[node name="EnemyIndicator" type="Control" parent="UI_Layer" unique_id=2066141767]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -171,7 +171,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("13_birdindicator")
+script = ExtResource("13_enemyindicator")
 
 [node name="UpgradeChoiceScreen" parent="UI_Layer" unique_id=1829671290 instance=ExtResource("17_upgradescreen")]
 

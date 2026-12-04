@@ -13,7 +13,7 @@ extends Node
 @onready var ui: Control = $UI_Layer/UI
 @onready var game_over_menu: Control = $UI_Layer/GameOverMenu
 @onready var pause_menu: Control = $UI_Layer/PauseMenu
-@onready var bird_indicator: Control = $UI_Layer/BirdIndicator
+@onready var enemy_indicator: Control = $UI_Layer/EnemyIndicator
 @onready var ui_coin_count_label: Control = $UI_Layer/UI/CoinCountLabel
 @onready var ui_wave_count_label: Control = $UI_Layer/UI/TopRightInfo/WaveCountLabel
 @onready var house_container: Node2D = %HouseContainer
@@ -204,9 +204,9 @@ func _ready() -> void:
 	# vp.physics_object_picking_first_only = true
 
 	grid_overlay.main = self
-	bird_indicator.sub_viewport = sub_viewport
-	bird_indicator.sub_viewport_container = sub_viewport_container
-	bird_indicator.bottom_ui_height = camera.ui_height
+	enemy_indicator.sub_viewport = sub_viewport
+	enemy_indicator.sub_viewport_container = sub_viewport_container
+	enemy_indicator.bottom_ui_height = camera.ui_height
 
 	# initialize coin count display
 	coin_count = GameManager.get_start_coins(start_coins)

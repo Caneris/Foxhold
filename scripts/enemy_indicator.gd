@@ -1,7 +1,7 @@
 """
-Draws a red arrow at the edge of the screen for every flying enemy (group
-"birds") that is outside the camera view, e.g. while zoomed in. The arrow
-slides along the edge with the bird and points towards it.
+Draws a red arrow at the edge of the screen for every enemy (groups "enemy"
+and "birds") that is outside the camera view, e.g. while zoomed in. The arrow
+slides along the edge with the enemy and points towards it.
 
 Lives in the high-res UI_Layer; main assigns the SubViewport references.
 """
@@ -20,7 +20,7 @@ extends Control
 var sub_viewport: SubViewport
 var sub_viewport_container: SubViewportContainer
 
-# arrow tip position and direction for every off-screen bird, rebuilt each frame
+# arrow tip position and direction for every off-screen enemy, rebuilt each frame
 var _arrows: Array[Dictionary] = []
 
 
@@ -41,15 +41,20 @@ func _process(_delta: float) -> void:
 	var arrow_area := view_rect.grow(-edge_margin)
 
 	var canvas_transform := sub_viewport.get_canvas_transform()
-	for bird in get_tree().get_nodes_in_group("birds"):
-		if not is_instance_valid(bird) or bird.is_dead:
-			continue
-		var bird_ui_pos: Vector2 = container_rect.position + (canvas_transform * bird.global_position) * world_to_ui_scale
-		if view_rect.has_point(bird_ui_pos):
-			continue
-		var tip := bird_ui_pos.clamp(arrow_area.position, arrow_area.end)
-		var direction := (bird_ui_pos - tip).normalized()
-		_arrows.append({"tip": tip - global_position, "direction": direction})
+	var seen: Dictionary = {}
+	for group in ["enemy", "birds"]:
+		for enemy in get_tree().get_nodes_in_group(group):
+			if seen.has(enemy) or not is_instance_valid(enemy) or enemy.get("is_dead"):
+				continue
+			seen[enemy] = true
+			if not (enemy is Node2D):
+				continue
+			var enemy_ui_pos: Vector2 = container_rect.position + (canvas_transform * enemy.global_position) * world_to_ui_scale
+			if view_rect.has_point(enemy_ui_pos):
+				continue
+			var tip := enemy_ui_pos.clamp(arrow_area.position, arrow_area.end)
+			var direction := (enemy_ui_pos - tip).normalized()
+			_arrows.append({"tip": tip - global_position, "direction": direction})
 
 	queue_redraw()
 
