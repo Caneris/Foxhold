@@ -35,6 +35,8 @@ var has_reversed: bool = false
 var _action_anim: StringName = &""
 ## 1 = right, -1 = left (side-view animations)
 var sprite_facing: float = 1.0
+var _highlight_tween: Tween
+var _highlighted: bool = false
 
 
 func _ready() -> void:
@@ -46,6 +48,9 @@ func _ready() -> void:
 	add_to_group(&"foxlings")
 	if anim:
 		anim.animation_finished.connect(_on_action_finished)
+		if anim.material is ShaderMaterial:
+			anim.material = anim.material.duplicate()
+			(anim.material as ShaderMaterial).set_shader_parameter("flip_h", anim.flip_h)
 
 	# Call child-specific setup
 	_on_foxling_ready()
@@ -92,7 +97,36 @@ func set_sprite_facing(direction: float) -> void:
 	sprite_facing = signf(direction)
 	if anim:
 		anim.flip_h = sprite_facing < 0.0
+		if anim.material is ShaderMaterial:
+			(anim.material as ShaderMaterial).set_shader_parameter("flip_h", anim.flip_h)
 	_on_facing_changed(sprite_facing)
+
+
+## Shows or hides the outline when this foxling's house is focused
+func set_highlighted(on: bool) -> void:
+	if _highlighted == on:
+		return
+	_highlighted = on
+	if anim == null or not (anim.material is ShaderMaterial):
+		return
+	var mat := anim.material as ShaderMaterial
+	var target_thickness := 1.0
+	var current_scene := get_tree().current_scene if get_tree() else null
+	if current_scene and current_scene.get("focus_outline_thickness") != null:
+		target_thickness = float(current_scene.get("focus_outline_thickness"))
+	if _highlight_tween and _highlight_tween.is_valid():
+		_highlight_tween.kill()
+	var current_thickness: float = float(mat.get_shader_parameter("thickness"))
+	_highlight_tween = create_tween()
+	if on:
+		_highlight_tween.tween_method(_set_outline_thickness, current_thickness, target_thickness, 0.3)
+	else:
+		_highlight_tween.tween_method(_set_outline_thickness, current_thickness, 0.0, 0.2)
+
+
+func _set_outline_thickness(thickness: float) -> void:
+	if anim and anim.material is ShaderMaterial:
+		(anim.material as ShaderMaterial).set_shader_parameter("thickness", thickness)
 
 
 ## Override to mirror child nodes (e.g. a throw point) with the facing

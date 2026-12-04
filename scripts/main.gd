@@ -1217,6 +1217,8 @@ func update_focused_house_labels():
 	var refund = get_refund(house.get_refund_items())
 	ui.set_refund_label(ui.destroy_house_cost_label, refund)
 	ui.set_house_upgrade_blocked(not can_upgrade_house(house), house.menu_item_costs[0])
+	if house.has_method("get_foxling_counts"):
+		ui.set_house_foxling_counts(house.get_foxling_counts())
 	_refresh_action_lock()
 
 

@@ -3,6 +3,17 @@
 [ext_resource type="Script" uid="uid://dq7yrhnplr61o" path="res://scripts/knight_foxling.gd" id="1_0w4h4"]
 [ext_resource type="Texture2D" path="res://assets/foxlings/knight_sword.png" id="fx_sword"]
 [ext_resource type="SpriteFrames" path="res://assets/foxlings/foxling_knight_frames.tres" id="fx_frames"]
+[ext_resource type="Shader" uid="uid://bffojwotabgha" path="res://shaders/outline.gdshader" id="fx_outline"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_outline"]
+resource_local_to_scene = true
+shader = ExtResource("fx_outline")
+shader_parameter/clr = Color(1, 0.92, 0.45, 1)
+shader_parameter/type = 1
+shader_parameter/thickness = 0.0
+shader_parameter/expand_px = 2.0
+shader_parameter/frame_size = Vector2(16, 24)
+shader_parameter/flip_h = false
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_uvnab"]
 size = Vector2(16, 16)
@@ -22,6 +33,7 @@ z_index = 1
 shape = SubResource("RectangleShape2D_uvnab")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+material = SubResource("ShaderMaterial_outline")
 position = Vector2(0, -4)
 sprite_frames = ExtResource("fx_frames")
 animation = &"idle"

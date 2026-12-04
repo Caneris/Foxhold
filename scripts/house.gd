@@ -98,6 +98,11 @@ func set_focused(is_focused: bool) -> void:
 	else:
 		hide_outline()
 
+	for foxling in foxlings:
+		if is_instance_valid(foxling) and not foxling.is_queued_for_deletion() \
+				and foxling.has_method("set_highlighted"):
+			foxling.set_highlighted(focused)
+
 
 ## Called by main while this house is the building preview
 func set_placing(is_placing: bool) -> void:
@@ -227,8 +232,26 @@ func _spawn_foxling(type : String) -> void:
 	if type == "Worker_Foxling":
 		foxling.coin_deposited.connect(main_scene._coin_entered_heart)
 
+	if focused and foxling.has_method("set_highlighted"):
+		foxling.set_highlighted(true)
+
 	update_foxling_number_label()
 	GameEvents.foxlings_changed.emit()
+
+
+## Counts recruited foxlings of this house grouped by item_type
+func get_foxling_counts() -> Dictionary:
+	var counts := {
+		"Knight_Foxling": 0,
+		"Worker_Foxling": 0,
+		"Archer_Foxling": 0,
+	}
+	for foxling in foxlings:
+		if is_instance_valid(foxling) and not foxling.is_queued_for_deletion():
+			var t: String = foxling.item_type
+			if counts.has(t):
+				counts[t] += 1
+	return counts
 
 
 ## cost_data items refunded when this house is torn down: the house, its

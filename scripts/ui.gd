@@ -7,6 +7,8 @@ extends Control
 @onready var foxling_knight_label: Label = %KnightCountLabel
 @onready var foxling_worker_label: Label = %WorkerCountLabel
 @onready var foxling_archer_label: Label = %ArcherCountLabel
+@onready var house_action_section: Control = $BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection
+@onready var house_foxling_counts_label: Label = %HouseFoxlingCountsLabel
 
 signal action_button_pressed(action_type: String)
 signal start_wave_pressed
@@ -105,7 +107,26 @@ func _ready() -> void:
 
 	wave_preview.start_wave_pressed.connect(start_wave_pressed.emit)
 	GameEvents.foxlings_changed.connect(_update_foxling_counts)
+	house_action_section.visibility_changed.connect(_sync_house_counts_visibility)
+	_sync_house_counts_visibility()
 	_update_foxling_counts()
+
+
+func _sync_house_counts_visibility() -> void:
+	house_foxling_counts_label.visible = house_action_section.visible
+
+
+## Updates the focused house's per-type foxling breakdown in the bottom panel
+func set_house_foxling_counts(counts: Dictionary) -> void:
+	var font: Font = house_foxling_counts_label.get_theme_font("font")
+	var sep: String = " · " if font and font.has_char(0x00B7) else " | "
+	house_foxling_counts_label.text = "Knight %d%sWorker %d%sArcher %d" % [
+		int(counts.get("Knight_Foxling", 0)),
+		sep,
+		int(counts.get("Worker_Foxling", 0)),
+		sep,
+		int(counts.get("Archer_Foxling", 0)),
+	]
 
 
 ## Recounts all living foxlings (total and per type) on GameEvents.foxlings_changed
