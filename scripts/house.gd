@@ -228,6 +228,7 @@ func _spawn_foxling(type : String) -> void:
 		foxling.coin_deposited.connect(main_scene._coin_entered_heart)
 
 	update_foxling_number_label()
+	GameEvents.foxlings_changed.emit()
 
 
 ## cost_data items refunded when this house is torn down: the house, its
@@ -251,9 +252,11 @@ func update_foxling_number_label() -> void:
 func destroy() -> void:
 	for foxling in foxlings:
 		if is_instance_valid(foxling):
+			foxling.remove_from_group(&"foxlings")
 			if foxling.has_method("cleanup"):
 				foxling.cleanup()
 			foxling.queue_free()
 	foxlings.clear()
+	GameEvents.foxlings_changed.emit()
 	remove_from_group("focusable_structures")
 	queue_free()

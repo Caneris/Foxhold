@@ -3,6 +3,10 @@ extends Control
 @onready var wave_preview: WavePreview = $WavePreview
 @onready var click_charge_display: ClickChargeDisplay = $ClickChargeDisplay
 @onready var active_effects_bar: ActiveEffectsBar = $ActiveEffectsBar
+@onready var foxling_total_label: Label = %TotalCountLabel
+@onready var foxling_knight_label: Label = %KnightCountLabel
+@onready var foxling_worker_label: Label = %WorkerCountLabel
+@onready var foxling_archer_label: Label = %ArcherCountLabel
 
 signal action_button_pressed(action_type: String)
 signal start_wave_pressed
@@ -100,6 +104,29 @@ func _ready() -> void:
 		action_buttons[action_type].pressed.connect(action_button_pressed.emit.bind(action_type))
 
 	wave_preview.start_wave_pressed.connect(start_wave_pressed.emit)
+	GameEvents.foxlings_changed.connect(_update_foxling_counts)
+	_update_foxling_counts()
+
+
+## Recounts all living foxlings (total and per type) on GameEvents.foxlings_changed
+func _update_foxling_counts() -> void:
+	var counts := {
+		"Knight_Foxling": 0,
+		"Worker_Foxling": 0,
+		"Archer_Foxling": 0,
+	}
+	var total := 0
+	for node in get_tree().get_nodes_in_group(&"foxlings"):
+		if not is_instance_valid(node) or node.is_queued_for_deletion():
+			continue
+		total += 1
+		var item_type: String = node.get("item_type") if node.get("item_type") != null else ""
+		if counts.has(item_type):
+			counts[item_type] += 1
+	foxling_total_label.text = str(total)
+	foxling_knight_label.text = str(counts["Knight_Foxling"])
+	foxling_worker_label.text = str(counts["Worker_Foxling"])
+	foxling_archer_label.text = str(counts["Archer_Foxling"])
 
 
 ## Shows the current and the next click damage next to the price ("3 → 4")

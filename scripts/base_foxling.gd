@@ -43,7 +43,7 @@ func _ready() -> void:
 	current_patrol_radius = patrol_radius * randf_range(0.95, 1.05)
 	# Start with random pause or walk
 	_decide_next_action()
-	add_to_group("foxlings")
+	add_to_group(&"foxlings")
 	if anim:
 		anim.animation_finished.connect(_on_action_finished)
 

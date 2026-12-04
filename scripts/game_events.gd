@@ -14,3 +14,5 @@ signal heart_healed(amount: float, source: StringName)
 signal wall_damaged(wall: Node, amount: float, attacker: Node)
 ## Once per finished wave (at the start of the following build phase)
 signal wave_completed(wave_number: int)
+## Emitted whenever the set of living foxlings changes (spawned or house destroyed)
+signal foxlings_changed
