@@ -5,17 +5,17 @@
 [ext_resource type="Texture2D" uid="uid://cedfx41chfn0p" path="res://assets/UiSprites/medieval-export-5x.png" id="3_8dubc"]
 [ext_resource type="Texture2D" uid="uid://sc6w2rrvk8my" path="res://assets/ItemSprites/coins-chests-etc-2-0.png" id="4_gdt2y"]
 [ext_resource type="PackedScene" path="res://scenes/wave_preview.tscn" id="6_wavepreview"]
-[ext_resource type="Script" path="res://scripts/click_charge_display.gd" id="7_clickcharges"]
-[ext_resource type="Script" path="res://scripts/active_effects_bar.gd" id="8_activeeffects"]
-[ext_resource type="Script" path="res://scripts/key_hint.gd" id="9_keyhint"]
-[ext_resource type="Texture2D" path="res://assets/UiSprites/key_hints/key_a.png" id="10_keya"]
-[ext_resource type="Texture2D" path="res://assets/UiSprites/key_hints/key_a_pressed.png" id="11_keyap"]
-[ext_resource type="Texture2D" path="res://assets/UiSprites/key_hints/key_d.png" id="12_keyd"]
-[ext_resource type="Texture2D" path="res://assets/UiSprites/key_hints/key_d_pressed.png" id="13_keydp"]
-[ext_resource type="Texture2D" path="res://assets/UiSprites/fox_head_icon.png" id="14_foxhead"]
-[ext_resource type="Texture2D" path="res://assets/foxlings/knight_sword.png" id="15_knight_icon"]
-[ext_resource type="Texture2D" path="res://assets/foxlings/worker_hammer.png" id="16_worker_icon"]
-[ext_resource type="Texture2D" path="res://assets/foxlings/arrow.png" id="17_archer_icon"]
+[ext_resource type="Script" uid="uid://sa25efdtglql" path="res://scripts/click_charge_display.gd" id="7_clickcharges"]
+[ext_resource type="Script" uid="uid://l42mpc06ph2j" path="res://scripts/active_effects_bar.gd" id="8_activeeffects"]
+[ext_resource type="Script" uid="uid://2ynbix7enicp" path="res://scripts/key_hint.gd" id="9_keyhint"]
+[ext_resource type="Texture2D" uid="uid://dvphcbwrfsipq" path="res://assets/UiSprites/key_hints/key_a.png" id="10_keya"]
+[ext_resource type="Texture2D" uid="uid://d3io2dmjs7xbr" path="res://assets/UiSprites/key_hints/key_a_pressed.png" id="11_keyap"]
+[ext_resource type="Texture2D" uid="uid://bpxp0ybvuiljh" path="res://assets/UiSprites/key_hints/key_d.png" id="12_keyd"]
+[ext_resource type="Texture2D" uid="uid://ctm76odq1tqmh" path="res://assets/UiSprites/key_hints/key_d_pressed.png" id="13_keydp"]
+[ext_resource type="Texture2D" uid="uid://dt8hx4j7ajkc4" path="res://assets/UiSprites/fox_head_icon.png" id="14_foxhead"]
+[ext_resource type="Texture2D" uid="uid://bsuekxtj7rdep" path="res://assets/foxlings/knight_sword.png" id="15_knight_icon"]
+[ext_resource type="Texture2D" uid="uid://cdtf2lr02c6xv" path="res://assets/foxlings/worker_hammer.png" id="16_worker_icon"]
+[ext_resource type="Texture2D" uid="uid://ckrei8syghabi" path="res://assets/foxlings/arrow.png" id="17_archer_icon"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gdt2y"]
 
@@ -164,7 +164,6 @@ size_flags_vertical = 4
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer/HBoxContainer" unique_id=1412721731]
 layout_mode = 2
 theme_type_variation = &"CostLabel"
-size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer/HBoxContainer" unique_id=45303476]
@@ -194,7 +193,6 @@ size_flags_vertical = 4
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer2/HBoxContainer" unique_id=278739296]
 layout_mode = 2
 theme_type_variation = &"CostLabel"
-size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer2/HBoxContainer" unique_id=687915452]
@@ -224,7 +222,6 @@ size_flags_vertical = 4
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer4/HBoxContainer" unique_id=1840840342]
 layout_mode = 2
 theme_type_variation = &"CostLabel"
-size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer4/HBoxContainer" unique_id=1908620834]
@@ -255,7 +252,6 @@ size_flags_vertical = 4
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer5/HBoxContainer" unique_id=1215843077]
 layout_mode = 2
 theme_type_variation = &"CostLabel"
-size_flags_vertical = 4
 text = "30"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer5/HBoxContainer" unique_id=802613954]
@@ -268,10 +264,9 @@ texture = SubResource("AtlasTexture_wm3ai")
 [node name="ClickDamageLabel" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HeartActionSection/VBoxContainer5/HBoxContainer" unique_id=1784530912]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"CostLabel"
-size_flags_vertical = 4
 tooltip_text = "Click damage now -> after the upgrade"
 mouse_filter = 1
+theme_type_variation = &"CostLabel"
 theme_override_font_sizes/font_size = 28
 text = "3->4"
 
@@ -309,7 +304,6 @@ size_flags_vertical = 4
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer/HBoxContainer" unique_id=232219562]
 layout_mode = 2
 theme_type_variation = &"CostLabel"
-size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer/HBoxContainer" unique_id=1084922424]
@@ -340,7 +334,6 @@ size_flags_vertical = 4
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer3/HBoxContainer" unique_id=119184218]
 layout_mode = 2
 theme_type_variation = &"CostLabel"
-size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer3/HBoxContainer" unique_id=2093705992]
@@ -372,7 +365,6 @@ size_flags_vertical = 4
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer4/HBoxContainer" unique_id=1739204573]
 layout_mode = 2
 theme_type_variation = &"CostLabel"
-size_flags_vertical = 4
 text = "Free"
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection" unique_id=16344532]
@@ -395,7 +387,6 @@ size_flags_vertical = 4
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer2/HBoxContainer" unique_id=1018602302]
 layout_mode = 2
 theme_type_variation = &"CostLabel"
-size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/WallActionSection/VBoxContainer2/HBoxContainer" unique_id=1067982733]
@@ -425,21 +416,6 @@ size_flags_stretch_ratio = 2.0
 theme_override_constants/h_separation = 24
 columns = 6
 
-[node name="HouseFoxlingCountsLabel" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground"]
-unique_name_in_owner = true
-visible = false
-texture_filter = 1
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 12.0
-offset_bottom = 40.0
-grow_horizontal = 2
-mouse_filter = 2
-theme_type_variation = &"EffectChipLabel"
-text = "Knight 0 · Worker 0 · Archer 0"
-horizontal_alignment = 1
-
 [node name="VBoxContainer" type="VBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection" unique_id=1572975995]
 layout_mode = 2
 size_flags_vertical = 4
@@ -458,9 +434,8 @@ size_flags_vertical = 4
 
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer/HBoxContainer" unique_id=2002811512]
 layout_mode = 2
-theme_type_variation = &"CostLabel"
-size_flags_vertical = 4
 size_flags_horizontal = 4
+theme_type_variation = &"CostLabel"
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer/HBoxContainer" unique_id=1434812580]
@@ -491,7 +466,6 @@ size_flags_vertical = 4
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer2/HBoxContainer" unique_id=900603990]
 layout_mode = 2
 theme_type_variation = &"CostLabel"
-size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer2/HBoxContainer" unique_id=700075366]
@@ -521,7 +495,6 @@ size_flags_vertical = 4
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer3/HBoxContainer" unique_id=305837208]
 layout_mode = 2
 theme_type_variation = &"CostLabel"
-size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer3/HBoxContainer" unique_id=807007102]
@@ -551,7 +524,6 @@ size_flags_vertical = 4
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer6/HBoxContainer" unique_id=1739204564]
 layout_mode = 2
 theme_type_variation = &"CostLabel"
-size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer6/HBoxContainer" unique_id=1739204565]
@@ -582,7 +554,6 @@ size_flags_vertical = 4
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer5/HBoxContainer" unique_id=1739204577]
 layout_mode = 2
 theme_type_variation = &"CostLabel"
-size_flags_vertical = 4
 text = "Free"
 
 [node name="VBoxContainer4" type="VBoxContainer" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection" unique_id=998424482]
@@ -605,7 +576,6 @@ size_flags_vertical = 4
 [node name="Label" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer4/HBoxContainer" unique_id=1151972468]
 layout_mode = 2
 theme_type_variation = &"CostLabel"
-size_flags_vertical = 4
 text = "2"
 
 [node name="TextureRect" type="TextureRect" parent="BottomPanel/HBoxContainer/ActionSectionBackground/HouseActionSection/VBoxContainer4/HBoxContainer" unique_id=162433453]
@@ -614,6 +584,20 @@ layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 texture = SubResource("AtlasTexture_wm3ai")
+
+[node name="HouseFoxlingCountsLabel" type="Label" parent="BottomPanel/HBoxContainer/ActionSectionBackground" unique_id=486219552]
+unique_name_in_owner = true
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 12.0
+offset_bottom = 40.0
+grow_horizontal = 2
+theme_type_variation = &"EffectChipLabel"
+text = "Knight 0 · Worker 0 · Archer 0"
+horizontal_alignment = 1
 
 [node name="PauseSectionBackground" type="NinePatchRect" parent="BottomPanel/HBoxContainer" unique_id=269815473]
 visible = false
@@ -671,14 +655,14 @@ texture = SubResource("AtlasTexture_8dubc")
 [node name="CoinCountLabel" type="Label" parent="." unique_id=680540321]
 texture_filter = 1
 layout_mode = 0
-theme_type_variation = &"HudLabel"
 offset_left = 98.0
 offset_top = 64.0
 offset_right = 147.0
 offset_bottom = 109.0
+theme_type_variation = &"HudLabel"
 text = "10"
 
-[node name="TopRightInfo" type="VBoxContainer" parent="."]
+[node name="TopRightInfo" type="VBoxContainer" parent="." unique_id=993628791]
 layout_mode = 0
 offset_left = 1591.0
 offset_top = 64.0
@@ -693,17 +677,16 @@ layout_mode = 2
 theme_type_variation = &"HudLabel"
 text = "WAVE# 1"
 
-[node name="PauseHintLabel" type="Label" parent="TopRightInfo"]
+[node name="PauseHintLabel" type="Label" parent="TopRightInfo" unique_id=682240076]
 texture_filter = 1
 layout_mode = 2
 theme_type_variation = &"HudHintLabel"
-mouse_filter = 2
 text = "ESC: PAUSE"
 
-[node name="WavePreview" parent="." instance=ExtResource("6_wavepreview")]
+[node name="WavePreview" parent="." unique_id=1584266888 instance=ExtResource("6_wavepreview")]
 layout_mode = 1
 
-[node name="ClickChargeDisplay" type="Control" parent="."]
+[node name="ClickChargeDisplay" type="Control" parent="." unique_id=1306977955]
 anchors_preset = 0
 offset_left = 52.0
 offset_top = 140.0
@@ -712,25 +695,27 @@ offset_bottom = 190.0
 mouse_filter = 2
 script = ExtResource("7_clickcharges")
 
-[node name="FoxlingCountPanel" type="PanelContainer" parent="."]
+[node name="FoxlingCountPanel" type="PanelContainer" parent="." unique_id=1431108448]
 texture_filter = 1
 layout_mode = 0
-offset_left = 340.0
-offset_top = 64.0
+offset_left = 47.0
+offset_top = 240.0
+offset_right = 351.797
+offset_bottom = 414.0
 mouse_filter = 2
-theme_type_variation = &"EffectChip"
+theme_type_variation = &"HUD"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="FoxlingCountPanel"]
+[node name="VBoxContainer" type="VBoxContainer" parent="FoxlingCountPanel" unique_id=100914208]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="TotalRow" type="HBoxContainer" parent="FoxlingCountPanel/VBoxContainer"]
+[node name="TotalRow" type="HBoxContainer" parent="FoxlingCountPanel/VBoxContainer" unique_id=691125982]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="TotalIcon" type="TextureRect" parent="FoxlingCountPanel/VBoxContainer/TotalRow"]
+[node name="TotalIcon" type="TextureRect" parent="FoxlingCountPanel/VBoxContainer/TotalRow" unique_id=402740794]
 texture_filter = 1
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
@@ -739,26 +724,25 @@ texture = ExtResource("14_foxhead")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TotalCountLabel" type="Label" parent="FoxlingCountPanel/VBoxContainer/TotalRow"]
+[node name="TotalCountLabel" type="Label" parent="FoxlingCountPanel/VBoxContainer/TotalRow" unique_id=1284336801]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"EffectChipLabel"
 theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 34
 text = "0"
 
-[node name="TypesRow" type="HBoxContainer" parent="FoxlingCountPanel/VBoxContainer"]
+[node name="TypesRow" type="HBoxContainer" parent="FoxlingCountPanel/VBoxContainer" unique_id=924036353]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 18
 
-[node name="KnightRow" type="HBoxContainer" parent="FoxlingCountPanel/VBoxContainer/TypesRow"]
+[node name="KnightRow" type="HBoxContainer" parent="FoxlingCountPanel/VBoxContainer/TypesRow" unique_id=866495084]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="KnightIcon" type="TextureRect" parent="FoxlingCountPanel/VBoxContainer/TypesRow/KnightRow"]
+[node name="KnightIcon" type="TextureRect" parent="FoxlingCountPanel/VBoxContainer/TypesRow/KnightRow" unique_id=749924319]
 texture_filter = 1
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
@@ -767,21 +751,20 @@ texture = ExtResource("15_knight_icon")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="KnightCountLabel" type="Label" parent="FoxlingCountPanel/VBoxContainer/TypesRow/KnightRow"]
+[node name="KnightCountLabel" type="Label" parent="FoxlingCountPanel/VBoxContainer/TypesRow/KnightRow" unique_id=1559485156]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"EffectChipLabel"
 theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 30
 text = "0"
 
-[node name="WorkerRow" type="HBoxContainer" parent="FoxlingCountPanel/VBoxContainer/TypesRow"]
+[node name="WorkerRow" type="HBoxContainer" parent="FoxlingCountPanel/VBoxContainer/TypesRow" unique_id=1249877547]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="WorkerIcon" type="TextureRect" parent="FoxlingCountPanel/VBoxContainer/TypesRow/WorkerRow"]
+[node name="WorkerIcon" type="TextureRect" parent="FoxlingCountPanel/VBoxContainer/TypesRow/WorkerRow" unique_id=1604742823]
 texture_filter = 1
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
@@ -790,21 +773,20 @@ texture = ExtResource("16_worker_icon")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="WorkerCountLabel" type="Label" parent="FoxlingCountPanel/VBoxContainer/TypesRow/WorkerRow"]
+[node name="WorkerCountLabel" type="Label" parent="FoxlingCountPanel/VBoxContainer/TypesRow/WorkerRow" unique_id=1385921671]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"EffectChipLabel"
 theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 30
 text = "0"
 
-[node name="ArcherRow" type="HBoxContainer" parent="FoxlingCountPanel/VBoxContainer/TypesRow"]
+[node name="ArcherRow" type="HBoxContainer" parent="FoxlingCountPanel/VBoxContainer/TypesRow" unique_id=72431173]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="ArcherIcon" type="TextureRect" parent="FoxlingCountPanel/VBoxContainer/TypesRow/ArcherRow"]
+[node name="ArcherIcon" type="TextureRect" parent="FoxlingCountPanel/VBoxContainer/TypesRow/ArcherRow" unique_id=765495600]
 texture_filter = 1
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
@@ -813,16 +795,15 @@ texture = ExtResource("17_archer_icon")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ArcherCountLabel" type="Label" parent="FoxlingCountPanel/VBoxContainer/TypesRow/ArcherRow"]
+[node name="ArcherCountLabel" type="Label" parent="FoxlingCountPanel/VBoxContainer/TypesRow/ArcherRow" unique_id=822031554]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"EffectChipLabel"
 theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 30
 text = "0"
 
-[node name="ActiveEffectsBar" type="HFlowContainer" parent="."]
+[node name="ActiveEffectsBar" type="HFlowContainer" parent="." unique_id=1600492071]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
@@ -835,7 +816,7 @@ grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("8_activeeffects")
 
-[node name="CameraKeyLeft" type="TextureRect" parent="."]
+[node name="CameraKeyLeft" type="TextureRect" parent="." unique_id=557920505]
 layout_mode = 0
 offset_left = 122.0
 offset_top = 883.0
@@ -847,7 +828,7 @@ action = &"camera_left"
 normal_texture = ExtResource("10_keya")
 pressed_texture = ExtResource("11_keyap")
 
-[node name="CameraKeyRight" type="TextureRect" parent="."]
+[node name="CameraKeyRight" type="TextureRect" parent="." unique_id=1028391758]
 layout_mode = 0
 offset_left = 1703.0
 offset_top = 883.0

@@ -73,6 +73,14 @@ region_rect = Rect2(2655, 1365, 450, 150)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_effectchiplabel"]
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_qcxr5"]
+texture = ExtResource("1_xguql")
+texture_margin_left = 48.23691
+texture_margin_top = 44.0
+texture_margin_right = 43.559692
+texture_margin_bottom = 44.0
+region_rect = Rect2(4319, 3520, 485, 480)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pkys1"]
 bg_color = Color(0.1882353, 0.43137255, 0.23137255, 0.76862746)
 corner_radius_top_left = 4
@@ -149,6 +157,8 @@ EffectChipLabel/colors/font_outline_color = Color(0.14117648, 0.05882353, 0.0117
 EffectChipLabel/constants/outline_size = 8
 EffectChipLabel/font_sizes/font_size = 24
 EffectChipLabel/styles/normal = SubResource("StyleBoxEmpty_effectchiplabel")
+HUD/base_type = &"PanelContainer"
+HUD/styles/panel = SubResource("StyleBoxTexture_qcxr5")
 HealButton/base_type = &"Button"
 HealButton/styles/normal = SubResource("StyleBoxFlat_pkys1")
 HudHintLabel/base_type = &"HudLabel"
