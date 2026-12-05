@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/ground_enemy.tscn" id="1_scene"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/goblin_thief/goblin_thief_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/enemies/goblin_thief/goblin_thief_icon.tres" id="3_icon"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_stats.gd" id="5_script"]
+
+[resource]
+script = ExtResource("5_script")
+id = &"goblin_thief"
+display_name = "Goblin Thief"
+tier = 1
+scene = ExtResource("1_scene")
+sprite_frames = ExtResource("2_frames")
+icon = ExtResource("3_icon")
+max_health = 18
+speed = 110.0
+attack_damage = 1
+attack_hit_frame = 3
+coin_value = 14
+min_wave = 4
+spawn_weight = 5.0
+attack2_hit_frame = 2
+heart_attack_animation = &"attack2"
+steal_gold_per_hit = 3
+body_size = Vector2(10, 11)
+sprite_offset = Vector2(0, -15)
+health_bar_offset_y = -15.0
+scale = 2.0

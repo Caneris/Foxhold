@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/ground_enemy.tscn" id="1_scene"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/warg_rider/warg_rider_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/enemies/warg_rider/warg_rider_icon.tres" id="3_icon"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_stats.gd" id="5_script"]
+
+[resource]
+script = ExtResource("5_script")
+id = &"warg_rider"
+display_name = "Warg Rider"
+tier = 2
+scene = ExtResource("1_scene")
+sprite_frames = ExtResource("2_frames")
+icon = ExtResource("3_icon")
+max_health = 70
+speed = 140.0
+attack_damage = 3
+attack_hit_frame = 3
+coin_value = 40
+min_wave = 10
+spawn_weight = 0.0
+body_size = Vector2(22, 20)
+sprite_offset = Vector2(0, -15)
+health_bar_offset_y = -24.0
+scale = 2.0

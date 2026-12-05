@@ -136,8 +136,10 @@ var _debug_label: Label
 ## Seconds after the press before the first repeat (a single click stays one hit)
 @export var auto_click_delay: float = 0.2
 @export_group("")
-## Physics layer of the enemy click areas (slime Area2D, bird)
+## Physics layer of the enemy click areas
 const ENEMY_CLICK_MASK: int = 4
+# next enemy type of the debug spawn key (E)
+var _debug_enemy_index: int = 0
 var _auto_click_held: bool = false
 var _auto_click_timer: float = 0.0
 # the "no charge" feedback was shown during this hold (only once per hold)
@@ -176,6 +178,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	# debug mode: K kills every enemy (speeds up automated test runs)
 	if GameManager.debug_mode and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_K:
 		_debug_kill_all_enemies()
+		return
+	# debug mode: E spawns the next enemy type on the left, Shift+E on the right
+	if GameManager.debug_mode and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
+		_debug_spawn_next_enemy(1 if event.shift_pressed else 0)
 		return
 	# debug mode: U opens an upgrade card offer at once
 	if GameManager.debug_mode and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_U:
@@ -360,7 +366,7 @@ func _is_mouse_over_ui(node: Node) -> bool:
 
 ## Topmost living enemy whose click area is under the cursor (same order as
 ## physics picking with physics_object_picking_sort: z_index, then tree order).
-## Returns a BaseEnemy or BirdEnemy (both have is_dead and on_clicked()), or null.
+## Returns a BaseEnemy or null.
 func _get_enemy_under_mouse() -> Node2D:
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = game_world.get_global_mouse_position()
@@ -380,20 +386,30 @@ func _get_enemy_under_mouse() -> Node2D:
 
 
 func _enemy_from_click_collider(collider: Object) -> Node2D:
-	if collider is BirdEnemy:
-		return collider
+	# the click area sits under Visual: its owner is the enemy scene's root
 	if collider is Area2D:
-		var parent: Node = collider.get_parent()
-		if parent is BaseEnemy and parent.click_area == collider:
-			return parent
+		var enemy := (collider as Area2D).owner as BaseEnemy
+		if enemy and enemy.click_area == collider:
+			return enemy
 	return null
 
 
 func _debug_kill_all_enemies() -> void:
-	for group in ["enemy", "birds"]:
-		for enemy in get_tree().get_nodes_in_group(group):
-			if enemy.has_method("die"):
-				enemy.die()
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if enemy.has_method("die"):
+			enemy.die()
+
+
+## Debug: spawns the next type of enemy_pool + boss_pool (cyclic) at spawn
+## point 0 (left) or 1 (right). Outside the wave count.
+func _debug_spawn_next_enemy(spawn_index: int) -> void:
+	var all_stats: Array[EnemyStats] = enemy_spawner.get_all_stats()
+	if all_stats.is_empty():
+		return
+	var stats := all_stats[_debug_enemy_index % all_stats.size()]
+	_debug_enemy_index += 1
+	enemy_spawner.debug_spawn(stats, spawn_index)
+	print("[DEBUG] spawned %s (%s) %s" % [stats.display_name, stats.id, "right" if spawn_index == 1 else "left"])
 
 
 ## Small "DEBUG" hint in the top left corner while the debug mode is active
@@ -450,7 +466,7 @@ func _on_build_phase_started(_next_wave_number: int, _next_wave_plan: Array[Dict
 ## Wave preview of the coming wave and (debug mode) the auto start timer
 func _show_build_phase() -> void:
 	_build_phase_id += 1
-	ui.wave_preview.show_preview(enemy_spawner.wave_number + 1, enemy_spawner.get_wave_plan_summary(), enemy_spawner.wave_plan.size())
+	ui.wave_preview.show_preview(enemy_spawner.wave_number + 1, enemy_spawner.get_wave_tier_summary(), enemy_spawner.wave_plan.size())
 	_refresh_action_lock()
 
 	# debug mode: start the next wave on its own after a short break
@@ -1089,13 +1105,21 @@ func update_coin_count(amount: int, is_refund: bool = false) -> void:
 	coin_count += amount
 	ui_coin_count_label.text = str(coin_count)
 
+## A thief enemy takes up to amount coins (never below 0). Returns the coins taken.
+func steal_coins(amount: int) -> int:
+	var stolen := clampi(amount, 0, coin_count)
+	if stolen > 0:
+		update_coin_count(-stolen)
+	return stolen
+
 ## Click hits show their damage above the enemy
 func _on_enemy_hit(enemy: Node, amount: float, source: StringName) -> void:
 	if source != &"click" or not enemy is Node2D:
 		return
 	var number : Label = DAMAGE_NUMBER_SCRIPT.new()
 	number.amount = amount
-	number.position = game_world.to_local(enemy.global_position + DAMAGE_NUMBER_OFFSET)
+	var at: Vector2 = enemy.get_hit_point() if enemy.has_method("get_hit_point") else enemy.global_position
+	number.position = game_world.to_local(at + DAMAGE_NUMBER_OFFSET)
 	game_world.add_child(number)
 
 

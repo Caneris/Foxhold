@@ -1,13 +1,11 @@
 extends BaseFoxling
 class_name ArcherFoxling
-## Archer foxling - patrols and shoots arrows at birds and ground enemies (slimes).
+## Archer foxling - patrols and shoots arrows at the nearest enemy.
 ## The bow floats beside it like the knight's sword: it rests tilted up, aims
 ## along the launch direction of the arc, is drawn back and released.
 ## Arrows fly in a high arc (Kingdom style) whose launch velocity is derived from
 ## the desired apex height. The target's velocity is measured every frame and the
 ## shot leads the target; a random spread (see PlayerStats.archer_accuracy) makes many arrows miss.
-
-enum TargetPriority { NEAREST, BIRDS_FIRST, GROUND_FIRST }
 
 # Combat stats
 @export var projectile_scene: PackedScene
@@ -17,7 +15,6 @@ enum TargetPriority { NEAREST, BIRDS_FIRST, GROUND_FIRST }
 @export var throw_cooldown: float = 1.2
 @export var projectile_gravity: float = 400.0
 @export var damage: int = 2
-@export var target_priority: TargetPriority = TargetPriority.NEAREST
 
 @export_group("Arc & Accuracy")
 # Accuracy (1 = almost always hits, 0 = very inaccurate) is an upgradable value:
@@ -58,19 +55,17 @@ const LEAD_ITERATIONS: int = 6
 
 enum State { IDLE, AIMING, RETURNING }
 var current_state: State = State.IDLE
-## BirdEnemy (Area2D) or BaseEnemy (CharacterBody2D)
-var current_target: Node2D = null
+var current_target: BaseEnemy = null
 var throw_timer: float = 0.0
 
-# Target velocity estimate from position differences (works for birds, which set
-# their position directly, and for slimes alike)
+# Target velocity estimate from aim point differences
 var _last_target_position: Vector2
 var _target_velocity: Vector2 = Vector2.ZERO
 var _has_velocity_sample: bool = false
 
 
 ## Target of a shot whose bow is still being drawn
-var _pending_throw_target: Node2D = null
+var _pending_throw_target: BaseEnemy = null
 
 var _bow_tween: Tween
 var _bow_time: float = 0.0
@@ -84,7 +79,7 @@ func _on_foxling_ready() -> void:
 
 ## Turns toward the target and draws the bow; the arrow leaves when it is
 ## fully drawn (_release_arrow).
-func _begin_throw(target: Node2D) -> void:
+func _begin_throw(target: BaseEnemy) -> void:
 	set_sprite_facing(target.global_position.x - global_position.x)
 	_pending_throw_target = target
 	_kill_bow_tween()
@@ -127,7 +122,7 @@ func _update_bow(delta: float) -> void:
 
 	var desired: float
 	if aiming:
-		desired = _arc_velocity(_throw_origin(), current_target.global_position, 0.0).angle()
+		desired = _arc_velocity(_throw_origin(), _aim_point(current_target), 0.0).angle()
 	else:
 		var rest := deg_to_rad(bow_rest_angle_degrees)
 		desired = rest if sprite_facing > 0.0 else PI - rest
@@ -163,32 +158,23 @@ func _state_returning(delta: float) -> void:
 		current_state = State.IDLE
 
 
-## Picks a target in range according to target_priority. Returns true if found.
+## Picks the nearest target in range. Returns true if found.
 ## Walls don't block the selection: arrows fly over them.
 func _look_for_target() -> bool:
-	var best: Node2D = null
 	var best_score: float = INF
-	var candidates: Array[Node] = get_tree().get_nodes_in_group("birds")
-	candidates.append_array(get_tree().get_nodes_in_group("enemy"))
-
-	for node in candidates:
+	var best_enemy: BaseEnemy = null
+	for node in get_tree().get_nodes_in_group("enemy"):
 		if not _is_valid_target(node):
 			continue
-		var candidate := node as Node2D
+		var candidate := node as BaseEnemy
 		var score := _target_distance(candidate)
-		# Priority: add a large penalty to the non-preferred type
-		var is_bird: bool = candidate is BirdEnemy
-		if target_priority == TargetPriority.BIRDS_FIRST and not is_bird:
-			score += 100000.0
-		elif target_priority == TargetPriority.GROUND_FIRST and is_bird:
-			score += 100000.0
 		if score < best_score:
 			best_score = score
-			best = candidate
+			best_enemy = candidate
 
-	if best:
-		if not is_instance_valid(current_target) or best != current_target:
-			_set_target(best)
+	if best_enemy:
+		if not is_instance_valid(current_target) or best_enemy != current_target:
+			_set_target(best_enemy)
 		current_state = State.AIMING
 		return true
 	return false
@@ -199,14 +185,6 @@ func _look_for_target() -> bool:
 func _is_valid_target(target) -> bool:
 	if target == null or not is_instance_valid(target):
 		return false
-	if target is BirdEnemy:
-		var bird := target as BirdEnemy
-		if bird.is_dead:
-			return false
-		# Only shoot upward at birds
-		if bird.global_position.y > _throw_origin().y:
-			return false
-		return _target_distance(bird) <= throw_range
 	if target is BaseEnemy:
 		var enemy := target as BaseEnemy
 		if enemy.is_dead:
@@ -216,27 +194,30 @@ func _is_valid_target(target) -> bool:
 	return false
 
 
-## Birds: straight-line distance. Ground enemies: horizontal distance.
+## Horizontal distance (all enemies walk the same ground line)
 func _target_distance(target: Node2D) -> float:
-	if target is BirdEnemy:
-		return _throw_origin().distance_to(target.global_position)
 	return absf(target.global_position.x - _throw_origin().x)
 
 
-func _set_target(target: Node2D) -> void:
+## Where the arrow should land: the enemy's feet point
+func _aim_point(target: BaseEnemy) -> Vector2:
+	return target.global_position
+
+
+func _set_target(target: BaseEnemy) -> void:
 	current_target = target
 	_target_velocity = Vector2.ZERO
 	_has_velocity_sample = false
 	if target:
-		_last_target_position = target.global_position
+		_last_target_position = _aim_point(target)
 
 
 func _update_target_velocity(delta: float) -> void:
 	if delta <= 0.0:
 		return
-	var pos := current_target.global_position
+	var pos := _aim_point(current_target)
 	var measured := (pos - _last_target_position) / delta
-	# Smooth a little: bird turns and the bob would otherwise make the aim jittery
+	# Smooth a little: a walk that stops and starts would otherwise make the aim jittery
 	_target_velocity = measured if not _has_velocity_sample else _target_velocity.lerp(measured, 0.5)
 	_last_target_position = pos
 	_has_velocity_sample = true
@@ -251,13 +232,13 @@ func _ground_y() -> float:
 	return global_position.y + FEET_OFFSET
 
 
-func _throw_at(target: Node2D) -> void:
+func _throw_at(target: BaseEnemy) -> void:
 	if projectile_scene == null:
 		return
 
 	# The arrow leaves from the bow itself
 	var origin := bow.global_position
-	var launch_velocity := _compute_launch_velocity(origin, target.global_position, _target_velocity)
+	var launch_velocity := _compute_launch_velocity(origin, _aim_point(target), _target_velocity)
 	bow_pivot.rotation = launch_velocity.angle()
 
 	var projectile: ArcherProjectile = projectile_scene.instantiate()

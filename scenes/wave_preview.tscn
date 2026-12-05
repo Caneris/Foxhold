@@ -2,8 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/wave_preview.gd" id="1_preview"]
 [ext_resource type="Texture2D" uid="uid://cedfx41chfn0p" path="res://assets/UiSprites/medieval-export-5x.png" id="2_panel"]
-[ext_resource type="Texture2D" uid="uid://ejqspfgxsa88" path="res://assets/slime-Sheet.png" id="3_slime"]
-[ext_resource type="Texture2D" uid="uid://ds5yc64sm73y6" path="res://assets/raven-Sheet.png" id="4_raven"]
+[ext_resource type="Texture2D" path="res://assets/ui/tier_icons/simple.png" id="3_simple"]
+[ext_resource type="Texture2D" path="res://assets/ui/tier_icons/strong.png" id="4_strong"]
+[ext_resource type="Texture2D" path="res://assets/ui/tier_icons/elite.png" id="5_elite"]
+[ext_resource type="Texture2D" path="res://assets/ui/tier_icons/boss.png" id="6_boss"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
 texture = ExtResource("2_panel")
@@ -19,14 +21,6 @@ axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 region_rect = Rect2(2584, 1600, 591, 240)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_slime"]
-atlas = ExtResource("3_slime")
-region = Rect2(9, 58, 14, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_bird"]
-atlas = ExtResource("4_raven")
-region = Rect2(0, 0, 16, 16)
-
 [node name="WavePreview" type="PanelContainer"]
 texture_filter = 1
 anchors_preset = 5
@@ -40,10 +34,10 @@ grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 script = ExtResource("1_preview")
-type_icons = {
-"bird": SubResource("AtlasTexture_bird"),
-"slime": SubResource("AtlasTexture_slime")
-}
+simple_icon = ExtResource("3_simple")
+strong_icon = ExtResource("4_strong")
+elite_icon = ExtResource("5_elite")
+boss_icon = ExtResource("6_boss")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 2

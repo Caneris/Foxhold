@@ -10,7 +10,10 @@ extends Node
 signal enemy_hit(enemy: Node, amount: float, source: StringName)
 ## Exactly once per enemy, with the source of the killing blow
 signal enemy_killed(enemy: Node, source: StringName)
-signal heart_damaged(amount: float, attacker: Node)      # attacker may be null
+## A player click was blocked by an enemy (Black Knights, see EnemyStats.block_every_n_clicks)
+signal enemy_blocked(enemy: Node)
+## attacker may be null; for ranged attacks it is the projectile (not an enemy)
+signal heart_damaged(amount: float, attacker: Node)
 signal heart_healed(amount: float, source: StringName)
 signal wall_damaged(wall: Node, amount: float, attacker: Node)
 ## Once per finished wave (at the start of the following build phase)

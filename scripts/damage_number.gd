@@ -9,11 +9,16 @@ const FONT: FontFile = preload("res://fonts/Minecraft.ttf")
 @export var lifetime: float = 0.5
 
 var amount: float = 0.0
+## Shown instead of the amount (e.g. "BLOCK")
+var text_override: String = ""
 
 
 func _ready() -> void:
 	# whole numbers without ".0" (click damage is a float because of multipliers)
-	text = str(int(amount)) if is_equal_approx(amount, roundf(amount)) else "%.1f" % amount
+	if not text_override.is_empty():
+		text = text_override
+	else:
+		text = str(int(amount)) if is_equal_approx(amount, roundf(amount)) else "%.1f" % amount
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	z_index = 10

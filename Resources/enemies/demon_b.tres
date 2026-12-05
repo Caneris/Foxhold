@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://drholrf21lu61"]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/ranged_enemy.tscn" id="1_scene"]
+[ext_resource type="SpriteFrames" uid="uid://28wevdqvony0" path="res://assets/enemies/demon_b/demon_b_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/enemies/demon_b/demon_b_icon.tres" id="3_icon"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/arrow_projectile.tscn" id="4_proj"]
+[ext_resource type="Script" uid="uid://baqddctapf0ah" path="res://scripts/enemies/enemy_stats.gd" id="5_script"]
+
+[resource]
+script = ExtResource("5_script")
+id = &"demon_b"
+display_name = "Demon Archer"
+scene = ExtResource("1_scene")
+sprite_frames = ExtResource("2_frames")
+icon = ExtResource("3_icon")
+max_health = 24
+speed = 75.0
+attack_damage = 2
+attack_hit_frame = 6
+coin_value = 10
+min_wave = 2
+spawn_weight = 6.0
+ranged_range = 130.0
+ranged_interval = 1.8
+ranged_range_spread = 12.0
+muzzle_offset = Vector2(7, -7)
+projectile_scene = ExtResource("4_proj")
+body_size = Vector2(14, 19)
+sprite_offset = Vector2(0, -7)
+health_bar_offset_y = -23.0

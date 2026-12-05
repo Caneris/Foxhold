@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" uid="uid://bx271cpci77bt" path="res://scenes/enemy_spawner.tscn" id="4_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://b57d0lhm3n03w" path="res://scenes/player.tscn" id="6_tefeu"]
 [ext_resource type="Script" uid="uid://dr5on1xpq0xff" path="res://scripts/camera.gd" id="7_camera"]
-[ext_resource type="PackedScene" uid="uid://d2vvy3tg7twlf" path="res://scenes/enemy_bird.tscn" id="10_choun"]
 [ext_resource type="Script" uid="uid://ddkx34m4adqtn" path="res://scripts/day_night_background.gd" id="10_pm3ni"]
 [ext_resource type="Script" uid="uid://siare2evhv4s" path="res://scripts/grid_overlay.gd" id="10_ya4ey"]
 [ext_resource type="Texture2D" uid="uid://do1oemxqygh" path="res://assets/background/sky.png" id="10_yc10j"]
@@ -79,8 +78,6 @@ unique_name_in_owner = true
 [node name="EnemySpawner" parent="SubViewportContainer/SubViewport/GameWorld" unique_id=1205382390 instance=ExtResource("4_jyhfs")]
 unique_name_in_owner = true
 position = Vector2(0, 63.528)
-bird_scene = ExtResource("10_choun")
-bird_spawn_chance = 0.2
 spawn_points_path = Array[NodePath]([NodePath("Position1"), NodePath("Position2")])
 enemy_container_path = NodePath("../EnemyContainer")
 

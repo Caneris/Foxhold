@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://c4emvuj3fei08"]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/ground_enemy.tscn" id="1_scene"]
+[ext_resource type="SpriteFrames" uid="uid://bfd1s5fiaj8tx" path="res://assets/enemies/blood_monster_b/blood_monster_b_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/enemies/blood_monster_b/blood_monster_b_icon.tres" id="3_icon"]
+[ext_resource type="Script" uid="uid://baqddctapf0ah" path="res://scripts/enemies/enemy_stats.gd" id="5_script"]
+
+[resource]
+script = ExtResource("5_script")
+id = &"blood_monster_b"
+display_name = "Great Blood Monster"
+tier = 2
+scene = ExtResource("1_scene")
+sprite_frames = ExtResource("2_frames")
+icon = ExtResource("3_icon")
+max_health = 110
+speed = 40.0
+attack_damage = 4
+coin_value = 28
+min_wave = 9
+spawn_weight = 2.0
+body_size = Vector2(14, 19)
+sprite_offset = Vector2(0, -5)
+health_bar_offset_y = -23.0

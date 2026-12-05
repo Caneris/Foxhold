@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/ranged_enemy.tscn" id="1_scene"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/axe_thrower/axe_thrower_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/enemies/axe_thrower/axe_thrower_icon.tres" id="3_icon"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/axe_projectile.tscn" id="4_proj"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_stats.gd" id="5_script"]
+
+[resource]
+script = ExtResource("5_script")
+id = &"axe_thrower"
+display_name = "Axe Thrower"
+tier = 1
+scene = ExtResource("1_scene")
+sprite_frames = ExtResource("2_frames")
+icon = ExtResource("3_icon")
+max_health = 24
+speed = 65.0
+attack_damage = 2
+attack_hit_frame = 3
+coin_value = 16
+min_wave = 6
+spawn_weight = 3.0
+ranged_range = 120.0
+ranged_interval = 2.0
+ranged_range_spread = 12.0
+ranged_animation = &"throw"
+muzzle_offset = Vector2(9, -8)
+projectile_scene = ExtResource("4_proj")
+body_size = Vector2(12, 16)
+sprite_offset = Vector2(0, -15)
+health_bar_offset_y = -20.0
+scale = 2.0

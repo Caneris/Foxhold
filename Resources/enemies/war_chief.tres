@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/ground_enemy.tscn" id="1_scene"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/war_chief/war_chief_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/enemies/war_chief/war_chief_icon.tres" id="3_icon"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_stats.gd" id="5_script"]
+
+[resource]
+script = ExtResource("5_script")
+id = &"war_chief"
+display_name = "War Chief"
+tier = 3
+scene = ExtResource("1_scene")
+sprite_frames = ExtResource("2_frames")
+icon = ExtResource("3_icon")
+max_health = 300
+speed = 45.0
+attack_damage = 8
+attack_hit_frame = 3
+coin_value = 150
+min_wave = 10
+spawn_weight = 0.0
+structure_damage_mult = 2.0
+warcry_interval = 8.0
+body_size = Vector2(14, 17)
+sprite_offset = Vector2(0, -15)
+health_bar_offset_y = -21.0
+scale = 2.0

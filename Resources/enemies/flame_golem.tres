@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://dql6g21av5drk"]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/ground_enemy.tscn" id="1_scene"]
+[ext_resource type="SpriteFrames" uid="uid://bi6c2gapu3mx3" path="res://assets/enemies/flame_golem/flame_golem_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/enemies/flame_golem/flame_golem_icon.tres" id="3_icon"]
+[ext_resource type="Script" uid="uid://baqddctapf0ah" path="res://scripts/enemies/enemy_stats.gd" id="5_script"]
+
+[resource]
+script = ExtResource("5_script")
+id = &"flame_golem"
+display_name = "Flame Golem"
+tier = 4
+scene = ExtResource("1_scene")
+sprite_frames = ExtResource("2_frames")
+icon = ExtResource("3_icon")
+max_health = 350
+speed = 35.0
+attack_damage = 10
+attack_hit_frame = 4
+coin_value = 200
+min_wave = 20
+spawn_weight = 0.0
+immune_effects = Array[StringName]([&"burn"])
+body_size = Vector2(20, 29)
+sprite_offset = Vector2(0, -7)
+health_bar_offset_y = -33.0

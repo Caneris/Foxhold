@@ -1,11 +1,22 @@
-[gd_scene load_steps=3 format=3 uid="uid://bx271cpci77bt"]
+[gd_scene format=3 uid="uid://bx271cpci77bt"]
 
 [ext_resource type="Script" uid="uid://c43woldio2e5x" path="res://scripts/enemy_spawner.gd" id="1_ks1gq"]
-[ext_resource type="PackedScene" uid="uid://d2e5vfsjvbujp" path="res://scenes/enemy_placeholder.tscn" id="2_devoi"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_stats.gd" id="2_stats"]
+[ext_resource type="Resource" path="res://Resources/enemies/goblin.tres" id="e_goblin"]
+[ext_resource type="Resource" path="res://Resources/enemies/orc.tres" id="e_orc"]
+[ext_resource type="Resource" path="res://Resources/enemies/wolf_rider.tres" id="e_wolf_rider"]
+[ext_resource type="Resource" path="res://Resources/enemies/goblin_thief.tres" id="e_goblin_thief"]
+[ext_resource type="Resource" path="res://Resources/enemies/orc_warrior.tres" id="e_orc_warrior"]
+[ext_resource type="Resource" path="res://Resources/enemies/axe_thrower.tres" id="e_axe_thrower"]
+[ext_resource type="Resource" path="res://Resources/enemies/berserker.tres" id="e_berserker"]
+[ext_resource type="Resource" path="res://Resources/enemies/warg_rider.tres" id="e_warg_rider"]
+[ext_resource type="Resource" path="res://Resources/enemies/veteran.tres" id="e_veteran"]
+[ext_resource type="Resource" path="res://Resources/enemies/war_chief.tres" id="e_war_chief"]
 
 [node name="EnemySpawner" type="Node2D"]
 script = ExtResource("1_ks1gq")
-enemy_scene = ExtResource("2_devoi")
+enemy_pool = Array[ExtResource("2_stats")]([ExtResource("e_goblin"), ExtResource("e_orc"), ExtResource("e_wolf_rider"), ExtResource("e_goblin_thief"), ExtResource("e_orc_warrior"), ExtResource("e_axe_thrower"), ExtResource("e_berserker"), ExtResource("e_warg_rider"), ExtResource("e_veteran")])
+boss_pool = Array[ExtResource("2_stats")]([ExtResource("e_war_chief")])
 spawn_interval_min = 0.6
 spawn_interval_max = 1.4
 spawn_points_path = Array[NodePath]([NodePath(""), NodePath("")])

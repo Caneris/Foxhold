@@ -32,6 +32,11 @@ var is_searching: bool = false
 var facing: float = 1.0
 ## Max vertical offset at which an enemy still counts as "in attack range"
 @export var vertical_attack_tolerance: float = 24.0
+## Once in range, the target stays in range until it is this much further
+## away than attack_range (no run/idle flicker at the range edge)
+@export var attack_range_hysteresis: float = 8.0
+# The current target was in attack range last frame
+var _in_attack_range: bool = false
 
 @export_group("Sword")
 @export var attack_style: AttackStyle = AttackStyle.SWING
@@ -74,7 +79,7 @@ func _on_foxling_ready() -> void:
 	# Set up sight raycast
 	sight.collide_with_areas = false
 	sight.collide_with_bodies = true
-	# Detect enemies the knight is standing in/on (foxlings and slimes don't
+	# Detect enemies the knight is standing in/on (foxlings and enemies don't
 	# collide, so they overlap); without this the ray ignores them
 	sight.hit_from_inside = true
 
@@ -130,13 +135,17 @@ func _state_chasing(delta: float) -> void:
 	# Range is measured horizontally: enemy origins sit at a different height
 	# than the knight's, so the 2D distance could stay above attack_range even
 	# when standing right on the enemy (knight stuck, never attacking).
-	var in_range: bool = absf(to_enemy.x) <= attack_range and absf(to_enemy.y) <= vertical_attack_tolerance
+	var reach := attack_range + (attack_range_hysteresis if _in_attack_range else 0.0)
+	var in_range: bool = absf(to_enemy.x) <= reach and absf(to_enemy.y) <= vertical_attack_tolerance
+	_in_attack_range = in_range
 	
-	# Chase until at attack range
+	# Chase until at attack range, then walk along with a moving target
+	# (stopping dead would let it walk out of range and restart the chase
+	# every few frames)
 	if not in_range:
 		velocity.x = facing * speed
 	else:
-		velocity.x = 0  # Stop at attack distance
+		velocity.x = clampf(current_target.velocity.x, -speed, speed)
 	
 	# Attack if in range and cooldown ready (SPIN damages on contact instead)
 	if in_range and attack_timer <= 0 and attack_style != AttackStyle.SPIN and not _is_attacking:
@@ -188,6 +197,7 @@ func _check_for_enemies(check_direction: float) -> void:
 	if collider is BaseEnemy and collider.is_in_group("enemy") and not collider.is_dead:
 		current_target = collider
 		current_state = State.CHASING
+		_in_attack_range = false
 		is_searching = false
 
 
@@ -295,14 +305,12 @@ func _poll_hits() -> void:
 		_try_hit(area)
 
 
-## Damages slimes through their body and birds through their area. The slimes'
-## click areas are ignored, so a slime is never hit twice by one swing.
+## Damages enemies through their body. Click areas are ignored, so an enemy
+## is never hit twice by one swing.
 func _try_hit(node: Node2D) -> void:
 	if not _hitbox_active or not is_instance_valid(node):
 		return
-	var is_ground_enemy := node is BaseEnemy and node.is_in_group("enemy")
-	var is_bird := node is BirdEnemy
-	if not (is_ground_enemy or is_bird) or node.is_dead:
+	if not (node is BaseEnemy and node.is_in_group("enemy")) or node.is_dead:
 		return
 
 	var id := node.get_instance_id()
@@ -317,7 +325,7 @@ func _try_hit(node: Node2D) -> void:
 
 	node.take_damage(get_damage(), &"knight")
 	# Apply slow if enemy supports it
-	if is_ground_enemy and node.has_method("apply_slow"):
+	if node.has_method("apply_slow"):
 		node.apply_slow(enemy_slow_amount, 2.0)
 
 

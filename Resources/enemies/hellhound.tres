@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://bl830evfn366v"]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/ground_enemy.tscn" id="1_scene"]
+[ext_resource type="SpriteFrames" uid="uid://bo8u2klnwcg4s" path="res://assets/enemies/hellhound/hellhound_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/enemies/hellhound/hellhound_icon.tres" id="3_icon"]
+[ext_resource type="Script" uid="uid://baqddctapf0ah" path="res://scripts/enemies/enemy_stats.gd" id="5_script"]
+
+[resource]
+script = ExtResource("5_script")
+id = &"hellhound"
+display_name = "Hellhound"
+tier = 2
+scene = ExtResource("1_scene")
+sprite_frames = ExtResource("2_frames")
+icon = ExtResource("3_icon")
+max_health = 12
+speed = 160.0
+attack_hit_frame = 4
+coin_value = 10
+min_wave = 3
+spawn_weight = 4.0
+group_size = 3
+body_size = Vector2(22, 18)
+sprite_offset = Vector2(0, -7)
+health_bar_offset_y = -22.0

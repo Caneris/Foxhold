@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/ranged_enemy.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://dit852ngrx8tm" path="res://scenes/coin.tscn" id="2_coin"]
+[ext_resource type="Theme" uid="uid://cw87r27yjpo8y" path="res://Resources/world_theme.tres" id="3_theme"]
+[ext_resource type="Script" path="res://scripts/status_effects.gd" id="4_status"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(12, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_click"]
+size = Vector2(18, 20)
+
+[node name="RangedEnemy" type="CharacterBody2D" groups=["enemy"]]
+collision_layer = 4
+collision_mask = 35
+script = ExtResource("1_script")
+drop_items = Array[PackedScene]([ExtResource("2_coin")])
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Sight" type="RayCast2D" parent="."]
+position = Vector2(0, -7)
+target_position = Vector2(6, 0)
+collision_mask = 34
+hit_from_inside = true
+collide_with_areas = true
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visual"]
+unique_name_in_owner = true
+texture_filter = 1
+position = Vector2(0, -15)
+
+[node name="ClickArea" type="Area2D" parent="Visual"]
+unique_name_in_owner = true
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Visual/ClickArea"]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_click")
+debug_color = Color(0.614852, 0.115266, 0.449245, 0.42)
+
+[node name="Control" type="Control" parent="Visual"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -8.0
+offset_top = -20.0
+offset_right = 8.0
+offset_bottom = -18.0
+mouse_filter = 2
+
+[node name="HealthBar" type="ProgressBar" parent="Visual/Control"]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 0
+offset_right = 16.0
+offset_bottom = 2.0
+mouse_filter = 2
+theme = ExtResource("3_theme")
+theme_type_variation = &"EnemyHealthBar"
+max_value = 10.0
+step = 0.0
+value = 10.0
+show_percentage = false
+
+[node name="Muzzle" type="Marker2D" parent="Visual"]
+unique_name_in_owner = true
+position = Vector2(9, -8)
+
+[node name="StatusEffects" type="Node" parent="."]
+script = ExtResource("4_status")

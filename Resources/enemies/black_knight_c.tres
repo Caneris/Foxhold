@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://daetgnh33wtf3"]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/ground_enemy.tscn" id="1_scene"]
+[ext_resource type="SpriteFrames" uid="uid://ctqdm4ow72fd8" path="res://assets/enemies/black_knight_c/black_knight_c_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/enemies/black_knight_c/black_knight_c_icon.tres" id="3_icon"]
+[ext_resource type="Script" uid="uid://baqddctapf0ah" path="res://scripts/enemies/enemy_stats.gd" id="5_script"]
+
+[resource]
+script = ExtResource("5_script")
+id = &"black_knight_c"
+display_name = "Black Knight Lord"
+tier = 3
+scene = ExtResource("1_scene")
+sprite_frames = ExtResource("2_frames")
+icon = ExtResource("3_icon")
+max_health = 160
+speed = 45.0
+attack_damage = 6
+attack_hit_frame = 5
+coin_value = 60
+min_wave = 16
+spawn_weight = 0.0
+block_every_n_clicks = 2
+body_size = Vector2(19, 29)
+sprite_offset = Vector2(0, -6)
+health_bar_offset_y = -33.0

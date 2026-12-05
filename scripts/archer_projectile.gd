@@ -1,7 +1,7 @@
 extends Area2D
 class_name ArcherProjectile
 ## Arrow shot by ArcherFoxling. Flies along a ballistic arc and always points in
-## its flight direction. Damages birds (areas) and ground enemies (bodies) once.
+## its flight direction. Damages one enemy (through its body) once.
 ## Misses stick in the floor for a moment, then fade out.
 ## The Wall layer is intentionally not in the collision mask: arrows fly over walls.
 
@@ -21,7 +21,6 @@ var is_stuck: bool = false
 
 
 func _ready() -> void:
-	area_entered.connect(_on_area_entered)
 	body_entered.connect(_on_body_entered)
 	get_tree().create_timer(lifetime, false).timeout.connect(_on_lifetime_timeout)
 	if not velocity.is_zero_approx():
@@ -34,17 +33,6 @@ func _physics_process(delta: float) -> void:
 	velocity.y += fall_gravity * delta
 	position += velocity * delta
 	rotation = velocity.angle()
-
-
-func _on_area_entered(area: Area2D) -> void:
-	if has_hit:
-		return
-	# Enemy layer also contains the slimes' click areas: only birds count here,
-	# slimes are hit through their body (no double hits)
-	if area is BirdEnemy and not area.is_dead:
-		has_hit = true
-		area.take_damage(damage, &"archer")
-		queue_free()
 
 
 func _on_body_entered(body: Node2D) -> void:

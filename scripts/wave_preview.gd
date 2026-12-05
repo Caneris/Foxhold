@@ -3,8 +3,10 @@ class_name WavePreview
 ## Build phase panel: shows roughly what the next wave brings and holds the
 ## "Start wave" button.
 ##
-## The exact size of the wave is shown, but per enemy type only 1-3 symbols
-## (depending on the type's share of the wave) and the side(s) it comes from.
+## The exact size of the wave is shown, but only one row per tier (simple,
+## strong, elite, boss: EnemyStats.PreviewTier), each with 1-3 symbols
+## (depending on the tier's share of the wave) and the side(s) it comes from.
+## Elite and boss rows always show one highlighted symbol.
 ## The thresholds are never explained to the player, who should get a feeling
 ## for them over time. So they must stay the same during a run: only change
 ## them here, for balancing.
@@ -15,12 +17,28 @@ signal start_wave_pressed
 const SHARE_FOR_TWO_SYMBOLS: float = 0.2
 ## Share of the wave above which a type gets 3 symbols (exclusive)
 const SHARE_FOR_THREE_SYMBOLS: float = 0.5
-## Order of the rows (types missing in the wave are not shown)
-const TYPE_ORDER: Array[String] = ["slime", "bird"]
+## Label colours of highlighted rows (palette red / yellow)
+const BOSS_COLOR := Color("b13e53")
+const ELITE_COLOR := Color("ffcd75")
+const LABEL_OUTLINE_COLOR := Color("333c57")
+## Row order
+const TIER_ORDER: Array[EnemyStats.PreviewTier] = [
+	EnemyStats.PreviewTier.SIMPLE,
+	EnemyStats.PreviewTier.STRONG,
+	EnemyStats.PreviewTier.ELITE,
+	EnemyStats.PreviewTier.BOSS,
+]
 
-## Icon per enemy type ("slime", "bird", ... as in EnemySpawner)
-@export var type_icons: Dictionary = {}
+@export_group("Icons")
+@export var simple_icon: Texture2D
+@export var strong_icon: Texture2D
+@export var elite_icon: Texture2D
+@export var boss_icon: Texture2D
+@export_group("")
+
 @export var icon_size: float = 48.0
+## Border of the boss symbol in px
+@export var boss_border_width: int = 4
 @export var arrow_font_size: int = 40
 ## Seconds the panel takes to slide in from above / out to the top
 @export var slide_duration: float = 0.35
@@ -51,7 +69,8 @@ static func get_symbol_count(share: float) -> int:
 	return 1
 
 
-## summary: EnemySpawner.get_wave_plan_summary() of the coming wave
+## summary: EnemySpawner.get_wave_tier_summary() of the coming wave
+## { PreviewTier: { "count", "left", "right" } }
 func show_preview(wave_number: int, summary: Dictionary, total_enemies: int) -> void:
 	title_label.text = "WAVE %d - %d %s" % [wave_number, total_enemies, "ENEMY" if total_enemies == 1 else "ENEMIES"]
 
@@ -60,18 +79,32 @@ func show_preview(wave_number: int, summary: Dictionary, total_enemies: int) -> 
 		rows.remove_child(child)
 		child.queue_free()
 
-	for type in TYPE_ORDER:
-		if not summary.has(type) or total_enemies <= 0:
+	for tier in TIER_ORDER:
+		if not summary.has(tier) or total_enemies <= 0:
 			continue
-		var info: Dictionary = summary[type]
-		var share: float = float(info["count"]) / float(total_enemies)
-		var symbols := get_symbol_count(share)
+		var info: Dictionary = summary[tier]
+		var symbols := get_symbol_count(float(info["count"]) / float(total_enemies))
+		# at most one elite / boss per wave: always exactly one symbol
+		if tier == EnemyStats.PreviewTier.ELITE or tier == EnemyStats.PreviewTier.BOSS:
+			symbols = 1
 		if symbols > 0:
-			rows.add_child(_create_row(type, symbols, info["left"], info["right"]))
+			rows.add_child(_create_row(tier, symbols, info["left"], info["right"]))
 	# shrink back if the last wave had more rows (a Control never shrinks
 	# itself). Only the height: the width stays centred as set in the scene.
 	(func(): size.y = 0.0).call_deferred()
 	slide_in()
+
+
+func get_tier_icon(tier: EnemyStats.PreviewTier) -> Texture2D:
+	match tier:
+		EnemyStats.PreviewTier.SIMPLE:
+			return simple_icon
+		EnemyStats.PreviewTier.STRONG:
+			return strong_icon
+		EnemyStats.PreviewTier.ELITE:
+			return elite_icon
+		_:
+			return boss_icon
 
 
 ## Slides the panel down into view (from above the screen if it was hidden
@@ -126,31 +159,69 @@ func set_start_button_text(text: String) -> void:
 	start_wave_button.text = text
 
 
-## One row: [<] icon icon icon [>], arrows only for the sides the type comes
+## One row: [<] icon icon icon [>], arrows only for the sides the tier comes
 ## from (unused arrows stay as invisible placeholders so the rows line up).
-func _create_row(type: String, symbols: int, from_left: bool, from_right: bool) -> HBoxContainer:
+## Elite and boss get a label, the boss symbol a red frame.
+func _create_row(tier: EnemyStats.PreviewTier, symbols: int, from_left: bool, from_right: bool) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 8)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	row.add_child(_create_arrow("<", from_left))
+
 	var icon_box := HBoxContainer.new()
 	icon_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	icon_box.custom_minimum_size.x = icon_size * 3 + 8
 	icon_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var is_boss := tier == EnemyStats.PreviewTier.BOSS
+	if is_boss or tier == EnemyStats.PreviewTier.ELITE:
+		icon_box.add_child(_create_tier_label("BOSS" if is_boss else "ELITE", BOSS_COLOR if is_boss else ELITE_COLOR))
 	for i in symbols:
-		var icon := TextureRect.new()
-		icon.texture = type_icons.get(type)
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2(icon_size, icon_size)
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon_box.add_child(icon)
+		var icon := _create_icon(get_tier_icon(tier), icon_size)
+		icon_box.add_child(_frame(icon, BOSS_COLOR) if is_boss else icon)
 	row.add_child(icon_box)
 	row.add_child(_create_arrow(">", from_right))
 	return row
+
+
+func _create_icon(texture: Texture2D, edge: float) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.texture = texture
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(edge, edge)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return icon
+
+
+## Wraps a control in a coloured frame
+func _frame(content: Control, color: Color) -> PanelContainer:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0, 0, 0, 0)
+	style.border_color = color
+	style.set_border_width_all(boss_border_width)
+	style.set_content_margin_all(boss_border_width)
+	panel.add_theme_stylebox_override("panel", style)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(content)
+	return panel
+
+
+func _create_tier_label(text: String, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", roundi(arrow_font_size * 0.6))
+	label.add_theme_color_override("font_color", color)
+	# dark outline: the palette red is hard to read on the wooden panel
+	label.add_theme_color_override("font_outline_color", LABEL_OUTLINE_COLOR)
+	label.add_theme_constant_override("outline_size", 10)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
 
 
 func _create_arrow(text: String, used: bool) -> Label:

@@ -1,6 +1,6 @@
 """
 Draws a red arrow at the edge of the screen for every enemy (groups "enemy"
-and "birds") that is outside the camera view, e.g. while zoomed in. The arrow
+) that is outside the camera view, e.g. while zoomed in. The arrow
 slides along the edge with the enemy and points towards it.
 
 Lives in the high-res UI_Layer; main assigns the SubViewport references.
@@ -41,20 +41,15 @@ func _process(_delta: float) -> void:
 	var arrow_area := view_rect.grow(-edge_margin)
 
 	var canvas_transform := sub_viewport.get_canvas_transform()
-	var seen: Dictionary = {}
-	for group in ["enemy", "birds"]:
-		for enemy in get_tree().get_nodes_in_group(group):
-			if seen.has(enemy) or not is_instance_valid(enemy) or enemy.get("is_dead"):
-				continue
-			seen[enemy] = true
-			if not (enemy is Node2D):
-				continue
-			var enemy_ui_pos: Vector2 = container_rect.position + (canvas_transform * enemy.global_position) * world_to_ui_scale
-			if view_rect.has_point(enemy_ui_pos):
-				continue
-			var tip := enemy_ui_pos.clamp(arrow_area.position, arrow_area.end)
-			var direction := (enemy_ui_pos - tip).normalized()
-			_arrows.append({"tip": tip - global_position, "direction": direction})
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if not is_instance_valid(enemy) or enemy.get("is_dead") or not (enemy is Node2D):
+			continue
+		var enemy_ui_pos: Vector2 = container_rect.position + (canvas_transform * enemy.global_position) * world_to_ui_scale
+		if view_rect.has_point(enemy_ui_pos):
+			continue
+		var tip := enemy_ui_pos.clamp(arrow_area.position, arrow_area.end)
+		var direction := (enemy_ui_pos - tip).normalized()
+		_arrows.append({"tip": tip - global_position, "direction": direction})
 
 	queue_redraw()
 

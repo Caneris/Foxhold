@@ -8,7 +8,7 @@ Tower defense with real-time strategy and resource management elements.
 
 ## Overview
 
-Protect your central Heart structure from waves of invading slime enemies. Build houses to spawn foxling defenders, construct walls for protection, and manage your gold economy to survive increasingly difficult waves.
+Protect your central Heart structure from waves of invading orcs. Build houses to spawn foxling defenders, construct walls for protection, and manage your gold economy to survive increasingly difficult waves.
 
 ## Core Mechanics
 
@@ -33,7 +33,7 @@ Units spawned from houses that defend your base:
 
 ### Enemies
 
-Slime creatures that spawn in waves and march toward the Heart. They attack walls and the Heart directly. Defeating enemies drops gold coins.
+Orcs spawn in waves and march toward the Heart, attacking walls and the Heart on the way. Goblins and Orcs come first, Wolf Riders in pairs; later the Goblin Thief steals gold at the Heart (and drops it again when killed), the Orc Warrior blocks every 3rd click and the Axe Thrower throws axes from range. From wave 8 one elite per wave is possible: the Berserker enrages below half health, the Warg Rider is fast, the Veteran lands a heavy blow every 3rd attack. Every 10th wave brings the War Chief, whose war cry speeds up and strengthens the orcs around him. Defeating enemies drops gold coins.
 
 ### Economy
 
@@ -101,3 +101,17 @@ foxhold/
 ## Development Status
 
 Work in progress. Core gameplay loop is functional with building placement, foxling AI, enemy pathfinding, and economic mechanics implemented.
+
+## Adding a New Enemy
+
+Every enemy is data: an `EnemyStats` resource (`scripts/enemies/enemy_stats.gd`) plus a `SpriteFrames`. No new script is needed.
+
+1. **Art**: the enemy art comes from the purchased MiniFolks orc pack by LYASeeK (`.aseprite` files on the Sweetie 16 palette in the gitignored `art/orcs/`, 32×32 cells). Pack files may not be redistributed, so everything exported lands in the gitignored `assets/enemies/<id>/`. Never commit it. (`tools/aseprite/index_all_orcs.sh` can map RGB sources to the Sweetie 16 palette.)
+2. **Export** the sheet + JSON: add the file to `tools/export_enemies.sh` and run it (needs the Aseprite CLI). The `.aseprite` sources are never changed.
+3. **SpriteFrames + icon**: add the id to `ENEMIES` in `scripts/editor/build_enemy_frames.gd` (tag overrides if a tag needs another animation name, e.g. the Axe Thrower's `attack2` → `throw`) and run
+   `godot --headless --path . -s res://scripts/editor/build_enemy_frames.gd`
+   (open the editor once before, so the new PNG is imported). The cell size is read from the JSON. It writes `<id>_frames.tres` (animations `idle`, `walk`, `jump`, `attack`, `attack2`, `throw`, `block`, `rage`, `warcry`, `hurt` (not played: hits only flash), `death`, as far as the sheet has them) and `<id>_icon.tres`.
+4. **Stats**: create `Resources/enemies/<id>.tres` (New Resource → EnemyStats, or copy an existing one). Set `scene` to `scenes/enemies/ground_enemy.tscn` or `ranged_enemy.tscn` (with `ranged_range`, `ranged_range_spread`, `ranged_animation`, `muzzle_offset` and `projectile_scene`, e.g. `axe_projectile.tscn`), the frames, the icon, the values, `attack_hit_frame` / `attack2_hit_frame` (frame that deals the damage) and the body box (`body_size`: the enemy's origin is its feet, the box stands on it; check with Debug → Visible Collision Shapes). `sprite_offset.y` puts the lowest foot row on the ground: for a 32 px cell with feet in row 30 it is -15. Abilities are fields too: `block_every_n_clicks`, `heavy_attack_every`, `heart_attack_animation` + `steal_gold_per_hit` (thief), `rage_*`, `warcry_*`.
+5. **Spawn**: add the resource to `enemy_pool` (or `boss_pool` for bosses) of `scenes/enemy_spawner.tscn`. The wave preview groups enemies by tier (simple = BASIC, strong = MEDIUM, elite, boss); its icons are cut from idle frames by the build script into `assets/ui/tier_icons/`. `min_wave`, `spawn_weight` and `group_size` control when and how often it comes.
+
+Debug mode: `E` spawns the next enemy type on the left, `Shift+E` on the right.

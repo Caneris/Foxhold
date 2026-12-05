@@ -138,7 +138,7 @@ func heal(amount: int, source: StringName = &"worker") -> void:
 	tween.tween_property(animated_sprite, "modulate", Color(1, 1, 1, 1), 0.1)
 
 
-## attacker: the enemy that hit (null for e.g. bird poop)
+## attacker: the enemy that hit, the projectile of a ranged enemy, or null
 func take_damage(damage: float, attacker: Node = null) -> void:
 	# debug mode: the heart never drops below 1 health
 	var min_health := 1.0 if GameManager.is_game_over_disabled() else 0.0

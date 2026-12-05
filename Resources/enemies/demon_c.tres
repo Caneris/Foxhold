@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://b2qf1idycihnn"]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/ground_enemy.tscn" id="1_scene"]
+[ext_resource type="SpriteFrames" uid="uid://d3x6k63m0k5t7" path="res://assets/enemies/demon_c/demon_c_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/enemies/demon_c/demon_c_icon.tres" id="3_icon"]
+[ext_resource type="Script" uid="uid://baqddctapf0ah" path="res://scripts/enemies/enemy_stats.gd" id="5_script"]
+
+[resource]
+script = ExtResource("5_script")
+id = &"demon_c"
+display_name = "Brute Demon"
+tier = 1
+scene = ExtResource("1_scene")
+sprite_frames = ExtResource("2_frames")
+icon = ExtResource("3_icon")
+max_health = 32
+speed = 75.0
+attack_damage = 2
+coin_value = 12
+min_wave = 4
+spawn_weight = 5.0
+body_size = Vector2(14, 26)
+sprite_offset = Vector2(0, -5)
+health_bar_offset_y = -30.0

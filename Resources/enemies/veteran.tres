@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/ground_enemy.tscn" id="1_scene"]
+[ext_resource type="SpriteFrames" path="res://assets/enemies/veteran/veteran_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/enemies/veteran/veteran_icon.tres" id="3_icon"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_stats.gd" id="5_script"]
+
+[resource]
+script = ExtResource("5_script")
+id = &"veteran"
+display_name = "Veteran"
+tier = 2
+scene = ExtResource("1_scene")
+sprite_frames = ExtResource("2_frames")
+icon = ExtResource("3_icon")
+max_health = 120
+speed = 55.0
+attack_damage = 4
+attack_hit_frame = 3
+coin_value = 45
+min_wave = 12
+spawn_weight = 0.0
+heavy_attack_every = 3
+body_size = Vector2(13, 18)
+sprite_offset = Vector2(0, -15)
+health_bar_offset_y = -22.0
+scale = 2.0

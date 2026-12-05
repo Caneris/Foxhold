@@ -2,7 +2,8 @@ extends UpgradeEffect
 ## Thorn Heart: an enemy that hits the heart loses MAX_HEALTH_FRACTION_PER_STACK
 ## of its max health per stack (source &"thorns"). A share instead of a fixed
 ## value, so the card keeps up with the enemy health growing every wave.
-## Poop has no attacker and is ignored.
+## Only melee attackers are hit: ranged projectiles pass themselves as the
+## attacker (no take_damage), so they never trigger it.
 
 const MAX_HEALTH_FRACTION_PER_STACK: float = 0.25
 const NUMBER_COLOR := Color(0.6, 1.0, 0.45)
