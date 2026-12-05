@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dy4dyp3sytag5" path="res://scripts/house.gd" id="1_d7po0"]
 [ext_resource type="Texture2D" uid="uid://cgf40hhvuxc2a" path="res://assets/foxling_house-Sheet.png" id="2_qtlar"]
-[ext_resource type="Texture2D" path="res://assets/baumhaus_stufe2_bearbeitung-Sheet.png" id="5_stufe2"]
+[ext_resource type="Texture2D" path="res://assets/foxling_house_lvl2-Sheet.png" id="5_stufe2"]
 [ext_resource type="Shader" uid="uid://bffojwotabgha" path="res://shaders/outline.gdshader" id="2_rk7hg"]
 [ext_resource type="Theme" path="res://Resources/world_theme.tres" id="3_worldtheme"]
 [ext_resource type="Texture2D" path="res://assets/UiSprites/fox_head_icon.png" id="4_foxicon"]

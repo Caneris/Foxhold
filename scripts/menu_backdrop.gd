@@ -10,7 +10,7 @@ const VILLAGE_MAX_X: float = 855.0
 
 const HEART_TEX: Texture2D = preload("res://assets/heart-Sheet.png")
 const HOUSE_SMALL_TEX: Texture2D = preload("res://assets/foxling_house-Sheet.png")
-const HOUSE_LARGE_TEX: Texture2D = preload("res://assets/baumhaus_stufe2_bearbeitung-Sheet.png")
+const HOUSE_LARGE_TEX: Texture2D = preload("res://assets/foxling_house_lvl2-Sheet.png")
 const WALL_TEX: Texture2D = preload("res://assets/Wall.png")
 
 const KNIGHT_FRAMES: SpriteFrames = preload("res://assets/foxlings/foxling_knight_frames.tres")
