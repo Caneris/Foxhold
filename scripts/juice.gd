@@ -247,9 +247,28 @@ func _play_scale(target: Node2D, start: Vector2, keys: Array, times: Array,
 
 
 ## White hit flash through the "flash" uniform of shaders/outline.gdshader.
-@warning_ignore("unused_parameter")
-func flash(target: CanvasItem, strength: float = 1.0, duration: float = 0.1) -> void:
-	pass # step 4
+## target needs its own ShaderMaterial with that shader (never shared, or every
+## node using it flashes). duration < 0 = flash_duration. A flash arriving while
+## the previous one is still above flash_busy_threshold is shorter and weaker.
+func flash(target: CanvasItem, strength: float = 1.0, duration: float = -1.0) -> void:
+	if not _is_on(flash_enabled) or not is_instance_valid(target):
+		return
+	var mat := target.material as ShaderMaterial
+	if mat == null:
+		return
+	if duration < 0.0:
+		duration = flash_duration
+	if target.has_meta(&"juice_flash_tween"):
+		(target.get_meta(&"juice_flash_tween") as Tween).kill()
+	var current: Variant = mat.get_shader_parameter(&"flash")
+	if current != null and float(current) > flash_busy_threshold:
+		strength = minf(strength, flash_busy_strength)
+		duration = flash_busy_duration
+	mat.set_shader_parameter(&"flash", strength) # visible this frame, not the next
+	var tween := target.create_tween()
+	tween.tween_method(func(value: float) -> void: mat.set_shader_parameter(&"flash", value),
+			strength, 0.0, duration)
+	target.set_meta(&"juice_flash_tween", tween)
 
 
 ## Adds trauma (0..1) to the camera shake (camera.gd, group "camera").

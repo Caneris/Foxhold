@@ -144,10 +144,7 @@ func take_damage(damage: float, attacker: Node = null) -> void:
 	var min_health := 1.0 if GameManager.is_game_over_disabled() else 0.0
 	health_bar.value = max(health_bar.value - damage, min_health)
 	health_bar.flash()
-	var tween := create_tween()
-	# set parallel to true to run both tweens at the same time
-	tween.tween_property(animated_sprite, "modulate", Color(3.0, 3.0, 3.0, 1), 0.1)
-	tween.tween_property(animated_sprite, "modulate", Color(1, 1, 1, 1), 0.1)
+	Juice.flash(animated_sprite)
 	GameEvents.heart_damaged.emit(damage, attacker)
 
 	if health_bar.value <= 0 and not is_destroyed:

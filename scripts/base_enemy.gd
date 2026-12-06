@@ -5,6 +5,8 @@ class_name BaseEnemy
 ## The origin is the feet point: the body box stands on it.
 
 const DAMAGE_NUMBER_SCRIPT := preload("res://scripts/damage_number.gd")
+## Gives the sprite the hit flash (Juice.flash), outline off
+const OUTLINE_SHADER := preload("res://shaders/outline.gdshader")
 
 # Movement
 @export var speed: float = 80.0
@@ -84,6 +86,7 @@ func _ready() -> void:
 	game_world = main_scene.get_node("%GameWorld") as Node2D
 
 	_apply_stats()
+	_setup_flash_material()
 	_setup_health()
 	_setup_click_area()
 	if status:
@@ -133,6 +136,14 @@ func _apply_stats() -> void:
 	bar_holder.size = Vector2(bar_width, HEALTH_BAR_HEIGHT)
 	health_bar.position = Vector2.ZERO
 	health_bar.size = Vector2(bar_width, HEALTH_BAR_HEIGHT)
+
+
+## Own material per enemy: a shared one would flash every enemy at once
+func _setup_flash_material() -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = OUTLINE_SHADER
+	mat.set_shader_parameter(&"thickness", 0.0)
+	animated_sprite.material = mat
 
 
 ## Override in child classes for additional setup
@@ -222,6 +233,7 @@ func take_damage(amount: float, source: StringName = &"other") -> void:
 		return
 	health_bar.value = max(health_bar.value - amount, 0)
 	_last_hit_source = source
+	Juice.flash(animated_sprite) # every hit and source, the killing one too
 	# squash Visual (feet origin), never animated_sprite: that one carries stats.scale
 	if visual and (source == &"click" or Juice.squash_on_foxling_hits):
 		Juice.squash(visual, Juice.squash_enemy_amount, Juice.squash_enemy_duration)

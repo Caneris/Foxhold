@@ -20,8 +20,6 @@ const BUSY_ANIMATIONS: Array[StringName] = [&"rage", &"warcry"]
 ## the block pose would slide it over the floor), faster than in the sheet
 const REACTION_ANIMATIONS: Array[StringName] = [&"block"]
 const REACTION_SPEED: float = 2.0
-## Every hit flashes the sprite (the enemy keeps walking)
-const HIT_FLASH := Color(1.8, 1.8, 1.8, 1.0)
 ## One-shot animations that a base animation (walk, idle) never cuts off
 const ONE_SHOT_ANIMATIONS: Array[StringName] = [&"attack", &"attack2", &"throw", &"block", &"rage", &"warcry"]
 ## A heavy attack without its own "attack2" plays "attack" this much slower
@@ -310,8 +308,7 @@ func _on_animation_finished() -> void:
 
 
 func _on_damaged(_amount: float, _source: StringName) -> void:
-	_check_rage()
-	_flash(HIT_FLASH)
+	_check_rage() # the hit flash itself comes from BaseEnemy.take_damage (Juice.flash)
 
 
 func _on_blocked() -> void:

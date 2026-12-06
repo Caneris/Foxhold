@@ -22,7 +22,6 @@ var is_destroyed: bool = false
 
 @onready var animated_sprite: AnimatedSprite2D = $Sprite2D
 @onready var health_bar: StructureHealthBar = %HealthBar
-var damage_tween: Tween  # Add this 
 ## The painted wall is not centred in its 64x64 frame: x of its middle pixel
 ## column, unflipped and flipped. The HP bar (21 px wide) is centred on it.
 const HEALTH_BAR_CENTER_X := -1.0
@@ -150,17 +149,7 @@ func take_damage(amount: int, attacker: Node = null):
 	health_bar.value = max(health_bar.value - amount, 0)
 	GameEvents.wall_damaged.emit(self, amount, attacker)
 	health_bar.flash()
-
-	# Kill any existing tween before creating a new one
-	if damage_tween:
-		damage_tween.kill()
-	
-	# Reset to base color first, then flash
-	animated_sprite.modulate = Color(1, 1, 1, 1)
-	
-	damage_tween = create_tween()
-	damage_tween.tween_property(animated_sprite, "modulate", Color(3.0, 3.0, 3.0, 1), 0.1)
-	damage_tween.tween_property(animated_sprite, "modulate", Color(1, 1, 1, 1), 0.1)
+	Juice.flash(animated_sprite)
 
 	if health_bar.value <= 0:
 		_set_destroyed(true)

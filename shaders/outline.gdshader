@@ -8,6 +8,9 @@ uniform float thickness = 1.0;
 uniform float expand_px = 0.0;
 uniform vec2 frame_size = vec2(0.0);
 uniform bool flip_h = false;
+// Hit flash (Juice.flash): mixes the sprite pixels, not the outline, towards flash_color.
+uniform float flash : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 flash_color : source_color = vec4(1.0);
 
 varying vec2 v_uv_min;
 varying vec2 v_uv_max;
@@ -66,4 +69,5 @@ float check(sampler2D tex, vec2 from, vec2 size) {
 void fragment() {
 	vec4 base = expand_px > 0.0 ? sample_frame(TEXTURE, UV) * v_modulate : COLOR;
 	COLOR = mix( base, clr, check(TEXTURE, UV, TEXTURE_PIXEL_SIZE) * (1.0 - gtz(base.a)) );
+	COLOR.rgb = mix(COLOR.rgb, flash_color.rgb, flash * gtz(base.a));
 }
