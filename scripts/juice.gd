@@ -30,6 +30,15 @@ extends Node
 @export var hitstop_enabled: bool = true
 ## Collected coins: pop, rising pitch, heart pulse, "+n" at the heart
 @export var coin_juice_enabled: bool = true
+## Particle bursts (burst()): false = none at all
+@export var particles_enabled: bool = true
+#endregion
+
+#region Particles
+@export_group("Particles")
+## At most this many bursts alive at once; further ones are skipped (sweeps
+## over many coins, many foxling kills).
+@export var max_active_bursts: int = 40
 #endregion
 
 #region Damage numbers (step 2)
@@ -42,11 +51,22 @@ const NUMBER_OUTLINE_SIZE: int = 2
 const NUMBER_OUTLINE_COLOR := Color.BLACK
 
 # Sweetie 16 palette
-const COLOR_YELLOW := Color("#ffcd75")
-const COLOR_ORANGE := Color("#ef7d57")
+const COLOR_DARK := Color("#1a1c2c")
+const COLOR_PURPLE := Color("#5d275d")
 const COLOR_RED := Color("#b13e53")
-const COLOR_WHITE := Color("#f4f4f4")
+const COLOR_ORANGE := Color("#ef7d57")
+const COLOR_YELLOW := Color("#ffcd75")
+const COLOR_LIGHT_GREEN := Color("#a7f070")
+const COLOR_GREEN := Color("#38b764")
+const COLOR_DARK_GREEN := Color("#257179")
+const COLOR_DARK_BLUE := Color("#29366f")
+const COLOR_BLUE := Color("#3b5dc9")
+const COLOR_SKY := Color("#41a6f6")
 const COLOR_LIGHT_BLUE := Color("#73eff7")
+const COLOR_WHITE := Color("#f4f4f4")
+const COLOR_LIGHT_GREY := Color("#94b0c2")
+const COLOR_GREY := Color("#566c86")
+const COLOR_DARK_GREY := Color("#333c57")
 
 ## Total lifetime of a number in seconds.
 @export var number_lifetime: float = 0.6
@@ -176,8 +196,24 @@ var _coin_next_player: int = 0
 var _coin_pitch: float = 1.0
 var _coin_last_msec: int = -100000
 
+## Particle presets for burst(): one CPUParticles2D scene each (tune them in
+## their inspector, scenes/vfx/)
+const BURST_PRESETS: Dictionary[StringName, PackedScene] = {
+	&"click": preload("res://scenes/vfx/click_sparks.tscn"),
+	&"dust": preload("res://scenes/vfx/build_dust.tscn"),
+	&"coin_glitter": preload("res://scenes/vfx/coin_glitter.tscn"),
+	&"death": preload("res://scenes/vfx/death_burst.tscn"),
+	&"card_burst": preload("res://scenes/vfx/card_burst.tscn"),
+}
+# White 1x1 texture for every burst: a particle is then exactly scale_amount px
+var _particle_texture: ImageTexture
+var _active_bursts: Array[CPUParticles2D] = []
+
 
 func _ready() -> void:
+	var image := Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
+	image.fill(Color.WHITE)
+	_particle_texture = ImageTexture.create_from_image(image)
 	# Hitstop must be able to restore the time scale, and the shake to keep
 	# running, regardless of pause state.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -315,6 +351,77 @@ func coin_heart_pulse(heart_sprite: Node2D) -> void:
 	if not _is_on(coin_juice_enabled):
 		return
 	squash(heart_sprite, coin_heart_pulse_amount, coin_heart_pulse_duration)
+
+
+## One-shot particle burst of a preset (BURST_PRESETS) at pos (global, rounded
+## to whole pixels), added to parent and freed when done. Returns the burst, or
+## null when particles are off, the preset is unknown or max_active_bursts are
+## alive (then it is skipped).
+## options (all optional):
+##   amount_mult: float     particle count factor (at least 1 particle)
+##   direction: Vector2     main direction (spread stays the preset's)
+##   spread: float          spread in degrees (overrides the preset)
+##   color_ramp: Gradient   overrides the preset's ramp
+##   z_index: int           overrides the preset's (6 by default, dust 3)
+##   extents: Vector2       rectangle emission with these half extents
+## Pixel size = the preset's scale_amount (1 = 1 px with the 1x1 texture).
+## Inherits the parent's process mode (pauses with the game) and slows down in
+## a hitstop like everything else.
+func burst(preset: StringName, parent: Node, pos: Vector2, options: Dictionary = {}) -> CPUParticles2D:
+	if not _is_on(particles_enabled) or parent == null or not is_instance_valid(parent):
+		return null
+	if _active_bursts.size() >= max_active_bursts:
+		return null
+	var scene: PackedScene = BURST_PRESETS.get(preset)
+	if scene == null:
+		push_warning("Juice.burst: unknown preset %s" % preset)
+		return null
+	var particles := scene.instantiate() as CPUParticles2D
+	particles.texture = _particle_texture
+	# set everything before the emission starts (amount restarts the particles)
+	if options.has(&"amount_mult"):
+		particles.amount = maxi(1, roundi(particles.amount * float(options[&"amount_mult"])))
+	if options.has(&"direction"):
+		var dir: Vector2 = options[&"direction"]
+		if dir != Vector2.ZERO:
+			particles.direction = dir.normalized()
+	if options.has(&"spread"):
+		particles.spread = float(options[&"spread"])
+	if options.has(&"color_ramp"):
+		particles.color_ramp = options[&"color_ramp"]
+	if options.has(&"z_index"):
+		particles.z_index = int(options[&"z_index"])
+	if options.has(&"extents"):
+		particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		particles.emission_rect_extents = options[&"extents"]
+
+	parent.add_child(particles)
+	particles.global_position = pos.round()
+	_active_bursts.append(particles)
+	particles.tree_exiting.connect(func() -> void: _active_bursts.erase(particles))
+	particles.finished.connect(particles.queue_free)
+	# safety net in case finished never comes; dies with the burst
+	var timer := Timer.new()
+	timer.one_shot = true
+	timer.wait_time = particles.lifetime * 2.0 + 0.5
+	timer.timeout.connect(particles.queue_free)
+	particles.add_child(timer)
+	timer.start()
+	particles.restart()
+	return particles
+
+
+## Gradient with hard colour steps (constant interpolation), colours evenly
+## spread, for burst()'s color_ramp option.
+func ramp(colors: Array[Color]) -> Gradient:
+	var gradient := Gradient.new()
+	gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	var offsets := PackedFloat32Array()
+	for i in colors.size():
+		offsets.append(float(i) / colors.size())
+	gradient.offsets = offsets
+	gradient.colors = PackedColorArray(colors)
+	return gradient
 
 
 ## Squash used for buildings (placed, upgraded): squash_building_amount and
