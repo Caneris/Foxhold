@@ -197,6 +197,11 @@ var _wave_ending: bool = false
 var _wave_end_flying: bool = false
 # seconds left of wave_end_reveal_delay once every coin is in (< 0 = not yet)
 var _wave_end_reveal_left: float = -1.0
+# "+n" labels at the heart, shown one after another (Juice.coin_label_*):
+# coins arrived but not shown yet, texts waiting (summary), time to the next
+var _heart_coins_pending: int = 0
+var _heart_text_queue: Array[String] = []
+var _heart_text_cooldown: float = 0.0
 var _auto_click_timer: float = 0.0
 # the "no charge" feedback was shown during this hold (only once per hold)
 var _charge_denied_this_hold: bool = false
@@ -327,7 +332,8 @@ func _ready() -> void:
 	Telemetry.start_run(self)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_process_heart_texts(delta)
 	if building_mode and building_preview:
 		_update_building_preview_position()
 		# ensure grid is drawn while in building mode
@@ -392,7 +398,8 @@ func _process_wave_end(delta: float) -> void:
 		GameEvents.wave_completed.emit(enemy_spawner.wave_number)
 		_collect_lying_coins(true)
 	if _wave_end_reveal_left < 0.0:
-		if not _eow_coins.is_empty() or _has_pending_coins():
+		# (and every "+n" label shown)
+		if not _eow_coins.is_empty() or _has_pending_coins() or _has_heart_texts_pending():
 			return
 		# every coin is in: a short pause, then the cards / build phase
 		_wave_end_reveal_left = wave_end_reveal_delay
@@ -669,7 +676,7 @@ func _show_end_of_wave_summary() -> void:
 	var text := "+%d" % _eow_credited
 	if _eow_factor < 1.0:
 		text += " (%d%%)" % roundi(_eow_factor * 100.0)
-	_spawn_heart_text(text, Juice.COLOR_YELLOW, Juice.number_pop_strong)
+	_heart_text_queue.append(text)
 
 
 ## Credits the wave end coins still on their way at once (next wave starts)
@@ -685,18 +692,37 @@ func _on_coin_arrived(coin: RigidBody2D) -> void:
 		return
 	Juice.coin_heart_pulse(heart.animated_sprite)
 	if Juice.coin_heart_number_enabled and Juice.coin_juice_enabled and Juice.enabled:
-		_spawn_heart_text("+" + str(coin.value), Juice.COLOR_YELLOW)
+		_heart_coins_pending += coin.value
 	_coin_entered_heart(coin)
 
 
-## Small text above the heart (collected coins)
+## "+n" labels at the heart one after another: the coins arrived since the
+## last label in one, then waiting texts (wave end summary)
+func _process_heart_texts(delta: float) -> void:
+	_heart_text_cooldown -= delta
+	if _heart_text_cooldown > 0.0 or not _has_heart_texts_pending():
+		return
+	_heart_text_cooldown = Juice.coin_label_interval
+	if _heart_coins_pending > 0:
+		_spawn_heart_text("+%d" % _heart_coins_pending, Juice.COLOR_YELLOW)
+		_heart_coins_pending = 0
+	else:
+		_spawn_heart_text(_heart_text_queue.pop_front(), Juice.COLOR_YELLOW, Juice.number_pop_strong)
+
+
+func _has_heart_texts_pending() -> bool:
+	return _heart_coins_pending > 0 or not _heart_text_queue.is_empty()
+
+
+## Small text above the heart (collected coins), rises like the coin labels
 func _spawn_heart_text(text: String, color: Color, pop_start: float = Juice.number_pop_effect) -> void:
 	var label := Label.new()
 	label.text = text
 	label.z_index = 50
 	game_world.add_child(label)
 	label.position = game_world.to_local(heart.animated_sprite.global_position + COIN_TEXT_OFFSET).round()
-	Juice.pop_number(label, color, pop_start)
+	Juice.pop_number(label, color, pop_start, Juice.NUMBER_FONT_SIZE,
+			Juice.coin_label_rise, Juice.coin_label_lifetime, true)
 
 
 func _enemy_from_click_collider(collider: Object) -> Node2D:

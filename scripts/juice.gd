@@ -138,6 +138,15 @@ const COLOR_LIGHT_BLUE := Color("#73eff7")
 @export var coin_heart_pulse_duration: float = 0.12
 ## Small "+value" at the heart for every coin collected by hand
 @export var coin_heart_number_enabled: bool = true
+## The "+n" labels at the heart come one after another, at most one every
+## coin_label_interval s (coins arriving meanwhile are summed up in the next
+## one), and rise coin_label_rise px in coin_label_lifetime s, so they never
+## pile up unreadably
+## (steady rise: two labels are rise / lifetime * interval px apart, keep that
+## above the font height of 8 px)
+@export var coin_label_interval: float = 0.25
+@export var coin_label_rise: float = 40.0
+@export var coin_label_lifetime: float = 0.9
 ## Little hop up before the flight (anticipation), px and seconds. Keep the
 ## time >= coin_pop_duration: the stretch starts after the pop.
 @export var coin_hop_height: float = 6.0
@@ -187,7 +196,15 @@ func _ready() -> void:
 ## half of the lifetime, then frees it. Call once the label is in the tree, with
 ## its position set to the point the number is centred on (parent-local).
 ## With damage_numbers_enabled off it only rises and fades (no pop, no drift).
-func pop_number(label: Label, color: Color, pop_start: float, font_size: int = NUMBER_FONT_SIZE) -> void:
+## rise / lifetime < 0: number_rise / number_lifetime. steady: rise at a
+## constant speed (labels shown one after another keep their distance;
+## the default eases out, so a later label would catch up with an earlier one).
+func pop_number(label: Label, color: Color, pop_start: float, font_size: int = NUMBER_FONT_SIZE,
+		rise: float = -1.0, lifetime: float = -1.0, steady: bool = false) -> void:
+	if rise < 0.0:
+		rise = number_rise
+	if lifetime < 0.0:
+		lifetime = number_lifetime
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	label.add_theme_font_override("font", NUMBER_FONT)
@@ -202,17 +219,17 @@ func pop_number(label: Label, color: Color, pop_start: float, font_size: int = N
 	var juicy := _is_on(damage_numbers_enabled)
 	var start := label.position
 	var tween := label.create_tween().set_parallel()
-	tween.tween_property(label, "position:y", start.y - roundf(number_rise), number_lifetime) \
-			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "position:y", start.y - roundf(rise), lifetime) \
+			.set_trans(Tween.TRANS_LINEAR if steady else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if juicy:
 		label.scale = Vector2.ONE * pop_start
 		tween.tween_property(label, "scale", Vector2.ONE, number_pop_duration) \
 				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		var drift := randf_range(number_drift_min, number_drift_max) * (1.0 if randf() < 0.5 else -1.0)
-		tween.tween_property(label, "position:x", start.x + roundf(drift), number_lifetime) \
+		tween.tween_property(label, "position:x", start.x + roundf(drift), lifetime) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	var fade_time := number_lifetime / 2.0
-	tween.tween_property(label, "modulate:a", 0.0, fade_time).set_delay(number_lifetime - fade_time) \
+	var fade_time := lifetime / 2.0
+	tween.tween_property(label, "modulate:a", 0.0, fade_time).set_delay(lifetime - fade_time) \
 			.set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(label.queue_free)
 
