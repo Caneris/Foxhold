@@ -17,6 +17,14 @@ signal collected(coin)
 @export var blink_time : float = 2.0
 var _time_left : float = 0.0
 
+## A dropped coin can only be collected once it has touched the floor (no
+## catching it in the air while attacking). Fallback: after this many seconds
+## in the air it counts as landed anyway.
+@export var land_fallback_time : float = 2.0
+var is_landed : bool = false
+var _air_time : float = 0.0
+var _grabbable : bool = true
+
 ## Flying to the heart (collect_to): no physics, no picking, workers ignore it
 var is_flying : bool = false
 var _flight_start := Vector2.ZERO
@@ -35,14 +43,35 @@ func _ready() -> void:
 	input_pickable = false
 	set_grabbable(true)
 	pick_area.input_event.connect(_on_pick_area_input_event)
+	# body_entered (the floor) needs contact reporting
+	contact_monitor = true
+	max_contacts_reported = 1
+	body_entered.connect(_on_body_entered)
 	continuous_cd = RigidBody2D.CCD_MODE_CAST_SHAPE
 	freeze_mode = RigidBody2D.FREEZE_MODE_KINEMATIC
 	_time_left = lifetime
 
 ## Whether the player can collect the coin (off while a worker carries it or
-## while it flies)
+## while it flies). Only takes effect once the coin has landed.
 func set_grabbable(grabbable: bool) -> void:
-	pick_area.input_pickable = grabbable
+	_grabbable = grabbable
+	pick_area.input_pickable = grabbable and is_landed
+
+func _on_body_entered(_body: Node) -> void:
+	_land()
+
+func _land() -> void:
+	if is_landed:
+		return
+	is_landed = true
+	set_grabbable(_grabbable)
+
+func _physics_process(delta: float) -> void:
+	if is_landed or freeze:
+		return
+	_air_time += delta
+	if _air_time >= land_fallback_time:
+		_land()
 
 func _on_pick_area_input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -65,14 +94,19 @@ func _process(delta: float) -> void:
 	else:
 		modulate.a = 1.0
 
-## Flies to target (global) on a quadratic Bezier arc arc_height px above the
-## middle, speeding up towards the end, then emits collected. Physics and
+## Flies to target (global) on a quadratic Bezier arc whose control point is
+## arc_height px above the higher of start and target, straight above the
+## target: the coin rises, then drops vertically into the heart, speeding up
+## towards the end. Emits collected on arrival. Physics and
 ## picking are off from the start (workers drop their claim on it), the arc
 ## starts after delay seconds (flight_started).
 func collect_to(target: Vector2, duration: float, arc_height: float, delay: float = 0.0) -> void:
 	if is_flying:
 		return
 	is_flying = true
+	# static, not kinematic: a kinematic body reports its transform one physics
+	# step late and the coin would jump back now and then during the flight
+	freeze_mode = RigidBody2D.FREEZE_MODE_STATIC
 	freeze = true
 	linear_velocity = Vector2.ZERO
 	angular_velocity = 0.0
@@ -86,7 +120,7 @@ func collect_to(target: Vector2, duration: float, arc_height: float, delay: floa
 		tween.tween_interval(delay)
 	tween.tween_callback(func() -> void:
 		_flight_start = global_position
-		_flight_control = (_flight_start + target) / 2.0 + Vector2(0.0, -arc_height)
+		_flight_control = Vector2(target.x, minf(_flight_start.y, target.y) - arc_height)
 		flight_started.emit(self))
 	tween.tween_method(_set_flight_t, 0.0, 1.0, maxf(duration, 0.01)) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
