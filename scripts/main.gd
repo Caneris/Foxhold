@@ -136,10 +136,10 @@ var _debug_label: Label
 @export var auto_click_delay: float = 0.2
 @export_group("")
 @export_group("Coins")
-## A click on a coin (or the cursor passing over coins while the button is held,
-## the sweep) sends it to the heart on an arc. Each coin costs a click charge
-## during a wave (ClickCharges.item_pickup_costs_charge), the gold is credited
-## when it arrives.
+## During a wave a click on a coin (or the cursor passing over coins while the
+## button is held, the sweep) sends it to the heart on an arc. Each coin costs
+## a click charge (ClickCharges.item_pickup_costs_charge), the gold is credited
+## when it arrives. In the build phase coins fly to the heart on their own.
 ## Flight time of a near / far coin (scaled by the distance to the heart)
 @export var coin_flight_time_min: float = 0.35
 @export var coin_flight_time_max: float = 0.5
@@ -168,7 +168,7 @@ var _debug_enemy_index: int = 0
 var _debug_tier_index: int = 0
 var _auto_click_held: bool = false
 # left button held since a press over the game world: collect coins under the
-# cursor (also in the build phase, also with auto_click_enabled off)
+# cursor during a wave (also with auto_click_enabled off)
 var _sweep_held: bool = false
 var _sweep_last_pos := Vector2.ZERO
 # wave end collection: coins on their way, value share, sum so far, credited
@@ -344,6 +344,8 @@ func _notification(what: int) -> void:
 func _physics_process(delta: float) -> void:
 	_process_auto_click(delta)
 	_process_coin_sweep()
+	if not enemy_spawner.wave_in_progress:
+		_collect_lying_coins()
 	_update_cursor_world_state()
 
 
@@ -475,7 +477,8 @@ func _process_coin_sweep() -> void:
 	var to := game_world.get_global_mouse_position()
 	var from := _sweep_last_pos
 	_sweep_last_pos = to
-	if building_mode or upgrade_choice_open or get_tree().paused or _is_mouse_over_ui(ui_layer):
+	if not enemy_spawner.wave_in_progress or building_mode or upgrade_choice_open \
+			or get_tree().paused or _is_mouse_over_ui(ui_layer):
 		return
 	var steps := maxi(ceili(from.distance_to(to) / maxf(coin_sweep_step, 1.0)), 1)
 	for i in range(1, steps + 1):
@@ -496,14 +499,13 @@ func _is_coin_collectable(coin: Node) -> bool:
 	return pick != null and pick.input_pickable
 
 
-## Collects a coin by click or sweep: uses a click charge while a wave runs
-## (in the build phase collecting is free), then sends it to the heart.
+## Collects a coin by click or sweep during a wave: uses a click charge, then
+## sends it to the heart (in the build phase coins fly there on their own).
 ## Returns false if it cannot be collected (no charge, gone, already flying).
 func _try_collect_coin(coin: RigidBody2D) -> bool:
-	if not _is_coin_collectable(coin):
+	if not enemy_spawner.wave_in_progress or not _is_coin_collectable(coin):
 		return false
-	if click_charges.item_pickup_costs_charge and enemy_spawner.wave_in_progress \
-			and not try_use_click_charge():
+	if click_charges.item_pickup_costs_charge and not try_use_click_charge():
 		return false
 	_send_coin_to_heart(coin)
 	return true
@@ -530,12 +532,13 @@ func _launch_coin(coin: RigidBody2D, delay: float = 0.0) -> void:
 			lerpf(coin_arc_height_min, coin_arc_height_max, far), delay)
 
 
-## Wave end: every coin still lying in the world flies to the heart on its own,
-## free, nearest first, staggered. They count end_of_wave_coin_factor of their
+## Build phase: every coin lying in the world flies to the heart on its own,
+## free, nearest first, staggered. Checked every physics frame of the build
+## phase, so coins dropped after the wave ended (the last enemy's coin, a coin
+## a worker lets fall when its house is torn down) are collected too. They count end_of_wave_coin_factor of their
 ## value (read now, the Magnet card changes it). Coins carried by workers are
 ## delivered as usual at full value.
-func _collect_coins_end_of_wave() -> void:
-	_finish_end_of_wave_collection()  # (never two at once)
+func _collect_lying_coins() -> void:
 	var coins: Array[RigidBody2D] = []
 	for node in get_tree().get_nodes_in_group("coin"):
 		if node is RigidBody2D and _is_coin_collectable(node):
@@ -545,9 +548,12 @@ func _collect_coins_end_of_wave() -> void:
 	var target := _get_coin_target()
 	coins.sort_custom(func(a: RigidBody2D, b: RigidBody2D) -> bool:
 		return a.global_position.distance_squared_to(target) < b.global_position.distance_squared_to(target))
-	_eow_factor = maxf(GameManager.player_stats.end_of_wave_coin_factor, 0.0)
-	_eow_sum = 0.0
-	_eow_credited = 0
+	# a new batch reads the factor now (Magnet card); coins found while one is
+	# still flying (dropped a moment later) join it
+	if _eow_coins.is_empty():
+		_eow_factor = maxf(GameManager.player_stats.end_of_wave_coin_factor, 0.0)
+		_eow_sum = 0.0
+		_eow_credited = 0
 	var stagger := end_of_wave_coin_stagger
 	if coins.size() > 1:
 		var room := maxf(end_of_wave_collect_max_duration - coin_flight_time_max, 0.0)
@@ -701,8 +707,8 @@ func _on_build_phase_started(_next_wave_number: int, _next_wave_plan: Array[Dict
 	# build phase before wave 1 follows no wave.
 	if enemy_spawner.wave_number > 0:
 		GameEvents.wave_completed.emit(enemy_spawner.wave_number)
-		# after wave_completed: Interest counts the gold without these coins
-		_collect_coins_end_of_wave()
+		# the coins left lying fly to the heart from the next physics frame on
+		# (_collect_lying_coins), so Interest counts the gold without them
 	_update_wave_count_label()
 	_refresh_action_lock()
 	# every n-th completed wave the player first takes an upgrade card, the
