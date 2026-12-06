@@ -154,9 +154,10 @@ var _debug_label: Label
 ## Sweep: the way of the cursor since the last physics frame is checked every
 ## this many px, so fast mouse moves skip no coin
 @export var coin_sweep_step: float = 6.0
-## Seconds after a wave before the coins left lying fly to the heart. Until
-## then they can still be collected by hand (with click charges) and by
-## workers at full value.
+## Seconds after the last enemy died in which the coins can still be
+## collected by hand (with click charges) and by workers at full value (ends
+## early once no coin is left). Then the rest flies to the heart at the wave
+## end factor, and only when all are in, the wave is over (cards, build phase).
 @export var end_of_wave_collect_delay: float = 2.0
 ## Wave end: coins still lying fly to the heart one by one, nearest first,
 ## every this many seconds (PlayerStats.end_of_wave_coin_factor of their value)
@@ -185,6 +186,10 @@ var _eow_sum: float = 0.0
 var _eow_credited: int = 0
 # seconds left until the build phase collects the lying coins (pauses with the game)
 var _eow_delay_left: float = 0.0
+# the last enemy died, the wave is not over yet: coin phase (see
+# end_of_wave_collect_delay). _wave_end_flying: the rest is flying in.
+var _wave_ending: bool = false
+var _wave_end_flying: bool = false
 var _auto_click_timer: float = 0.0
 # the "no charge" feedback was shown during this hold (only once per hold)
 var _charge_denied_this_hold: bool = false
@@ -353,12 +358,44 @@ func _notification(what: int) -> void:
 func _physics_process(delta: float) -> void:
 	_process_auto_click(delta)
 	_process_coin_sweep()
-	if not enemy_spawner.wave_in_progress:
-		if _eow_delay_left > 0.0:
-			_eow_delay_left -= delta
-		else:
-			_collect_lying_coins()
+	if _wave_ending:
+		_process_wave_end(delta)
+	elif not enemy_spawner.wave_in_progress:
+		# build phase: stray coins (debug spawns, dropped by a worker) fly in
+		_collect_lying_coins()
 	_update_cursor_world_state()
+
+
+## The wave runs (enemies) or its coin phase is not over yet
+func is_wave_active() -> bool:
+	return enemy_spawner.wave_in_progress or _wave_ending
+
+
+## Coin phase after the last enemy: end_of_wave_collect_delay seconds to
+## collect by hand (ends early once no coin is left), then wave_completed
+## (Interest counts the gold without the rest), the rest flies in at the wave
+## end factor, and once every coin is in the wave is over.
+func _process_wave_end(delta: float) -> void:
+	if not _wave_end_flying:
+		_eow_delay_left -= delta
+		if _eow_delay_left > 0.0 and _has_pending_coins():
+			return
+		_eow_delay_left = 0.0
+		_wave_end_flying = true
+		GameEvents.wave_completed.emit(enemy_spawner.wave_number)
+		_collect_lying_coins(true)
+	if _eow_coins.is_empty() and not _has_pending_coins():
+		_finish_wave()
+
+
+## Whether a coin is still lying, falling or flying to the heart (coins
+## carried by workers do not count, they arrive at full value later)
+func _has_pending_coins() -> bool:
+	for coin in get_tree().get_nodes_in_group("coin"):
+		if _is_coin_free(coin) or (is_instance_valid(coin) and coin.get("is_flying") \
+				and not coin.is_queued_for_deletion()):
+			return true
+	return false
 
 
 func _exit_tree() -> void:
@@ -373,7 +410,7 @@ func _update_cursor_world_state() -> void:
 			or not _is_mouse_over_game_world() or _is_mouse_over_ui(ui_layer):
 		CursorManager.set_world_hover(false, false)
 		return
-	var no_charge: bool = enemy_spawner.wave_in_progress and click_charges.charges <= 0
+	var no_charge: bool = is_wave_active() and click_charges.charges <= 0
 	var hover: bool = not no_charge and (_get_enemy_under_mouse() != null or not _get_coins_at(game_world.get_global_mouse_position()).is_empty())
 	CursorManager.set_world_hover(hover, no_charge)
 
@@ -520,7 +557,7 @@ func _is_coin_free(coin: Node) -> bool:
 ## Coins can be collected by hand during a wave and in the short time after it
 ## (end_of_wave_collect_delay), later they fly to the heart on their own
 func _can_collect_by_hand() -> bool:
-	return enemy_spawner.wave_in_progress or _eow_delay_left > 0.0
+	return enemy_spawner.wave_in_progress or (_wave_ending and not _wave_end_flying)
 
 
 ## Collects a coin by click or sweep during a wave: uses a click charge, then
@@ -728,13 +765,22 @@ func _on_wave_starting() -> void:
 
 
 func _on_build_phase_started(_next_wave_number: int, _next_wave_plan: Array[Dictionary]) -> void:
-	# effect cards (Interest, Bulwark...) react to every finished wave. The
-	# build phase before wave 1 follows no wave.
-	if enemy_spawner.wave_number > 0:
-		GameEvents.wave_completed.emit(enemy_spawner.wave_number)
-		# the coins left lying fly to the heart after end_of_wave_collect_delay
-		# (_collect_lying_coins), so Interest counts the gold without them
-		_eow_delay_left = end_of_wave_collect_delay
+	# the build phase before wave 1 follows no wave
+	if enemy_spawner.wave_number <= 0:
+		_finish_wave()
+		return
+	# the last enemy died: first the coin phase (_process_wave_end), the wave
+	# is over once every coin is in the heart
+	_wave_ending = true
+	_wave_end_flying = false
+	_eow_delay_left = end_of_wave_collect_delay
+
+
+## The wave is over (after its coin phase): effect cards already reacted to
+## wave_completed, now the card offer or the build phase
+func _finish_wave() -> void:
+	_wave_ending = false
+	_wave_end_flying = false
 	_update_wave_count_label()
 	_refresh_action_lock()
 	# every n-th completed wave the player first takes an upgrade card, the
@@ -803,7 +849,7 @@ func _on_upgrade_offer_finished() -> void:
 	# build_cost_mult and co. may have changed
 	_update_all_cost_labels()
 	# (a debug offer can also be opened during a wave)
-	if not enemy_spawner.wave_in_progress:
+	if not is_wave_active():
 		_show_build_phase()
 	_refresh_action_lock()
 
@@ -821,15 +867,13 @@ func _on_start_wave_pressed() -> void:
 
 
 func _start_next_wave() -> void:
-	if enemy_spawner.wave_in_progress or upgrade_choice_open:
+	if is_wave_active() or upgrade_choice_open:
 		return
 	# never keep a half placed building into the wave (refunds the cost)
 	if building_mode:
 		_cancel_building()
-	# coins of the last wave end (lying or still in the air) are credited now
-	if not enemy_spawner.wave_in_progress:
-		_eow_delay_left = 0.0
-		_collect_lying_coins(true)
+	# stray coins of the build phase (lying or still in the air) are credited now
+	_collect_lying_coins(true)
 	_finish_end_of_wave_collection()
 	enemy_spawner.start_wave()
 
@@ -843,7 +887,7 @@ func is_action_allowed(action_type: String) -> bool:
 		var focused_house := _get_focused_house()
 		if focused_house != null and not can_upgrade_house(focused_house):
 			return false
-	if not enemy_spawner.wave_in_progress:
+	if not is_wave_active():
 		return true
 	if action_type in BUILD_ACTIONS:
 		return false
@@ -889,7 +933,7 @@ func _get_waves_survived() -> int:
 ## wave preview panel already names the coming wave.
 func _update_wave_count_label() -> void:
 	ui_wave_count_label.text = "WAVE# " + str(enemy_spawner.wave_number)
-	ui_wave_count_label.visible = enemy_spawner.wave_in_progress
+	ui_wave_count_label.visible = is_wave_active()
 
 ## Current price of the next unit of a cost_data item (wave inflation and the
 ## surcharge for every unit of this item already bought)
