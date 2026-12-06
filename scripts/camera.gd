@@ -18,8 +18,17 @@ extends Camera2D
 ## Snap X to the screen-pixel grid when a zoom finishes.
 @export var snap_after_zoom: bool = false
 
+@export_group("Shake")
+## Largest shake offset in world pixels (at trauma 1)
+@export var shake_max_offset := Vector2(6, 4)
+## Trauma lost per real second
+@export var shake_decay: float = 2.5
+@export_group("")
+
 var target_zoom_index: int = 0
 var zoom_tween: Tween
+## Screenshake trauma 0..1 (Juice.shake -> shake()); the offset grows with trauma^2
+var trauma: float = 0.0
 
 # Zoom anchor: world X under the cursor and the cursor's screen X, captured at zoom start.
 var _anchor_world_x: float = 0.0
@@ -27,6 +36,7 @@ var _anchor_screen_x: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group("camera")
 	target_zoom_index = clampi(start_zoom_index, 0, zoom_levels.size() - 1)
 	var z: float = zoom_levels[target_zoom_index]
 	zoom = Vector2(z, z)
@@ -62,7 +72,34 @@ func _process(delta: float) -> void:
 
 	# Always keep Y anchored to floor (must be after any position changes)
 	_update_y()
+	_update_shake(delta)
 
+
+## Adds screenshake trauma (called by Juice.shake through the "camera" group)
+func shake(amount: float) -> void:
+	trauma = minf(trauma + amount, 1.0)
+
+
+## Shakes through offset only (position is clamped and tied to the floor), in
+## whole world pixels, on real time so it keeps going during a hitstop.
+func _update_shake(delta: float) -> void:
+	if trauma <= 0.0:
+		offset = Vector2.ZERO
+		return
+	var real_delta := delta / maxf(Engine.time_scale, 0.001)
+	var s := trauma * trauma
+	# at least 1 px amplitude while shaking: small trauma would round to nothing
+	var amplitude := (shake_max_offset * s).max(Vector2.ONE)
+	var shake_offset := (Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * amplitude).round()
+	# never show anything beyond the level's left/right edges
+	var view_width: float = get_viewport_rect().size.x / zoom.x
+	var max_x: float = floor_right - view_width
+	if max_x < floor_left:
+		shake_offset.x = 0.0
+	else:
+		shake_offset.x = clampf(shake_offset.x, ceilf(floor_left - position.x), floorf(max_x - position.x))
+	offset = shake_offset
+	trauma = maxf(trauma - shake_decay * real_delta, 0.0)
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Mouse wheel zoom

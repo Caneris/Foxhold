@@ -90,7 +90,7 @@ const COLOR_LIGHT_BLUE := Color("#73eff7")
 
 #region Screenshake (step 5)
 @export_group("Screenshake")
-@export var shake_kill_click: float = 0.1
+@export var shake_kill_click: float = 0.25
 @export var shake_kill_elite: float = 0.3
 @export var shake_kill_boss: float = 0.6
 ## Heart hit trauma = clamp(amount / max_health * factor, min, max)
@@ -113,6 +113,10 @@ const COLOR_LIGHT_BLUE := Color("#73eff7")
 @export var hitstop_during_cooldown: float = 0.0
 @export_group("")
 #endregion
+
+
+# Time.get_ticks_msec() before which heart hits don't shake (cooldown)
+var _next_heart_shake_msec: int = 0
 
 
 func _ready() -> void:
@@ -272,9 +276,11 @@ func flash(target: CanvasItem, strength: float = 1.0, duration: float = -1.0) ->
 
 
 ## Adds trauma (0..1) to the camera shake (camera.gd, group "camera").
-@warning_ignore("unused_parameter")
+## Offset size and decay are set on the camera (camera.gd, group "Shake").
 func shake(trauma: float) -> void:
-	pass # step 5
+	if not _is_on(shake_enabled) or trauma <= 0.0:
+		return
+	get_tree().call_group("camera", "shake", trauma)
 
 
 ## Freezes the game briefly (Engine.time_scale), then restores GameManager.debug_time_scale.
@@ -287,9 +293,27 @@ func _is_on(effect_switch: bool) -> bool:
 	return enabled and effect_switch
 
 
-func _on_enemy_killed(_enemy: Node, _source: StringName) -> void:
-	pass # shake (step 5) and hitstop (step 6) rules
+## Boss and elite kills shake from any source, normal enemies only when the
+## player's click killed them (foxling kills of normal enemies never shake).
+func _on_enemy_killed(enemy: Node, source: StringName) -> void:
+	var stats: EnemyStats = enemy.get("stats") if is_instance_valid(enemy) else null
+	if stats and stats.is_boss():
+		shake(shake_kill_boss)
+	elif stats and stats.is_elite():
+		shake(shake_kill_elite)
+	elif source == &"click":
+		shake(shake_kill_click)
 
 
-func _on_heart_damaged(_amount: float, _attacker: Node) -> void:
-	pass # heart shake (step 5)
+## Heart hits shake by their share of the heart's max health, at most once per
+## shake_heart_cooldown (real time), so many small hits don't shake nonstop.
+func _on_heart_damaged(amount: float, _attacker: Node) -> void:
+	var now := Time.get_ticks_msec()
+	if now < _next_heart_shake_msec:
+		return
+	var heart := get_tree().get_first_node_in_group("heart")
+	var max_health: float = heart.get("max_health") if heart else 0.0
+	if max_health <= 0.0 or amount <= 0.0:
+		return
+	_next_heart_shake_msec = now + int(shake_heart_cooldown * 1000.0)
+	shake(clampf(amount / max_health * shake_heart_factor, shake_heart_min, shake_heart_max))

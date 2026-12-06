@@ -47,6 +47,9 @@ var is_destroyed : bool = false
 func _ready() -> void:
 	add_to_group("heart")
 	add_to_group("structures")
+	# the material is shared with the previous run's heart (cached scene): a
+	# heart freed mid-flash (game over) would leave the new one white
+	shader_material.set_shader_parameter(&"flash", 0.0)
 	animated_sprite.play("default")
 	health_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	base_max_health = max_health
