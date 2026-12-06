@@ -72,6 +72,9 @@ var _click_count: int = 0
 ## Gold stolen from the player (thief): dropped on top of the coin value
 var stolen_coins: int = 0
 var _warcry_tween: Tween
+## True only while a critical click is applied (read by enemy_hit listeners:
+## damage number, Juice), keeps the GameEvents.enemy_hit signature unchanged
+var last_hit_was_crit: bool = false
 
 
 ## Called by the spawner before add_child(): type data and the wave's max health
@@ -204,7 +207,15 @@ func on_clicked() -> void:
 	if stats and stats.block_every_n_clicks > 0 and _click_count % stats.block_every_n_clicks == 0:
 		_block_click()
 		return
-	take_damage(GameManager.player_stats.click_damage * click_damage_multiplier, &"click")
+	var player := GameManager.player_stats
+	var damage := player.click_damage * click_damage_multiplier
+	# a crit stays source "click", so every click card reacts to it as usual
+	last_hit_was_crit = randf() < minf(player.crit_chance, PlayerStats.MAX_CRIT_CHANCE)
+	if last_hit_was_crit:
+		damage *= player.crit_mult
+		Telemetry.record_crit()
+	take_damage(damage, &"click")
+	last_hit_was_crit = false
 
 
 ## A blocked click: no damage, "BLOCK" instead of a damage number

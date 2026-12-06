@@ -60,6 +60,8 @@ const COLOR_LIGHT_BLUE := Color("#73eff7")
 @export var number_pop_kill: float = 2.0
 ## Effect card numbers (DamageNumber.spawn) and "BLOCK".
 @export var number_pop_effect: float = 1.4
+## Critical clicks: font NUMBER_FONT_SIZE_CRIT, colour by the usual rules.
+@export var number_pop_crit: float = 1.8
 ## A click hit counts as strong at this fraction of the enemy's max health.
 @export var strong_hit_fraction: float = 0.3
 #endregion
@@ -93,6 +95,8 @@ const COLOR_LIGHT_BLUE := Color("#73eff7")
 @export var shake_kill_click: float = 0.25
 @export var shake_kill_elite: float = 0.3
 @export var shake_kill_boss: float = 0.6
+## Every critical click (adds to a kill shake)
+@export var shake_crit: float = 0.15
 ## Heart hit trauma = clamp(amount / max_health * factor, min, max)
 @export var shake_heart_factor: float = 5.0
 @export var shake_heart_min: float = 0.1
@@ -108,6 +112,8 @@ const COLOR_LIGHT_BLUE := Color("#73eff7")
 ## Elite kills: 0 = no hitstop (the shake hides a short freeze, the boss keeps it special)
 @export var hitstop_elite: float = 0.0
 @export var hitstop_boss: float = 0.2
+## Critical click that kills; 0 = none (like elites, a short freeze gets lost in the shake)
+@export var hitstop_crit_kill: float = 0.0
 ## Real seconds after a hitstop ends in which a new one is reduced.
 @export var hitstop_cooldown: float = 0.3
 ## Hitstop length during the cooldown; 0 = none.
@@ -127,6 +133,7 @@ func _ready() -> void:
 	# Hitstop must be able to restore the time scale, and the shake to keep
 	# running, regardless of pause state.
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	GameEvents.enemy_hit.connect(_on_enemy_hit)
 	GameEvents.enemy_killed.connect(_on_enemy_killed)
 	GameEvents.heart_damaged.connect(_on_heart_damaged)
 
@@ -318,6 +325,15 @@ func _is_menu_open() -> bool:
 
 func _is_on(effect_switch: bool) -> bool:
 	return enabled and effect_switch
+
+
+## Critical clicks (BaseEnemy.last_hit_was_crit is only set while the hit is applied)
+func _on_enemy_hit(enemy: Node, _amount: float, source: StringName) -> void:
+	if source != &"click" or not enemy.get("last_hit_was_crit"):
+		return
+	shake(shake_crit)
+	if enemy.has_method("get_health") and enemy.get_health() <= 0.0:
+		hitstop(hitstop_crit_kill)
 
 
 ## Boss and elite kills shake from any source, normal enemies only when the

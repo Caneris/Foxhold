@@ -1181,6 +1181,10 @@ func _on_enemy_hit(enemy: Node, amount: float, source: StringName) -> void:
 	elif enemy.has_method("get_max_health") and amount >= Juice.strong_hit_fraction * enemy.get_max_health():
 		number.color = Juice.COLOR_ORANGE
 		number.pop_start = Juice.number_pop_strong
+	# critical click: big font, the colour still tells normal / strong / kill
+	if enemy.get("last_hit_was_crit"):
+		number.font_size = Juice.NUMBER_FONT_SIZE_CRIT
+		number.pop_start = Juice.number_pop_crit
 	var at: Vector2 = enemy.get_hit_point() if enemy.has_method("get_hit_point") else enemy.global_position
 	number.position = game_world.to_local(at + DAMAGE_NUMBER_OFFSET)
 	game_world.add_child(number)

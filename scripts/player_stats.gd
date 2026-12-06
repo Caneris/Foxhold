@@ -4,6 +4,9 @@ extends Resource
 ## change a number here (GameManager.player_stats, a fresh copy per round).
 ## Systems read the values every time they need them, so a change applies at once.
 
+## Upper limit of crit_chance, however many crit cards are taken
+const MAX_CRIT_CHANCE: float = 0.5
+
 @export_group("Clicks")
 ## Damage of one click on an enemy (all enemy types, see click_damage_multiplier).
 ## Raised by the "Click +1" upgrade in the heart menu.
@@ -12,6 +15,10 @@ extends Resource
 @export var max_click_charges: int = 5
 ## Seconds to recharge one click charge
 @export var click_charge_time: float = 0.8
+## Chance of a click to be a critical hit (never above MAX_CRIT_CHANCE)
+@export var crit_chance: float = 0.05
+## Damage factor of a critical click
+@export var crit_mult: float = 2.0
 
 @export_group("Knight foxlings")
 ## Multiplies the knights' damage per hit

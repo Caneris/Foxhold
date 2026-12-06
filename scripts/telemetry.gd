@@ -14,7 +14,7 @@ const LOG_FILE: String = "user://balance_log.csv"
 const COLUMNS: PackedStringArray = [
 	"debug", "run_id", "wave", "enemies", "wave_duration_s", "heart_damage_taken",
 	"heart_hp_end", "gold_earned", "gold_spent", "gold_end", "knights", "archers",
-	"workers", "houses", "walls", "wall_upgrades", "click_damage", "kills_click", "kills_knight",
+	"workers", "houses", "walls", "wall_upgrades", "click_damage", "crits", "kills_click", "kills_knight",
 	"kills_archer", "kills_bounce", "kills_thorns", "kills_fire", "kills_lightning", "kills_shatter",
 	"cards_taken", "effect_triggers",
 ]
@@ -108,10 +108,18 @@ func end_run() -> void:
 
 
 func _new_counters() -> Dictionary:
-	var counters := {"duration": 0.0, "heart_damage": 0.0, "gold_earned": 0, "gold_spent": 0}
+	var counters := {"duration": 0.0, "heart_damage": 0.0, "gold_earned": 0, "gold_spent": 0, "crits": 0}
 	for source in KILL_SOURCES:
 		counters["kills_" + source] = 0
 	return counters
+
+
+## A critical click (base_enemy.on_clicked)
+func record_crit() -> void:
+	if _main == null:
+		return
+	_wave["crits"] += 1
+	_run["crits"] += 1
 
 
 func _on_enemy_killed(_enemy: Node, source: StringName) -> void:
@@ -164,6 +172,7 @@ func _build_row(wave: int, enemies: int, counters: Dictionary, triggers: String)
 		main.wall_array.size(),
 		_count_wall_upgrades(),
 		GameManager.player_stats.click_damage,
+		counters["crits"],
 		counters["kills_click"],
 		counters["kills_knight"],
 		counters["kills_archer"],
