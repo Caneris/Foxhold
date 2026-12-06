@@ -189,6 +189,7 @@ func _update_repair_state() -> void:
 		_set_destroyed(false)
 		_let_enemies_inside_pass()
 		Juice.squash_building(animated_sprite)
+		Juice.build_dust(animated_sprite)
 	else:
 		_update_visual()
 
@@ -302,6 +303,7 @@ func upgrade_wall() -> void:
 	level += 1
 	add_max_health(upgrade_health)
 	update_costs()
+	Juice.build_dust(animated_sprite)
 
 
 func rebuild():

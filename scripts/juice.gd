@@ -39,6 +39,16 @@ extends Node
 ## At most this many bursts alive at once; further ones are skipped (sweeps
 ## over many coins, many foxling kills).
 @export var max_active_bursts: int = 40
+## Click sparks: at most one burst per enemy every this many (real) seconds,
+## so holding the button doesn't carpet the enemy (crits always spark)
+@export var click_sparks_min_interval: float = 0.06
+## Sparks fly away from the heart within ±spread degrees (ground enemies;
+## flying ones spark all around)
+@export var click_sparks_spread: float = 90.0
+@export var click_sparks_crit_mult: float = 2.5
+@export var click_sparks_block_mult: float = 0.6
+## Dust of a spawning foxling (buildings: 1.0)
+@export var dust_foxling_mult: float = 0.75
 #endregion
 
 #region Damage numbers (step 2)
@@ -208,12 +218,16 @@ const BURST_PRESETS: Dictionary[StringName, PackedScene] = {
 # White 1x1 texture for every burst: a particle is then exactly scale_amount px
 var _particle_texture: ImageTexture
 var _active_bursts: Array[CPUParticles2D] = []
+var _crit_sparks_ramp: Gradient
+var _block_sparks_ramp: Gradient
 
 
 func _ready() -> void:
 	var image := Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
 	image.fill(Color.WHITE)
 	_particle_texture = ImageTexture.create_from_image(image)
+	_crit_sparks_ramp = ramp([COLOR_WHITE, COLOR_YELLOW, COLOR_WHITE])
+	_block_sparks_ramp = ramp([COLOR_WHITE, COLOR_LIGHT_BLUE, COLOR_SKY])
 	# Hitstop must be able to restore the time scale, and the shake to keep
 	# running, regardless of pause state.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -362,7 +376,8 @@ func coin_heart_pulse(heart_sprite: Node2D) -> void:
 ##   direction: Vector2     main direction (spread stays the preset's)
 ##   spread: float          spread in degrees (overrides the preset)
 ##   color_ramp: Gradient   overrides the preset's ramp
-##   z_index: int           overrides the preset's (6 by default, dust 3)
+##   z_index: int           overrides the preset's (sparks and death 12: above the
+##                          enemies (EnemyContainer 10), coin glitter 6, dust 3)
 ##   extents: Vector2       rectangle emission with these half extents
 ## Pixel size = the preset's scale_amount (1 = 1 px with the 1x1 texture).
 ## Inherits the parent's process mode (pauses with the game) and slows down in
@@ -409,6 +424,55 @@ func burst(preset: StringName, parent: Node, pos: Vector2, options: Dictionary =
 	timer.start()
 	particles.restart()
 	return particles
+
+
+## Sparks of a click on enemy at its hit point, away from the heart. crit:
+## more and yellow-white; blocked: fewer and light blue. At most one burst per
+## enemy every click_sparks_min_interval (crits always).
+func click_sparks(enemy: Node2D, crit: bool = false, blocked: bool = false) -> void:
+	if not _is_on(particles_enabled) or not is_instance_valid(enemy):
+		return
+	var now := Time.get_ticks_msec()
+	if not crit and now < int(enemy.get_meta(&"juice_sparks_next_msec", 0)):
+		return
+	enemy.set_meta(&"juice_sparks_next_msec", now + int(click_sparks_min_interval * 1000.0))
+	var options := {}
+	if enemy is GroundEnemy:
+		# facing points to the heart; slightly up so gravity arcs them nicely
+		options[&"direction"] = Vector2(-(enemy as GroundEnemy).facing, -0.3)
+		options[&"spread"] = click_sparks_spread
+	if crit:
+		options[&"amount_mult"] = click_sparks_crit_mult
+		options[&"color_ramp"] = _crit_sparks_ramp
+	elif blocked:
+		options[&"amount_mult"] = click_sparks_block_mult
+		options[&"color_ramp"] = _block_sparks_ramp
+	var at: Vector2 = enemy.call(&"get_hit_point") if enemy.has_method(&"get_hit_point") else enemy.global_position
+	burst(&"click", _game_world(), at, options)
+
+
+## Dust along the bottom edge of a building or foxling sprite, as wide as its
+## current frame (placed, upgraded, standing again, spawned)
+func build_dust(sprite: AnimatedSprite2D, amount_mult: float = 1.0) -> void:
+	if not _is_on(particles_enabled) or not is_instance_valid(sprite) or sprite.sprite_frames == null \
+			or not sprite.sprite_frames.has_animation(sprite.animation):
+		return
+	var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if tex == null:
+		return
+	var w := float(tex.get_width())
+	var center_x := sprite.offset.x + (0.0 if sprite.centered else w / 2.0)
+	var bottom := sprite.to_global(Vector2(center_x, sprite_bottom_offset(sprite)))
+	var half_width := roundf(w / 2.0 * absf(sprite.global_scale.x))
+	burst(&"dust", _game_world(), bottom + Vector2(0, -1),
+			{amount_mult = amount_mult, extents = Vector2(half_width, 0.5)})
+
+
+# GameWorld of the running main scene (world bursts go there, not into the
+# node that triggers them, which may be freed or moved)
+func _game_world() -> Node:
+	var scene := get_tree().current_scene
+	return scene.get_node_or_null(^"%GameWorld") if scene else null
 
 
 ## Gradient with hard colour steps (constant interpolation), colours evenly

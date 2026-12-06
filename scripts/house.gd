@@ -211,6 +211,7 @@ func _upgrade_house() -> void:
 	if level == TREEHOUSE_LEVEL:
 		_become_treehouse()
 	Juice.squash_building(sprite)
+	Juice.build_dust(sprite) # after _become_treehouse: as wide as the tree house
 
 
 ## Swap to the bigger animated tree house (sprite, click area, foxling counter)
@@ -245,6 +246,7 @@ func _spawn_foxling(type : String) -> void:
 	var foxling_sprite := foxling.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 	if foxling_sprite:
 		Juice.pop_in(foxling_sprite, Juice.sprite_bottom_offset(foxling_sprite))
+		Juice.build_dust(foxling_sprite, Juice.dust_foxling_mult)
 	foxlings.append(foxling)
 	n_foxlings += 1
 

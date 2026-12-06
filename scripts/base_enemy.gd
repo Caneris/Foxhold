@@ -228,6 +228,7 @@ func _block_click() -> void:
 		number.pop_start = Juice.number_pop_effect
 		number.position = game_world.to_local(get_hit_point() + Vector2(0, -12))
 		game_world.add_child(number)
+	Juice.click_sparks(self, false, true)
 	GameEvents.enemy_blocked.emit(self)
 
 

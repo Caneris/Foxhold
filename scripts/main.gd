@@ -1333,6 +1333,7 @@ func _place_building() -> void:
 	var bp_animated_sprite : AnimatedSprite2D = placed_structure.get_node("Sprite2D")
 	bp_animated_sprite.play("default")
 	Juice.squash_building(bp_animated_sprite)
+	Juice.build_dust(bp_animated_sprite)
 
 	# the purchase counts once the building is placed (cancel refunds it)
 	building_preview = null
@@ -1505,6 +1506,9 @@ func _on_enemy_hit(enemy: Node, amount: float, source: StringName) -> void:
 	var at: Vector2 = enemy.get_hit_point() if enemy.has_method("get_hit_point") else enemy.global_position
 	number.position = game_world.to_local(at + DAMAGE_NUMBER_OFFSET)
 	game_world.add_child(number)
+	# the killing click gets the death burst instead (BaseEnemy.die)
+	if not (enemy.has_method("get_health") and enemy.get_health() <= 0.0):
+		Juice.click_sparks(enemy, bool(enemy.get("last_hit_was_crit")))
 
 
 ## Called by enemies before they take click damage. Uses one click charge,
