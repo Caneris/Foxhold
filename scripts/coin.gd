@@ -65,6 +65,7 @@ func _land() -> void:
 		return
 	is_landed = true
 	set_grabbable(_grabbable)
+	Juice.coin_land_dust(sprite)
 
 func _physics_process(delta: float) -> void:
 	if is_landed or freeze:

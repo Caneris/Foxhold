@@ -341,7 +341,8 @@ func get_coin_value() -> int:
 	return maxi(ceili(coin_value * GameManager.player_stats.coin_value_mult), 1)
 
 
-func drop_item() -> void:
+## dir_x: away from the heart (the coin flies out of the blow)
+func drop_item(dir_x: float = 0.0) -> void:
 	if drop_items.is_empty():
 		return
 
@@ -354,7 +355,26 @@ func drop_item() -> void:
 	game_world.add_child(dropped_item)
 	dropped_item.global_position = get_hit_point()
 	dropped_item.gravity_scale = 1.0
-	dropped_item.linear_velocity = Vector2(randf_range(-100, 100), randf_range(-350, -250))
+	if Juice.enabled and Juice.death_juice_enabled and dir_x != 0.0:
+		dropped_item.linear_velocity = Juice.coin_drop_velocity(dir_x)
+		var item_sprite := dropped_item.get("sprite") as Node2D
+		if item_sprite:
+			Juice.coin_drop_pop(item_sprite)
+	else:
+		dropped_item.linear_velocity = Vector2(randf_range(-100, 100), randf_range(-350, -250))
+
+
+## Away from the heart (-1 or 1): against the walking direction of ground
+## enemies, else by the side of the heart they are on
+func _knockback_dir_x() -> float:
+	var facing: Variant = get("facing")
+	if facing != null and float(facing) != 0.0:
+		return -signf(float(facing))
+	if heart_node:
+		var side := signf(global_position.x - heart_node.global_position.x)
+		if side != 0.0:
+			return side
+	return 1.0
 
 
 ## Counts the kill at once (wave, telemetry, coin), then plays the death
@@ -365,7 +385,8 @@ func die() -> void:
 	is_dead = true
 	enemy_died.emit()
 	GameEvents.enemy_killed.emit(self, _last_hit_source)
-	drop_item()
+	var dir_x := _knockback_dir_x()
+	drop_item(dir_x)
 
 	remove_from_group("enemy")
 	body_shape.set_deferred("disabled", true)
@@ -379,6 +400,7 @@ func die() -> void:
 		_warcry_tween.kill()
 		_warcry_tween = null
 		animated_sprite.self_modulate = Color.WHITE
+	Juice.enemy_death(self, dir_x, _last_hit_source)
 
 	var frames := animated_sprite.sprite_frames
 	if frames == null or not frames.has_animation(&"death"):

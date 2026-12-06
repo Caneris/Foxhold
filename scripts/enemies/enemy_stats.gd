@@ -18,6 +18,9 @@ enum PreviewTier { SIMPLE, STRONG, ELITE, BOSS }
 @export var sprite_frames: SpriteFrames
 ## Shown in the debug output and as a fallback icon
 @export var icon: Texture2D
+## Colours of the death burst (hard steps: set the Gradient's interpolation
+## to Constant); empty = the preset's (scenes/vfx/death_burst.tscn)
+@export var death_colors: Gradient
 
 @export_group("Values")
 ## Health in wave 1 (the spawner scales it with hp_growth_rate)

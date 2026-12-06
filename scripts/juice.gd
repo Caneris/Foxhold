@@ -32,6 +32,9 @@ extends Node
 @export var coin_juice_enabled: bool = true
 ## Particle bursts (burst()): false = none at all
 @export var particles_enabled: bool = true
+## Deaths: strong flash, knockback, death burst, coins out of the blow with a
+## pop and dust on landing
+@export var death_juice_enabled: bool = true
 #endregion
 
 #region Particles
@@ -207,6 +210,33 @@ const COLOR_DARK_GREY := Color("#333c57")
 @export var coin_punch_duration: float = 0.15
 @export var coin_punch_icon_delay: float = 0.03
 @export var coin_punch_icon_flash := Color(1.6, 1.6, 1.6)
+
+@export_group("Death")
+## Flash of the killing blow (longer than the hit flash, never shortened)
+@export var death_flash_duration: float = 0.15
+## Corpse slides knockback_distance px away from the heart in
+## knockback_duration s and hops knockback_hop px (elite / boss: times mult)
+@export var knockback_distance: float = 8.0
+@export var knockback_duration: float = 0.18
+@export var knockback_hop: float = 4.0
+@export var knockback_elite_mult: float = 1.5
+@export var knockback_boss_mult: float = 0.5
+## Death burst size: elite, boss, normal enemies killed by foxlings (calmer)
+@export var death_particles_elite_mult: float = 1.8
+@export var death_particles_boss_mult: float = 3.0
+@export var death_particles_foxling_mult: float = 0.6
+## Dropped coin: sideways speed away from the heart, upward speed (px/s)
+@export var coin_drop_speed_x_min: float = 20.0
+@export var coin_drop_speed_x_max: float = 110.0
+@export var coin_drop_speed_y_min: float = 250.0
+@export var coin_drop_speed_y_max: float = 350.0
+## Pop of a dropped coin: scale start -> overshoot -> 1 in coin_drop_pop_duration
+@export var coin_drop_pop_start: float = 0.6
+@export var coin_drop_pop_overshoot: float = 1.2
+@export var coin_drop_pop_duration: float = 0.2
+## Dust where a coin lands (factor of the dust preset, half width in px)
+@export var coin_land_dust_mult: float = 0.3
+@export var coin_land_dust_half_width: float = 3.0
 @export_group("")
 #endregion
 
@@ -449,6 +479,84 @@ func ui_punch(target: Control, scale_peak: float = 1.3, duration: float = 0.15,
 			label.remove_theme_color_override(&"font_color"))
 
 
+## Death of an enemy (after its kill logic): strong flash, knockback away from
+## the heart (dir_x), death burst. Sizes by tier; normal enemies killed by
+## foxlings (source not &"click") burst calmer.
+func enemy_death(enemy: BaseEnemy, dir_x: float, source: StringName) -> void:
+	if not _is_on(death_juice_enabled) or not is_instance_valid(enemy):
+		return
+	var stats := enemy.stats
+	flash(enemy.animated_sprite, 1.0, death_flash_duration, true)
+	var distance_mult := 1.0
+	var particles_mult := 1.0
+	if stats and stats.is_boss():
+		distance_mult = knockback_boss_mult
+		particles_mult = death_particles_boss_mult
+	elif stats and stats.is_elite():
+		distance_mult = knockback_elite_mult
+		particles_mult = death_particles_elite_mult
+	elif source != &"click":
+		particles_mult = death_particles_foxling_mult
+	var bounds := Vector2(-INF, INF)
+	if enemy.main_scene and enemy.main_scene.has_method(&"get_build_bounds"):
+		bounds = enemy.main_scene.get_build_bounds()
+	knockback(enemy, enemy.animated_sprite, dir_x, knockback_distance * distance_mult, knockback_hop, bounds)
+	var options := {amount_mult = particles_mult, direction = Vector2(dir_x, -1.0)}
+	if stats and stats.death_colors:
+		options[&"color_ramp"] = stats.death_colors
+	burst(&"death", _game_world(), enemy.get_hit_point(), options)
+
+
+## Pushes body distance px along dir_x (whole pixels, eases out, x kept within
+## bounds = (min, max) global x) while visual hops hop px up and lands exactly
+## on its base. For bodies whose physics no longer moves them (dead enemies).
+## Tweens live on the nodes and die with them.
+func knockback(body: Node2D, visual: Node2D, dir_x: float, distance: float, hop: float,
+		bounds: Vector2 = Vector2(-INF, INF)) -> void:
+	if not is_instance_valid(body) or dir_x == 0.0:
+		return
+	var start_x := body.global_position.x
+	var end_x := clampf(start_x + signf(dir_x) * distance, bounds.x, bounds.y)
+	var slide := body.create_tween()
+	slide.tween_method(func(x: float) -> void: body.global_position.x = roundf(x),
+			start_x, end_x, knockback_duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if hop <= 0.0 or not is_instance_valid(visual):
+		return
+	var base_y := visual.position.y
+	var half := knockback_duration / 2.0
+	var set_y := func(y: float) -> void: visual.position.y = roundf(y)
+	var jump := visual.create_tween()
+	jump.tween_method(set_y, base_y, base_y - hop, half).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	jump.tween_method(set_y, base_y - hop, base_y, half).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	jump.tween_callback(func() -> void: visual.position.y = base_y)
+
+
+## Launch velocity of a coin dropped by a dying enemy: out of the blow
+## (dir_x away from the heart) and up
+func coin_drop_velocity(dir_x: float) -> Vector2:
+	var x := randf_range(coin_drop_speed_x_min, coin_drop_speed_x_max) * signf(dir_x)
+	return Vector2(x, -randf_range(coin_drop_speed_y_min, coin_drop_speed_y_max))
+
+
+## Pop of a freshly dropped coin's sprite
+func coin_drop_pop(sprite: Node2D) -> void:
+	if not _is_on(death_juice_enabled):
+		return
+	var half := coin_drop_pop_duration / 2.0
+	_play_scale(sprite, Vector2.ONE * coin_drop_pop_start,
+			[Vector2.ONE * coin_drop_pop_overshoot, Vector2.ONE], [half, half],
+			[Tween.TRANS_QUAD, Tween.TRANS_BACK], 0.0)
+
+
+## Little dust where a coin lands (sprite: the coin's sprite, bottom edge)
+func coin_land_dust(sprite: AnimatedSprite2D) -> void:
+	if not _is_on(death_juice_enabled) or not is_instance_valid(sprite):
+		return
+	var bottom := sprite.global_position + Vector2(0, sprite_bottom_offset(sprite) * absf(sprite.global_scale.y))
+	burst(&"dust", _game_world(), bottom + Vector2(0, -1),
+			{amount_mult = coin_land_dust_mult, extents = Vector2(coin_land_dust_half_width, 0.5)})
+
+
 ## Small squash of the heart sprite when a coin flies in (never stacks: the
 ## running one is restarted)
 func coin_heart_pulse(heart_sprite: Node2D) -> void:
@@ -650,8 +758,9 @@ func _play_scale(target: Node2D, start: Vector2, keys: Array, times: Array,
 ## White hit flash through the "flash" uniform of shaders/outline.gdshader.
 ## target needs its own ShaderMaterial with that shader (never shared, or every
 ## node using it flashes). duration < 0 = flash_duration. A flash arriving while
-## the previous one is still above flash_busy_threshold is shorter and weaker.
-func flash(target: CanvasItem, strength: float = 1.0, duration: float = -1.0) -> void:
+## the previous one is still above flash_busy_threshold is shorter and weaker,
+## unless force (death flash).
+func flash(target: CanvasItem, strength: float = 1.0, duration: float = -1.0, force: bool = false) -> void:
 	if not _is_on(flash_enabled) or not is_instance_valid(target):
 		return
 	var mat := target.material as ShaderMaterial
@@ -662,7 +771,7 @@ func flash(target: CanvasItem, strength: float = 1.0, duration: float = -1.0) ->
 	if target.has_meta(&"juice_flash_tween"):
 		(target.get_meta(&"juice_flash_tween") as Tween).kill()
 	var current: Variant = mat.get_shader_parameter(&"flash")
-	if current != null and float(current) > flash_busy_threshold:
+	if not force and current != null and float(current) > flash_busy_threshold:
 		strength = minf(strength, flash_busy_strength)
 		duration = flash_busy_duration
 	mat.set_shader_parameter(&"flash", strength) # visible this frame, not the next
