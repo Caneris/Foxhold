@@ -1,14 +1,8 @@
 extends RigidBody2D
 
 signal clicked
-
-var dragging : bool = false
-var throwing : bool = false
-
-var last_position : Vector2
-var throw_velocity : Vector2
-
-var drag_offset := Vector2.ZERO
+## The coin arrived in the heart after collect_to (main credits it)
+signal collected(coin)
 
 ## Coins this coin is worth when it reaches the heart (set by the enemy that
 ## dropped it, see coin_value on the enemies)
@@ -16,18 +10,22 @@ var drag_offset := Vector2.ZERO
 
 ## Seconds until the coin disappears (0 = never). It blinks during the last
 ## blink_time seconds. The time stands still while the coin is carried by a
-## worker or dragged by the player (both freeze it).
+## worker or flies to the heart (both freeze it).
 @export var lifetime : float = 0.0
 @export var blink_time : float = 2.0
 var _time_left : float = 0.0
 
-@export var max_throw_speed : float = 150.0
-@export var min_throw_speed : float = 100.0
+## Flying to the heart (collect_to): no physics, no picking, workers ignore it
+var is_flying : bool = false
+var _flight_start := Vector2.ZERO
+var _flight_control := Vector2.ZERO
+var _flight_target := Vector2.ZERO
 
 ## Grab area for the mouse, as large as the coin used to be (22x22): the coin
 ## is drawn at 1x now (11 px, like its physics shape), grabbing it must not get
 ## harder. Layer 8 is only used for this picking, nothing collides with it.
 @onready var pick_area: Area2D = $PickArea
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 func _ready() -> void:
 	# only pick_area takes clicks: the viewport delivers a click to the first
@@ -39,7 +37,8 @@ func _ready() -> void:
 	freeze_mode = RigidBody2D.FREEZE_MODE_KINEMATIC
 	_time_left = lifetime
 
-## Whether the player can grab the coin (off while a worker carries it)
+## Whether the player can collect the coin (off while a worker carries it or
+## while it flies)
 func set_grabbable(grabbable: bool) -> void:
 	pick_area.input_pickable = grabbable
 
@@ -51,7 +50,7 @@ func _on_pick_area_input_event(_viewport: Viewport, event: InputEvent, _shape_id
 func _process(delta: float) -> void:
 	if lifetime <= 0.0:
 		return
-	if freeze or get_parent() is BaseFoxling: # held: no ageing, fully visible
+	if freeze or get_parent() is BaseFoxling: # held or flying: no ageing, fully visible
 		modulate.a = 1.0
 		return
 	_time_left -= delta
@@ -64,40 +63,29 @@ func _process(delta: float) -> void:
 	else:
 		modulate.a = 1.0
 
-func _physics_process(delta: float) -> void:
-	if dragging:
-		var current_pos : Vector2 = get_global_mouse_position()
-		if last_position != Vector2.ZERO:
-			throw_velocity = ((current_pos - last_position) / delta).limit_length(max_throw_speed)
-		last_position = current_pos
-		global_transform.origin = current_pos
-		# global_transform.origin = get_global_mouse_position()
-	else:
-		if linear_velocity.length() > max_throw_speed and throwing:
-			linear_velocity = linear_velocity.normalized() * max_throw_speed
-
-func pick_up() -> void:
-	if dragging:
+## Flies to target (global) on a quadratic Bezier arc arc_height px above the
+## middle, speeding up towards the end, then emits collected. Physics and
+## picking are off from the start (workers drop their claim on it).
+func collect_to(target: Vector2, duration: float, arc_height: float) -> void:
+	if is_flying:
 		return
+	is_flying = true
 	freeze = true
-	dragging = true
-	throwing = false
-	collision_layer = 0
-	
 	linear_velocity = Vector2.ZERO
 	angular_velocity = 0.0
+	collision_layer = 0
+	collision_mask = 0
+	set_grabbable(false)
+	modulate.a = 1.0
+	_flight_start = global_position
+	_flight_target = target
+	_flight_control = (_flight_start + target) / 2.0 + Vector2(0.0, -arc_height)
+	var tween := create_tween()
+	tween.tween_method(_set_flight_t, 0.0, 1.0, maxf(duration, 0.01)) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void: collected.emit(self))
 
-func drop(impulse = Vector2.ZERO) -> void:
-	# impulse = impulse.limit_length(max_throw_speed)
-	print("DROP")
-	if dragging:
-		freeze = false
-		if throw_velocity.length() > min_throw_speed:
-			throwing = true
-			apply_central_impulse(throw_velocity*mass)
-		dragging = false
-		throw_velocity = Vector2.ZERO
-
-		# Restore collision after physics has a frame to apply the impulse
-		await get_tree().physics_frame
-		collision_layer = 8
+func _set_flight_t(t: float) -> void:
+	var a := _flight_start.lerp(_flight_control, t)
+	var b := _flight_control.lerp(_flight_target, t)
+	global_position = a.lerp(b, t).round()

@@ -13,7 +13,7 @@ extends Node
 ##
 ## States, highest priority first (see _compute_state):
 ##   PRESSED   left button held (shown at least PRESSED_MIN_TIME, also while
-##             holding to attack or dragging a coin)
+##             holding to attack or sweeping coins)
 ##   DISABLED  over a disabled button, or over the game world while a wave runs
 ##             and no click charge is left (reported by main.gd)
 ##   HOVER     over an enabled button (menus, HUD, upgrade cards), or over a

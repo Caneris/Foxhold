@@ -28,6 +28,8 @@ extends Node
 @export var flash_enabled: bool = true
 @export var shake_enabled: bool = true
 @export var hitstop_enabled: bool = true
+## Collected coins: pop, rising pitch, heart pulse, "+n" at the heart
+@export var coin_juice_enabled: bool = true
 #endregion
 
 #region Damage numbers (step 2)
@@ -118,6 +120,24 @@ const COLOR_LIGHT_BLUE := Color("#73eff7")
 @export var hitstop_cooldown: float = 0.3
 ## Hitstop length during the cooldown; 0 = none.
 @export var hitstop_during_cooldown: float = 0.0
+
+@export_group("Coins")
+## Scale of a coin's pop when it is collected (back to 1 in coin_pop_duration)
+@export var coin_pop_scale: float = 1.4
+@export var coin_pop_duration: float = 0.1
+## Pickup sound (empty = silent, the pitch mechanic still runs)
+@export var coin_sound: AudioStream
+## Coins within this many seconds of the previous one raise the pitch
+@export var coin_combo_window: float = 0.4
+@export var coin_pitch_step: float = 0.06
+@export var coin_pitch_max: float = 1.6
+## Players of the pickup sound (fast coins do not cut each other off)
+@export var coin_sound_voices: int = 4
+## Heart squash when a coin flies in
+@export var coin_heart_pulse_amount := Vector2(1.1, 0.9)
+@export var coin_heart_pulse_duration: float = 0.12
+## Small "+value" at the heart for every coin collected by hand
+@export var coin_heart_number_enabled: bool = true
 @export_group("")
 #endregion
 
@@ -127,6 +147,10 @@ var _next_heart_shake_msec: int = 0
 var _hitstop_active: bool = false
 # Time.get_ticks_msec() until which a new hitstop counts as "during cooldown"
 var _hitstop_cooldown_until_msec: int = 0
+var _coin_players: Array[AudioStreamPlayer] = []
+var _coin_next_player: int = 0
+var _coin_pitch: float = 1.0
+var _coin_last_msec: int = -100000
 
 
 func _ready() -> void:
@@ -136,6 +160,11 @@ func _ready() -> void:
 	GameEvents.enemy_hit.connect(_on_enemy_hit)
 	GameEvents.enemy_killed.connect(_on_enemy_killed)
 	GameEvents.heart_damaged.connect(_on_heart_damaged)
+	for i in maxi(coin_sound_voices, 1):
+		var player := AudioStreamPlayer.new()
+		player.name = "CoinVoice%d" % i
+		add_child(player)
+		_coin_players.append(player)
 
 
 ## Styles a number label (font, outline, colour) and plays its animation: pop
@@ -190,6 +219,43 @@ func pop_in(target: Node2D, bottom_offset: float = 0.0) -> void:
 	var half := squash_spawn_duration / 2.0
 	_play_scale(target, squash_spawn_start, [squash_spawn_overshoot, Vector2.ONE], [half, half],
 			[Tween.TRANS_QUAD, Tween.TRANS_BACK], bottom_offset)
+
+
+## Collected coin: scale pop of its sprite and the pickup sound, whose pitch
+## rises with every coin inside coin_combo_window (back to 1 after a pause)
+func coin_pickup(sprite: Node2D) -> void:
+	if not _is_on(coin_juice_enabled):
+		return
+	if is_instance_valid(sprite) and _is_on(squash_enabled):
+		var half := coin_pop_duration / 2.0
+		_play_scale(sprite, Vector2.ONE, [Vector2.ONE * coin_pop_scale, Vector2.ONE], [half, half],
+				[Tween.TRANS_QUAD, Tween.TRANS_QUAD], 0.0)
+	var now := Time.get_ticks_msec()
+	if now - _coin_last_msec <= int(coin_combo_window * 1000.0):
+		_coin_pitch = minf(_coin_pitch + coin_pitch_step, coin_pitch_max)
+	else:
+		_coin_pitch = 1.0
+	_coin_last_msec = now
+	if coin_sound == null or _coin_players.is_empty():
+		return
+	var player := _coin_players[_coin_next_player]
+	_coin_next_player = (_coin_next_player + 1) % _coin_players.size()
+	player.stream = coin_sound
+	player.pitch_scale = _coin_pitch
+	player.play()
+
+
+## Current pitch of the coin pickup sound (1 = no combo)
+func get_coin_pitch() -> float:
+	return _coin_pitch
+
+
+## Small squash of the heart sprite when a coin flies in (never stacks: the
+## running one is restarted)
+func coin_heart_pulse(heart_sprite: Node2D) -> void:
+	if not _is_on(coin_juice_enabled):
+		return
+	squash(heart_sprite, coin_heart_pulse_amount, coin_heart_pulse_duration)
 
 
 ## Squash used for buildings (placed, upgraded): squash_building_amount and

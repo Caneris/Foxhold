@@ -34,7 +34,6 @@ extends Node
 ## Coins at the start of a round (house 30 + first foxling 20 = 50)
 @export var start_coins : int = 60
 var coin_count : int = 0
-var dragged_item : RigidBody2D
 var intersect_params : PhysicsPointQueryParameters2D
 var n_house : int = 0
 var n_wall : int = 0
@@ -128,7 +127,7 @@ var _debug_label: Label
 
 # hold to attack: holding the left mouse button keeps clicking the enemy under
 # the cursor. Click charges still limit the hits, it only saves finger work.
-# Coins are never picked up by a repeat (only by a real click).
+# Coins are collected by the sweep (see "Coins"), not by these repeats.
 @export_group("Hold to attack")
 @export var auto_click_enabled: bool = true
 ## Seconds between two repeat clicks while the button is held
@@ -136,14 +135,37 @@ var _debug_label: Label
 ## Seconds after the press before the first repeat (a single click stays one hit)
 @export var auto_click_delay: float = 0.2
 @export_group("")
+@export_group("Coins")
+## A click on a coin (or the cursor passing over coins while the button is held,
+## the sweep) sends it to the heart on an arc. Each coin costs a click charge
+## during a wave (ClickCharges.item_pickup_costs_charge), the gold is credited
+## when it arrives.
+## Flight time of a near / far coin (scaled by the distance to the heart)
+@export var coin_flight_time_min: float = 0.35
+@export var coin_flight_time_max: float = 0.5
+## Distance (px) from which a coin counts as far
+@export var coin_flight_far_distance: float = 300.0
+## Height of the arc above the middle of the flight, near / far coin
+@export var coin_arc_height_min: float = 40.0
+@export var coin_arc_height_max: float = 80.0
+## Sweep: the way of the cursor since the last physics frame is checked every
+## this many px, so fast mouse moves skip no coin
+@export var coin_sweep_step: float = 6.0
+@export_group("")
 ## Physics layer of the enemy click areas
 const ENEMY_CLICK_MASK: int = 4
 # layer of the coins' PickArea (scenes/coin.tscn), only used for picking
 const COIN_PICK_MASK: int = 128
+# where the "+n" of collected coins appears, relative to the heart's middle
+const COIN_TEXT_OFFSET := Vector2(0, -30)
 # next enemy type of the debug spawn key (E)
 var _debug_enemy_index: int = 0
 var _debug_tier_index: int = 0
 var _auto_click_held: bool = false
+# left button held since a press over the game world: collect coins under the
+# cursor (also in the build phase, also with auto_click_enabled off)
+var _sweep_held: bool = false
+var _sweep_last_pos := Vector2.ZERO
 var _auto_click_timer: float = 0.0
 # the "no charge" feedback was shown during this hold (only once per hold)
 var _charge_denied_this_hold: bool = false
@@ -152,10 +174,6 @@ var _charge_denied_this_hold: bool = false
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_update_auto_click_hold(event.is_pressed())
-		if dragged_item and !event.is_pressed():
-			print("Dropping coin")
-			dragged_item.drop(Input.get_last_mouse_velocity())
-			dragged_item = null
 	
 	# Add focus switching using input actions (the arrow keys belong to the
 	# cards while an upgrade offer is open, and stay locked while placing/moving)
@@ -310,10 +328,12 @@ func _notification(what: int) -> void:
 	# a release outside the window may never arrive: stop holding on focus loss
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		_auto_click_held = false
+		_sweep_held = false
 
 
 func _physics_process(delta: float) -> void:
 	_process_auto_click(delta)
+	_process_coin_sweep()
 	_update_cursor_world_state()
 
 
@@ -330,7 +350,7 @@ func _update_cursor_world_state() -> void:
 		CursorManager.set_world_hover(false, false)
 		return
 	var no_charge: bool = enemy_spawner.wave_in_progress and click_charges.charges <= 0
-	var hover: bool = not no_charge and (_get_enemy_under_mouse() != null or _is_coin_under_mouse())
+	var hover: bool = not no_charge and (_get_enemy_under_mouse() != null or not _get_coins_at(game_world.get_global_mouse_position()).is_empty())
 	CursorManager.set_world_hover(hover, no_charge)
 
 
@@ -339,10 +359,15 @@ func _update_cursor_world_state() -> void:
 func _update_auto_click_hold(pressed: bool) -> void:
 	if not pressed:
 		_auto_click_held = false
+		_sweep_held = false
 		return
-	_auto_click_held = auto_click_enabled and _is_mouse_over_game_world()
+	var over_world := _is_mouse_over_game_world()
+	_auto_click_held = auto_click_enabled and over_world
 	_auto_click_timer = auto_click_delay
 	_charge_denied_this_hold = false
+	# (a press that places a building starts no sweep)
+	_sweep_held = over_world and not building_mode
+	_sweep_last_pos = game_world.get_global_mouse_position()
 
 
 ## Hold to attack: every auto_click_interval seconds the enemy under the cursor
@@ -365,7 +390,7 @@ func _process_auto_click(delta: float) -> void:
 
 func _can_auto_click() -> bool:
 	return auto_click_enabled and enemy_spawner.wave_in_progress \
-		and not building_mode and not upgrade_choice_open and not dragged_item \
+		and not building_mode and not upgrade_choice_open \
 		and not get_tree().paused and not _is_mouse_over_ui(ui_layer)
 
 
@@ -411,18 +436,102 @@ func _get_enemy_under_mouse() -> Node2D:
 	return best
 
 
-## Whether a grabbable coin (PickArea with input_pickable) is under the cursor
-func _is_coin_under_mouse() -> bool:
+## Collectable coins (PickArea with input_pickable) at a world point
+func _get_coins_at(point: Vector2) -> Array[RigidBody2D]:
+	var coins: Array[RigidBody2D] = []
 	var query := PhysicsPointQueryParameters2D.new()
-	query.position = game_world.get_global_mouse_position()
+	query.position = point
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
 	query.collision_mask = COIN_PICK_MASK
 	for hit in game_world.get_world_2d().direct_space_state.intersect_point(query, 8):
 		var area := hit.collider as Area2D
 		if area and area.input_pickable:
-			return true
-	return false
+			var coin := area.get_parent() as RigidBody2D
+			if coin and not coins.has(coin):
+				coins.append(coin)
+	return coins
+
+
+## Sweep: while the button is held, every coin the cursor passes over is
+## collected (the way since the last physics frame is sampled every
+## coin_sweep_step px). Stops at the first coin without a click charge.
+func _process_coin_sweep() -> void:
+	if not _sweep_held:
+		return
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_sweep_held = false
+		return
+	var to := game_world.get_global_mouse_position()
+	var from := _sweep_last_pos
+	_sweep_last_pos = to
+	if building_mode or upgrade_choice_open or get_tree().paused or _is_mouse_over_ui(ui_layer):
+		return
+	var steps := maxi(ceili(from.distance_to(to) / maxf(coin_sweep_step, 1.0)), 1)
+	for i in range(1, steps + 1):
+		for coin in _get_coins_at(from.lerp(to, float(i) / steps)):
+			if not _try_collect_coin(coin):
+				return  # no click charge left
+
+
+## Whether a coin can be collected now: still there, lying in the world (not
+## flying, not carried by a worker) and pickable
+func _is_coin_collectable(coin: Node) -> bool:
+	if coin == null or not is_instance_valid(coin) or coin.is_queued_for_deletion() \
+			or not coin.is_inside_tree():
+		return false
+	if coin.get("is_flying") or coin.get_parent() is BaseFoxling:
+		return false
+	var pick := coin.get_node_or_null("PickArea") as Area2D
+	return pick != null and pick.input_pickable
+
+
+## Collects a coin by click or sweep: uses a click charge while a wave runs
+## (in the build phase collecting is free), then sends it to the heart.
+## Returns false if it cannot be collected (no charge, gone, already flying).
+func _try_collect_coin(coin: RigidBody2D) -> bool:
+	if not _is_coin_collectable(coin):
+		return false
+	if click_charges.item_pickup_costs_charge and enemy_spawner.wave_in_progress \
+			and not try_use_click_charge():
+		return false
+	_send_coin_to_heart(coin)
+	return true
+
+
+## Visible middle of the heart, where collected coins fly to
+func _get_coin_target() -> Vector2:
+	return heart.animated_sprite.global_position.round()
+
+
+## Starts the flight of a coin to the heart (pop, sound); credited on arrival
+func _send_coin_to_heart(coin: RigidBody2D) -> void:
+	var target := _get_coin_target()
+	var far := clampf(coin.global_position.distance_to(target) / maxf(coin_flight_far_distance, 1.0), 0.0, 1.0)
+	coin.collected.connect(_on_coin_arrived, CONNECT_ONE_SHOT)
+	coin.collect_to(target, lerpf(coin_flight_time_min, coin_flight_time_max, far),
+			lerpf(coin_arc_height_min, coin_arc_height_max, far))
+	Juice.coin_pickup(coin.sprite)
+
+
+## A collected coin reached the heart: heart pulse, "+value", credit
+func _on_coin_arrived(coin: RigidBody2D) -> void:
+	if not is_instance_valid(coin) or coin.is_queued_for_deletion():
+		return
+	Juice.coin_heart_pulse(heart.animated_sprite)
+	if Juice.coin_heart_number_enabled and Juice.coin_juice_enabled and Juice.enabled:
+		_spawn_heart_text("+" + str(coin.value), Juice.COLOR_YELLOW)
+	_coin_entered_heart(coin)
+
+
+## Small text above the heart (collected coins)
+func _spawn_heart_text(text: String, color: Color, pop_start: float = Juice.number_pop_effect) -> void:
+	var label := Label.new()
+	label.text = text
+	label.z_index = 50
+	game_world.add_child(label)
+	label.position = game_world.to_local(heart.animated_sprite.global_position + COIN_TEXT_OFFSET).round()
+	Juice.pop_number(label, color, pop_start)
 
 
 func _enemy_from_click_collider(collider: Object) -> Node2D:
@@ -1194,25 +1303,21 @@ func _on_enemy_hit(enemy: Node, amount: float, source: StringName) -> void:
 ## returns false if none is left (the click then does no damage).
 ## While the button is held, the "no charge" feedback shows at most once.
 func try_use_click_charge() -> bool:
-	if _auto_click_held and _charge_denied_this_hold and click_charges.charges <= 0:
+	var holding := _auto_click_held or _sweep_held
+	if holding and _charge_denied_this_hold and click_charges.charges <= 0:
 		return false
 	var used := click_charges.try_use()
-	if not used and _auto_click_held:
+	if not used and holding:
 		_charge_denied_this_hold = true
 	return used
 
 
+## A click on a coin collects it (it flies to the heart on its own)
 func _on_item_clicked(item: RigidBody2D) -> void:
-	if !dragged_item:
-		# picking up only costs a charge while a wave runs (charges are only
-		# scarce then; cleaning up in the build phase stays free)
-		if click_charges.item_pickup_costs_charge and enemy_spawner.wave_in_progress \
-				and not click_charges.try_use():
-			return
-		item.pick_up()
-		dragged_item = item
+	_try_collect_coin(item)
 
-## Coins dragged into the heart and coins delivered by worker foxlings
+## Collected coins arriving, coins rolling into the heart and coins delivered
+## by worker foxlings
 func _coin_entered_heart(coin: RigidBody2D) -> void:
 	# a coin may only count once (e.g. it touches the heart again this frame)
 	if coin.is_queued_for_deletion():
