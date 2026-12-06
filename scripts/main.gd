@@ -994,6 +994,7 @@ func _place_building() -> void:
 	# get animatedsprite2d node from building preview
 	var bp_animated_sprite : AnimatedSprite2D = placed_structure.get_node("Sprite2D")
 	bp_animated_sprite.play("default")
+	Juice.squash_building(bp_animated_sprite)
 
 	# the purchase counts once the building is placed (cancel refunds it)
 	building_preview = null

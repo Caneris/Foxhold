@@ -198,10 +198,12 @@ func _upgrade_house() -> void:
 	update_foxling_number_label()
 	if level == TREEHOUSE_LEVEL:
 		_become_treehouse()
+	Juice.squash_building(sprite)
 
 
 ## Swap to the bigger animated tree house (sprite, click area, foxling counter)
 func _become_treehouse() -> void:
+	Juice.forget_base(sprite) # the squash base must be the new sprite position
 	sprite.position = TREEHOUSE_SPRITE_POS
 	sprite.play("stufe2")
 	var shape_node : CollisionShape2D = $CollisionShape2D
@@ -226,6 +228,9 @@ func _spawn_foxling(type : String) -> void:
 	foxling.global_position = global_position + Vector2(0, -10)  # Spawn at the door
 	# get_tree().current_scene.add_child(foxling)
 	game_world.add_child(foxling)
+	var foxling_sprite := foxling.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if foxling_sprite:
+		Juice.pop_in(foxling_sprite, Juice.sprite_bottom_offset(foxling_sprite))
 	foxlings.append(foxling)
 	n_foxlings += 1
 

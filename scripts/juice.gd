@@ -161,9 +161,89 @@ func pop_number(label: Label, color: Color, pop_start: float, font_size: int = N
 ## Squash & stretch: scales target to base_scale * amount, then springs back.
 ## bottom_offset: distance from the node origin down to its bottom edge (unscaled,
 ## positive = down) for nodes not pivoted at the feet, keeps the bottom on the ground.
-@warning_ignore("unused_parameter")
+## Scales are relative to the node's base scale, which is stored on the first
+## call (meta), so fast repeated calls never let the node drift.
 func squash(target: Node2D, amount: Vector2 = Vector2(1.3, 0.7), duration: float = 0.2, bottom_offset: float = 0.0) -> void:
-	pass # step 3
+	var in_time := duration * squash_in_ratio
+	_play_scale(target, Vector2.ONE, [amount, Vector2.ONE], [in_time, duration - in_time],
+			[Tween.TRANS_QUAD, Tween.TRANS_BACK], bottom_offset)
+
+
+## "Pop out" of a spawning node: starts thin and tall (squash_spawn_start),
+## overshoots wide (squash_spawn_overshoot), settles on its base scale.
+func pop_in(target: Node2D, bottom_offset: float = 0.0) -> void:
+	var half := squash_spawn_duration / 2.0
+	_play_scale(target, squash_spawn_start, [squash_spawn_overshoot, Vector2.ONE], [half, half],
+			[Tween.TRANS_QUAD, Tween.TRANS_BACK], bottom_offset)
+
+
+## Squash used for buildings (placed, upgraded): squash_building_amount and
+## _duration, bottom kept on the ground.
+func squash_building(sprite: AnimatedSprite2D) -> void:
+	squash(sprite, squash_building_amount, squash_building_duration, sprite_bottom_offset(sprite))
+
+
+## Distance from an AnimatedSprite2D's origin down to the bottom of its current
+## frame (unscaled), for the bottom_offset of squash/pop_in.
+func sprite_bottom_offset(sprite: AnimatedSprite2D) -> float:
+	if sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(sprite.animation):
+		return 0.0
+	var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if tex == null:
+		return 0.0
+	var h := float(tex.get_height())
+	return sprite.offset.y + (h / 2.0 if sprite.centered else h)
+
+
+## Stops a running squash, puts the node back on its stored base and forgets
+## it. Call before changing a node's scale or position for good (e.g. the
+## house sprite moving when it becomes a tree house).
+func forget_base(target: Node2D) -> void:
+	if not target.has_meta(&"juice_base_scale"):
+		return
+	var tween: Tween = target.get_meta(&"juice_squash_tween") if target.has_meta(&"juice_squash_tween") else null
+	if tween:
+		tween.kill()
+	target.scale = target.get_meta(&"juice_base_scale")
+	target.position = target.get_meta(&"juice_base_pos")
+	target.remove_meta(&"juice_base_scale")
+	target.remove_meta(&"juice_base_pos")
+	target.remove_meta(&"juice_squash_tween")
+
+
+## Kills the node's running scale tween, resets it to its base, then tweens the
+## scale (relative to base) from start through keys. Ends exactly on the base.
+## keys: Vector2 factors, times: seconds per key, transitions: Tween.TransitionType per key.
+func _play_scale(target: Node2D, start: Vector2, keys: Array, times: Array,
+		transitions: Array, bottom_offset: float) -> void:
+	if not _is_on(squash_enabled) or not is_instance_valid(target):
+		return
+	if not target.has_meta(&"juice_base_scale"):
+		target.set_meta(&"juice_base_scale", target.scale)
+		target.set_meta(&"juice_base_pos", target.position)
+	var base_scale: Vector2 = target.get_meta(&"juice_base_scale")
+	var base_pos: Vector2 = target.get_meta(&"juice_base_pos")
+	var old: Tween = target.get_meta(&"juice_squash_tween") if target.has_meta(&"juice_squash_tween") else null
+	if old:
+		old.kill()
+
+	var apply := func(factor: Vector2) -> void:
+		target.scale = base_scale * factor
+		if bottom_offset != 0.0:
+			# keep the bottom edge where it was: shift by what the scale took away
+			target.position.y = base_pos.y + roundf(bottom_offset * (base_scale.y - target.scale.y))
+	apply.call(start)
+
+	var tween := target.create_tween()
+	var from: Vector2 = start
+	for i in keys.size():
+		tween.tween_method(apply, from, keys[i], times[i]) \
+				.set_trans(transitions[i]).set_ease(Tween.EASE_OUT)
+		from = keys[i]
+	tween.tween_callback(func() -> void:
+		target.scale = base_scale
+		target.position = base_pos)
+	target.set_meta(&"juice_squash_tween", tween)
 
 
 ## White hit flash through the "flash" uniform of shaders/outline.gdshader.

@@ -222,6 +222,9 @@ func take_damage(amount: float, source: StringName = &"other") -> void:
 		return
 	health_bar.value = max(health_bar.value - amount, 0)
 	_last_hit_source = source
+	# squash Visual (feet origin), never animated_sprite: that one carries stats.scale
+	if visual and (source == &"click" or Juice.squash_on_foxling_hits):
+		Juice.squash(visual, Juice.squash_enemy_amount, Juice.squash_enemy_duration)
 	GameEvents.enemy_hit.emit(self, amount, source)
 	if health_bar.value > 0:
 		_on_damaged(amount, source)
