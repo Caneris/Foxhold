@@ -159,6 +159,10 @@ var _debug_label: Label
 ## early once no coin is left). Then the rest flies to the heart at the wave
 ## end factor, and only when all are in, the wave is over (cards, build phase).
 @export var end_of_wave_collect_delay: float = 2.0
+## Pause after the last coin of a wave is in the heart before the card offer
+## or the build phase shows (time to see the coins land and the "+n" labels;
+## should be at least Juice.number_lifetime)
+@export var wave_end_reveal_delay: float = 1.0
 ## Wave end: coins still lying fly to the heart one by one, nearest first,
 ## every this many seconds (PlayerStats.end_of_wave_coin_factor of their value)
 @export var end_of_wave_coin_stagger: float = 0.05
@@ -170,7 +174,8 @@ const ENEMY_CLICK_MASK: int = 4
 # layer of the coins' PickArea (scenes/coin.tscn), only used for picking
 const COIN_PICK_MASK: int = 128
 # where the "+n" of collected coins appears, relative to the heart's middle
-const COIN_TEXT_OFFSET := Vector2(0, -30)
+# (above its health bar, whose top is 45 px above the middle)
+const COIN_TEXT_OFFSET := Vector2(0, -58)
 # next enemy type of the debug spawn key (E)
 var _debug_enemy_index: int = 0
 var _debug_tier_index: int = 0
@@ -190,6 +195,8 @@ var _eow_delay_left: float = 0.0
 # end_of_wave_collect_delay). _wave_end_flying: the rest is flying in.
 var _wave_ending: bool = false
 var _wave_end_flying: bool = false
+# seconds left of wave_end_reveal_delay once every coin is in (< 0 = not yet)
+var _wave_end_reveal_left: float = -1.0
 var _auto_click_timer: float = 0.0
 # the "no charge" feedback was shown during this hold (only once per hold)
 var _charge_denied_this_hold: bool = false
@@ -384,7 +391,13 @@ func _process_wave_end(delta: float) -> void:
 		_wave_end_flying = true
 		GameEvents.wave_completed.emit(enemy_spawner.wave_number)
 		_collect_lying_coins(true)
-	if _eow_coins.is_empty() and not _has_pending_coins():
+	if _wave_end_reveal_left < 0.0:
+		if not _eow_coins.is_empty() or _has_pending_coins():
+			return
+		# every coin is in: a short pause, then the cards / build phase
+		_wave_end_reveal_left = wave_end_reveal_delay
+	_wave_end_reveal_left -= delta
+	if _wave_end_reveal_left <= 0.0:
 		_finish_wave()
 
 
@@ -648,14 +661,13 @@ func _on_end_of_wave_coin_arrived(coin: Variant) -> void:
 		_show_end_of_wave_summary()
 
 
-## "+6 (½)" above the heart: what the coins left lying brought
+## "+6 (50%)" above the heart: what the coins left lying brought (the pixel
+## font has no "½")
 func _show_end_of_wave_summary() -> void:
 	if _eow_credited <= 0:
 		return
 	var text := "+%d" % _eow_credited
-	if is_equal_approx(_eow_factor, 0.5):
-		text += " (½)"
-	elif _eow_factor < 1.0:
+	if _eow_factor < 1.0:
 		text += " (%d%%)" % roundi(_eow_factor * 100.0)
 	_spawn_heart_text(text, Juice.COLOR_YELLOW, Juice.number_pop_strong)
 
@@ -773,6 +785,7 @@ func _on_build_phase_started(_next_wave_number: int, _next_wave_plan: Array[Dict
 	# is over once every coin is in the heart
 	_wave_ending = true
 	_wave_end_flying = false
+	_wave_end_reveal_left = -1.0
 	_eow_delay_left = end_of_wave_collect_delay
 
 
@@ -781,6 +794,7 @@ func _on_build_phase_started(_next_wave_number: int, _next_wave_plan: Array[Dict
 func _finish_wave() -> void:
 	_wave_ending = false
 	_wave_end_flying = false
+	_wave_end_reveal_left = -1.0
 	_update_wave_count_label()
 	_refresh_action_lock()
 	# every n-th completed wave the player first takes an upgrade card, the
