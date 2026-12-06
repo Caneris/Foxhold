@@ -192,6 +192,21 @@ const COLOR_DARK_GREY := Color("#333c57")
 @export var coin_sparkle_lifetime: float = 0.3
 @export var coin_sparkle_sink: float = 3.0
 @export_range(0.0, 1.0) var coin_sparkle_white_chance: float = 0.25
+## Glitter burst when a coin is picked up and (smaller, coin_heart_glitter_mult)
+## when it reaches the heart; at most one of each every coin_glitter_min_interval
+## (real) seconds, so sweeps sparkle without flickering
+@export var coin_glitter_min_interval: float = 0.04
+@export var coin_heart_glitter_mult: float = 0.5
+## Punch of the HUD coin counter (top left) when gold is credited: scale peak
+## coin_punch_scale_small, from coin_punch_big_amount coins coin_punch_scale_big;
+## the coin icon follows coin_punch_icon_delay s later and lights up
+## (modulate coin_punch_icon_flash, > 1 = brighter)
+@export var coin_punch_scale_small: float = 1.2
+@export var coin_punch_scale_big: float = 1.4
+@export var coin_punch_big_amount: int = 20
+@export var coin_punch_duration: float = 0.15
+@export var coin_punch_icon_delay: float = 0.03
+@export var coin_punch_icon_flash := Color(1.6, 1.6, 1.6)
 @export_group("")
 #endregion
 
@@ -218,6 +233,8 @@ const BURST_PRESETS: Dictionary[StringName, PackedScene] = {
 # White 1x1 texture for every burst: a particle is then exactly scale_amount px
 var _particle_texture: ImageTexture
 var _active_bursts: Array[CPUParticles2D] = []
+var _coin_glitter_last_msec: int = -100000
+var _coin_heart_glitter_last_msec: int = -100000
 var _crit_sparks_ramp: Gradient
 var _block_sparks_ramp: Gradient
 
@@ -357,6 +374,79 @@ func coin_sparkle(parent: Node, pos: Vector2) -> void:
 ## Current pitch of the coin pickup sound (1 = no combo)
 func get_coin_pitch() -> float:
 	return _coin_pitch
+
+
+## Glitter burst of a coin at pos: picked up, or at_heart (arrived, smaller).
+## At most one of each kind every coin_glitter_min_interval.
+func coin_glitter(pos: Vector2, at_heart: bool = false) -> void:
+	if not _is_on(coin_juice_enabled):
+		return
+	var now := Time.get_ticks_msec()
+	var last := _coin_heart_glitter_last_msec if at_heart else _coin_glitter_last_msec
+	if now - last < int(coin_glitter_min_interval * 1000.0):
+		return
+	if burst(&"coin_glitter", _game_world(), pos,
+			{amount_mult = coin_heart_glitter_mult} if at_heart else {}) == null:
+		return
+	if at_heart:
+		_coin_heart_glitter_last_msec = now
+	else:
+		_coin_glitter_last_msec = now
+
+
+## Gold credited: punch of the HUD coin counter and (a bit later) its icon,
+## bigger from coin_punch_big_amount coins
+func coin_punch(amount: int, label: Control, icon: Control) -> void:
+	if not _is_on(coin_juice_enabled) or amount <= 0:
+		return
+	var peak := coin_punch_scale_big if amount >= coin_punch_big_amount else coin_punch_scale_small
+	ui_punch(label, peak, coin_punch_duration, COLOR_YELLOW)
+	ui_punch(icon, peak, coin_punch_duration, coin_punch_icon_flash, coin_punch_icon_delay)
+
+
+## UI punch: scale to scale_peak around the centre and back (TRANS_BACK), the
+## colour flashes to color and back. Labels change their font colour (a
+## modulate would only multiply the theme colour), other controls modulate
+## (values > 1 brighten). A running punch on the same control is killed and
+## reset first, so fast repeats always end exactly on scale 1 and white. Runs
+## through hitstops (ignores the time scale). delay: seconds before it starts.
+func ui_punch(target: Control, scale_peak: float = 1.3, duration: float = 0.15,
+		color: Color = COLOR_YELLOW, delay: float = 0.0) -> void:
+	if not enabled or not is_instance_valid(target):
+		return
+	var label := target as Label
+	if target.has_meta(&"juice_punch_tween"):
+		(target.get_meta(&"juice_punch_tween") as Tween).kill()
+	target.scale = Vector2.ONE
+	target.modulate = Color.WHITE
+	if label:
+		label.remove_theme_color_override(&"font_color")
+	target.pivot_offset_ratio = Vector2(0.5, 0.5)
+
+	var tween := target.create_tween().set_ignore_time_scale(true)
+	target.set_meta(&"juice_punch_tween", tween)
+	if delay > 0.0:
+		tween.tween_interval(delay)
+	var base_color := label.get_theme_color(&"font_color") if label else Color.WHITE
+	tween.tween_callback(func() -> void:
+		target.scale = Vector2.ONE * scale_peak
+		if label:
+			label.add_theme_color_override(&"font_color", color)
+		else:
+			target.modulate = color)
+	tween.set_parallel()
+	tween.chain().tween_property(target, "scale", Vector2.ONE, duration) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if label:
+		tween.tween_method(func(c: Color) -> void: label.add_theme_color_override(&"font_color", c),
+				color, base_color, duration).set_ease(Tween.EASE_IN)
+	else:
+		tween.tween_property(target, "modulate", Color.WHITE, duration).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(func() -> void:
+		target.scale = Vector2.ONE
+		target.modulate = Color.WHITE
+		if label:
+			label.remove_theme_color_override(&"font_color"))
 
 
 ## Small squash of the heart sprite when a coin flies in (never stacks: the

@@ -3,6 +3,8 @@ extends Control
 @onready var wave_preview: WavePreview = $WavePreview
 @onready var click_charge_display: ClickChargeDisplay = $ClickChargeDisplay
 @onready var active_effects_bar: ActiveEffectsBar = $ActiveEffectsBar
+## Coin icon left of the HUD coin counter (punched with it, Juice.coin_punch)
+@onready var coin_icon: TextureRect = %CoinIcon
 @onready var foxling_total_label: Label = %TotalCountLabel
 @onready var foxling_knight_label: Label = %KnightCountLabel
 @onready var foxling_worker_label: Label = %WorkerCountLabel

@@ -643,7 +643,8 @@ item_count = 1
 item_0/text = "House"
 item_0/id = 0
 
-[node name="TextureRect" type="TextureRect" parent="." unique_id=2050465749]
+[node name="CoinIcon" type="TextureRect" parent="." unique_id=2050465749]
+unique_name_in_owner = true
 texture_filter = 1
 layout_mode = 0
 offset_left = 52.0

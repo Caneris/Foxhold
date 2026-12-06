@@ -608,7 +608,9 @@ func _send_coin_to_heart(coin: RigidBody2D) -> void:
 func _launch_coin(coin: RigidBody2D, delay: float = 0.0) -> void:
 	var target := _get_coin_target()
 	var far := clampf(coin.global_position.distance_to(target) / maxf(coin_flight_far_distance, 1.0), 0.0, 1.0)
-	coin.flight_started.connect(func(c: RigidBody2D) -> void: Juice.coin_pickup(c.sprite), CONNECT_ONE_SHOT)
+	coin.flight_started.connect(func(c: RigidBody2D) -> void:
+		Juice.coin_pickup(c.sprite)
+		Juice.coin_glitter(c.global_position), CONNECT_ONE_SHOT)
 	coin.collect_to(target, lerpf(coin_flight_time_min, coin_flight_time_max, far),
 			lerpf(coin_arc_height_min, coin_arc_height_max, far), delay)
 
@@ -657,6 +659,7 @@ func _on_end_of_wave_coin_arrived(coin: Variant) -> void:
 	if is_instance_valid(coin):
 		_eow_sum += coin.value * _eow_factor
 		Juice.coin_heart_pulse(heart.animated_sprite)
+		Juice.coin_glitter(_get_coin_target(), true)
 		if not coin.is_queued_for_deletion():
 			coin.queue_free()
 	var last := _eow_coins.is_empty()
@@ -691,6 +694,7 @@ func _on_coin_arrived(coin: RigidBody2D) -> void:
 	if not is_instance_valid(coin) or coin.is_queued_for_deletion():
 		return
 	Juice.coin_heart_pulse(heart.animated_sprite)
+	Juice.coin_glitter(_get_coin_target(), true)
 	if Juice.coin_heart_number_enabled and Juice.coin_juice_enabled and Juice.enabled:
 		_heart_coins_pending += coin.value
 	_coin_entered_heart(coin)
@@ -1478,6 +1482,9 @@ func update_coin_count(amount: int, is_refund: bool = false) -> void:
 	Telemetry.record_gold(amount, is_refund)
 	coin_count += amount
 	ui_coin_count_label.text = str(coin_count)
+	# only gold that comes in (not refunds, purchases or thieves)
+	if amount > 0 and not is_refund:
+		Juice.coin_punch(amount, ui_coin_count_label, ui.coin_icon)
 
 ## A thief enemy takes up to amount coins (never below 0). Returns the coins taken.
 func steal_coins(amount: int) -> int:
