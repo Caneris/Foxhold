@@ -142,6 +142,7 @@ const ENEMY_CLICK_MASK: int = 4
 const COIN_PICK_MASK: int = 128
 # next enemy type of the debug spawn key (E)
 var _debug_enemy_index: int = 0
+var _debug_tier_index: int = 0
 var _auto_click_held: bool = false
 var _auto_click_timer: float = 0.0
 # the "no charge" feedback was shown during this hold (only once per hold)
@@ -184,6 +185,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	# debug mode: E spawns the next enemy type on the left, Shift+E on the right
 	if GameManager.debug_mode and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
 		_debug_spawn_next_enemy(1 if event.shift_pressed else 0)
+		return
+	# debug mode: V spawns an elite, B a boss (left, Shift = right)
+	if GameManager.debug_mode and event is InputEventKey and event.pressed and not event.echo \
+			and (event.keycode == KEY_V or event.keycode == KEY_B):
+		_debug_spawn_tier(event.keycode == KEY_B, 1 if event.shift_pressed else 0)
 		return
 	# debug mode: U opens an upgrade card offer at once
 	if GameManager.debug_mode and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_U:
@@ -442,6 +448,21 @@ func _debug_spawn_next_enemy(spawn_index: int) -> void:
 		return
 	var stats := all_stats[_debug_enemy_index % all_stats.size()]
 	_debug_enemy_index += 1
+	enemy_spawner.debug_spawn(stats, spawn_index)
+	print("[DEBUG] spawned %s (%s) %s" % [stats.display_name, stats.id, "right" if spawn_index == 1 else "left"])
+
+
+## Debug: spawns the next elite (boss = false) or boss type (cyclic) at spawn
+## point 0 (left) or 1 (right). Outside the wave count.
+func _debug_spawn_tier(boss: bool, spawn_index: int) -> void:
+	var matching: Array[EnemyStats] = []
+	for stats in enemy_spawner.get_all_stats():
+		if (boss and stats.is_boss()) or (not boss and stats.is_elite()):
+			matching.append(stats)
+	if matching.is_empty():
+		return
+	var stats := matching[_debug_tier_index % matching.size()]
+	_debug_tier_index += 1
 	enemy_spawner.debug_spawn(stats, spawn_index)
 	print("[DEBUG] spawned %s (%s) %s" % [stats.display_name, stats.id, "right" if spawn_index == 1 else "left"])
 

@@ -26,7 +26,8 @@ to debug_time_scale. Upgrade card offers pick a random card on their own after
 debug_auto_pick_delay seconds (auto_pick_upgrades=false to choose by hand).
 A "DEBUG" label in the top left corner lists the upgrade cards taken.
 Keys: K kills all enemies, U opens an upgrade card offer at once, E spawns the
-next enemy type on the left (Shift+E on the right).
+next enemy type on the left (Shift+E on the right), V spawns an elite and B a
+boss (Shift on the right).
 """
 
 extends Node
