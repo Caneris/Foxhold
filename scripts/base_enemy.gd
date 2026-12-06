@@ -202,6 +202,8 @@ func _block_click() -> void:
 	if game_world:
 		var number: Label = DAMAGE_NUMBER_SCRIPT.new()
 		number.text_override = "BLOCK"
+		number.color = Juice.COLOR_LIGHT_BLUE
+		number.pop_start = Juice.number_pop_effect
 		number.position = game_world.to_local(get_hit_point() + Vector2(0, -12))
 		game_world.add_child(number)
 	GameEvents.enemy_blocked.emit(self)

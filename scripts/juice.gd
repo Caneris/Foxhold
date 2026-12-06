@@ -123,6 +123,41 @@ func _ready() -> void:
 	GameEvents.heart_damaged.connect(_on_heart_damaged)
 
 
+## Styles a number label (font, outline, colour) and plays its animation: pop
+## from pop_start down to 1, rise, random sideways drift, fade out in the second
+## half of the lifetime, then frees it. Call once the label is in the tree, with
+## its position set to the point the number is centred on (parent-local).
+## With damage_numbers_enabled off it only rises and fades (no pop, no drift).
+func pop_number(label: Label, color: Color, pop_start: float, font_size: int = NUMBER_FONT_SIZE) -> void:
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	label.add_theme_font_override("font", NUMBER_FONT)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", NUMBER_OUTLINE_COLOR)
+	label.add_theme_constant_override("outline_size", NUMBER_OUTLINE_SIZE)
+	label.reset_size()
+	label.position = (label.position - label.size / 2.0).round()
+	label.pivot_offset_ratio = Vector2(0.5, 0.5)
+
+	var juicy := _is_on(damage_numbers_enabled)
+	var start := label.position
+	var tween := label.create_tween().set_parallel()
+	tween.tween_property(label, "position:y", start.y - roundf(number_rise), number_lifetime) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if juicy:
+		label.scale = Vector2.ONE * pop_start
+		tween.tween_property(label, "scale", Vector2.ONE, number_pop_duration) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		var drift := randf_range(number_drift_min, number_drift_max) * (1.0 if randf() < 0.5 else -1.0)
+		tween.tween_property(label, "position:x", start.x + roundf(drift), number_lifetime) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var fade_time := number_lifetime / 2.0
+	tween.tween_property(label, "modulate:a", 0.0, fade_time).set_delay(number_lifetime - fade_time) \
+			.set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(label.queue_free)
+
+
 ## Squash & stretch: scales target to base_scale * amount, then springs back.
 ## bottom_offset: distance from the node origin down to its bottom edge (unscaled,
 ## positive = down) for nodes not pivoted at the feet, keeps the bottom on the ground.
