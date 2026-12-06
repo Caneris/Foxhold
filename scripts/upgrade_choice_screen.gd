@@ -37,6 +37,7 @@ var _unlock_msec: int = 0
 
 
 func _ready() -> void:
+	add_to_group("menu") # Juice: no hitstop while a menu is visible
 	hide()
 
 

@@ -105,8 +105,8 @@ const COLOR_LIGHT_BLUE := Color("#73eff7")
 @export_group("Hitstop")
 ## Engine.time_scale while frozen.
 @export var hitstop_time_scale: float = 0.05
-@export var hitstop_elite: float = 0.05
-@export var hitstop_boss: float = 0.12
+@export var hitstop_elite: float = 0.08
+@export var hitstop_boss: float = 0.2
 ## Real seconds after a hitstop ends in which a new one is reduced.
 @export var hitstop_cooldown: float = 0.3
 ## Hitstop length during the cooldown; 0 = none.
@@ -117,6 +117,9 @@ const COLOR_LIGHT_BLUE := Color("#73eff7")
 
 # Time.get_ticks_msec() before which heart hits don't shake (cooldown)
 var _next_heart_shake_msec: int = 0
+var _hitstop_active: bool = false
+# Time.get_ticks_msec() until which a new hitstop counts as "during cooldown"
+var _hitstop_cooldown_until_msec: int = 0
 
 
 func _ready() -> void:
@@ -284,9 +287,32 @@ func shake(trauma: float) -> void:
 
 
 ## Freezes the game briefly (Engine.time_scale), then restores GameManager.debug_time_scale.
-@warning_ignore("unused_parameter")
+## Never nested; within hitstop_cooldown after the last one it is shortened to
+## hitstop_during_cooldown (0 = skipped). Skipped while paused or a menu is open.
+## The timer runs on real time and also while paused, so the time scale is
+## always restored (pause, game over or scene change during a hitstop).
 func hitstop(duration: float = 0.05) -> void:
-	pass # step 6
+	if not _is_on(hitstop_enabled) or _hitstop_active or duration <= 0.0 or _is_menu_open():
+		return
+	if Time.get_ticks_msec() < _hitstop_cooldown_until_msec:
+		duration = hitstop_during_cooldown
+		if duration <= 0.0:
+			return
+	_hitstop_active = true
+	Engine.time_scale = hitstop_time_scale
+	await get_tree().create_timer(duration, true, false, true).timeout
+	Engine.time_scale = GameManager.debug_time_scale # 1.0 outside debug mode
+	_hitstop_active = false
+	_hitstop_cooldown_until_msec = Time.get_ticks_msec() + int(hitstop_cooldown * 1000.0)
+
+
+func _is_menu_open() -> bool:
+	if get_tree().paused or GameManager.state != GameManager.GameState.PLAYING:
+		return true
+	for node in get_tree().get_nodes_in_group("menu"):
+		if node is CanvasItem and (node as CanvasItem).is_visible_in_tree():
+			return true
+	return false
 
 
 func _is_on(effect_switch: bool) -> bool:
@@ -299,8 +325,10 @@ func _on_enemy_killed(enemy: Node, source: StringName) -> void:
 	var stats: EnemyStats = enemy.get("stats") if is_instance_valid(enemy) else null
 	if stats and stats.is_boss():
 		shake(shake_kill_boss)
+		hitstop(hitstop_boss)
 	elif stats and stats.is_elite():
 		shake(shake_kill_elite)
+		hitstop(hitstop_elite)
 	elif source == &"click":
 		shake(shake_kill_click)
 
