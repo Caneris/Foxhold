@@ -49,6 +49,10 @@ const MAX_CRIT_CHANCE: float = 0.5
 @export var coin_value_mult: float = 1.0
 ## Multiplies the price of houses and walls (rounded up). Not heal or click upgrades.
 @export var build_cost_mult: float = 1.0
+## Coins still lying in the world when a wave ends fly to the heart on their
+## own and count this share of their value (sum rounded at the end). Collecting
+## them during the wave (click, workers) is worth more. Magnet card: 1.0.
+@export var end_of_wave_coin_factor: float = 0.5
 
 @export_group("Heart")
 ## Added to the heart's max health (the heart applies it, see heart.sync_max_health)

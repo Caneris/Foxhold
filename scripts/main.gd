@@ -151,6 +151,11 @@ var _debug_label: Label
 ## Sweep: the way of the cursor since the last physics frame is checked every
 ## this many px, so fast mouse moves skip no coin
 @export var coin_sweep_step: float = 6.0
+## Wave end: coins still lying fly to the heart one by one, nearest first,
+## every this many seconds (PlayerStats.end_of_wave_coin_factor of their value)
+@export var end_of_wave_coin_stagger: float = 0.05
+## With many coins the stagger shrinks, so all of them arrive within this time
+@export var end_of_wave_collect_max_duration: float = 1.5
 @export_group("")
 ## Physics layer of the enemy click areas
 const ENEMY_CLICK_MASK: int = 4
@@ -166,6 +171,11 @@ var _auto_click_held: bool = false
 # cursor (also in the build phase, also with auto_click_enabled off)
 var _sweep_held: bool = false
 var _sweep_last_pos := Vector2.ZERO
+# wave end collection: coins on their way, value share, sum so far, credited
+var _eow_coins: Array[RigidBody2D] = []
+var _eow_factor: float = 1.0
+var _eow_sum: float = 0.0
+var _eow_credited: int = 0
 var _auto_click_timer: float = 0.0
 # the "no charge" feedback was shown during this hold (only once per hold)
 var _charge_denied_this_hold: bool = false
@@ -506,12 +516,87 @@ func _get_coin_target() -> Vector2:
 
 ## Starts the flight of a coin to the heart (pop, sound); credited on arrival
 func _send_coin_to_heart(coin: RigidBody2D) -> void:
+	coin.collected.connect(_on_coin_arrived, CONNECT_ONE_SHOT)
+	_launch_coin(coin)
+
+
+## Flight of a coin to the heart: time and arc from its distance, pop and
+## sound when the arc starts (after delay)
+func _launch_coin(coin: RigidBody2D, delay: float = 0.0) -> void:
 	var target := _get_coin_target()
 	var far := clampf(coin.global_position.distance_to(target) / maxf(coin_flight_far_distance, 1.0), 0.0, 1.0)
-	coin.collected.connect(_on_coin_arrived, CONNECT_ONE_SHOT)
+	coin.flight_started.connect(func(c: RigidBody2D) -> void: Juice.coin_pickup(c.sprite), CONNECT_ONE_SHOT)
 	coin.collect_to(target, lerpf(coin_flight_time_min, coin_flight_time_max, far),
-			lerpf(coin_arc_height_min, coin_arc_height_max, far))
-	Juice.coin_pickup(coin.sprite)
+			lerpf(coin_arc_height_min, coin_arc_height_max, far), delay)
+
+
+## Wave end: every coin still lying in the world flies to the heart on its own,
+## free, nearest first, staggered. They count end_of_wave_coin_factor of their
+## value (read now, the Magnet card changes it). Coins carried by workers are
+## delivered as usual at full value.
+func _collect_coins_end_of_wave() -> void:
+	_finish_end_of_wave_collection()  # (never two at once)
+	var coins: Array[RigidBody2D] = []
+	for node in get_tree().get_nodes_in_group("coin"):
+		if node is RigidBody2D and _is_coin_collectable(node):
+			coins.append(node)
+	if coins.is_empty():
+		return
+	var target := _get_coin_target()
+	coins.sort_custom(func(a: RigidBody2D, b: RigidBody2D) -> bool:
+		return a.global_position.distance_squared_to(target) < b.global_position.distance_squared_to(target))
+	_eow_factor = maxf(GameManager.player_stats.end_of_wave_coin_factor, 0.0)
+	_eow_sum = 0.0
+	_eow_credited = 0
+	var stagger := end_of_wave_coin_stagger
+	if coins.size() > 1:
+		var room := maxf(end_of_wave_collect_max_duration - coin_flight_time_max, 0.0)
+		stagger = minf(stagger, room / float(coins.size() - 1))
+	for i in coins.size():
+		var coin := coins[i]
+		_eow_coins.append(coin)
+		coin.collected.connect(_on_end_of_wave_coin_arrived, CONNECT_ONE_SHOT)
+		_launch_coin(coin, stagger * i)
+
+
+## A wave end coin reached the heart: whole coins of the running sum are
+## credited, the rest is rounded with the last coin (then the summary shows)
+func _on_end_of_wave_coin_arrived(coin: Variant) -> void:
+	var index := _eow_coins.find(coin)
+	if index < 0:
+		return
+	_eow_coins.remove_at(index)
+	if is_instance_valid(coin):
+		_eow_sum += coin.value * _eow_factor
+		Juice.coin_heart_pulse(heart.animated_sprite)
+		if not coin.is_queued_for_deletion():
+			coin.queue_free()
+	var last := _eow_coins.is_empty()
+	var whole: int = roundi(_eow_sum) if last else floori(_eow_sum + 0.0001)
+	if whole > _eow_credited:
+		update_coin_count(whole - _eow_credited)
+		_eow_credited = whole
+	if last:
+		_show_end_of_wave_summary()
+
+
+## "+6 (½)" above the heart: what the coins left lying brought
+func _show_end_of_wave_summary() -> void:
+	if _eow_credited <= 0:
+		return
+	var text := "+%d" % _eow_credited
+	if is_equal_approx(_eow_factor, 0.5):
+		text += " (½)"
+	elif _eow_factor < 1.0:
+		text += " (%d%%)" % roundi(_eow_factor * 100.0)
+	_spawn_heart_text(text, Juice.COLOR_YELLOW, Juice.number_pop_strong)
+
+
+## Credits the wave end coins still on their way at once (next wave starts)
+func _finish_end_of_wave_collection() -> void:
+	for coin in _eow_coins.duplicate():
+		_on_end_of_wave_coin_arrived(coin)
+	_eow_coins.clear()
 
 
 ## A collected coin reached the heart: heart pulse, "+value", credit
@@ -616,6 +701,8 @@ func _on_build_phase_started(_next_wave_number: int, _next_wave_plan: Array[Dict
 	# build phase before wave 1 follows no wave.
 	if enemy_spawner.wave_number > 0:
 		GameEvents.wave_completed.emit(enemy_spawner.wave_number)
+		# after wave_completed: Interest counts the gold without these coins
+		_collect_coins_end_of_wave()
 	_update_wave_count_label()
 	_refresh_action_lock()
 	# every n-th completed wave the player first takes an upgrade card, the
@@ -707,6 +794,8 @@ func _start_next_wave() -> void:
 	# never keep a half placed building into the wave (refunds the cost)
 	if building_mode:
 		_cancel_building()
+	# coins of the last wave end still in the air are credited now
+	_finish_end_of_wave_collection()
 	enemy_spawner.start_wave()
 
 

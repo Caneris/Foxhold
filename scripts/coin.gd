@@ -1,6 +1,8 @@
 extends RigidBody2D
 
 signal clicked
+## The coin starts its arc to the heart (after the delay of collect_to)
+signal flight_started(coin)
 ## The coin arrived in the heart after collect_to (main credits it)
 signal collected(coin)
 
@@ -65,8 +67,9 @@ func _process(delta: float) -> void:
 
 ## Flies to target (global) on a quadratic Bezier arc arc_height px above the
 ## middle, speeding up towards the end, then emits collected. Physics and
-## picking are off from the start (workers drop their claim on it).
-func collect_to(target: Vector2, duration: float, arc_height: float) -> void:
+## picking are off from the start (workers drop their claim on it), the arc
+## starts after delay seconds (flight_started).
+func collect_to(target: Vector2, duration: float, arc_height: float, delay: float = 0.0) -> void:
 	if is_flying:
 		return
 	is_flying = true
@@ -77,10 +80,14 @@ func collect_to(target: Vector2, duration: float, arc_height: float) -> void:
 	collision_mask = 0
 	set_grabbable(false)
 	modulate.a = 1.0
-	_flight_start = global_position
 	_flight_target = target
-	_flight_control = (_flight_start + target) / 2.0 + Vector2(0.0, -arc_height)
 	var tween := create_tween()
+	if delay > 0.0:
+		tween.tween_interval(delay)
+	tween.tween_callback(func() -> void:
+		_flight_start = global_position
+		_flight_control = (_flight_start + target) / 2.0 + Vector2(0.0, -arc_height)
+		flight_started.emit(self))
 	tween.tween_method(_set_flight_t, 0.0, 1.0, maxf(duration, 0.01)) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void: collected.emit(self))
