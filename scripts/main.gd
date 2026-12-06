@@ -618,7 +618,7 @@ func _collect_lying_coins(all_coins: bool = false) -> void:
 		_eow_credited = 0
 	var stagger := end_of_wave_coin_stagger
 	if coins.size() > 1:
-		var room := maxf(end_of_wave_collect_max_duration - coin_flight_time_max, 0.0)
+		var room := maxf(end_of_wave_collect_max_duration - coin_flight_time_max - Juice.get_coin_hop_time(), 0.0)
 		stagger = minf(stagger, room / float(coins.size() - 1))
 	for i in coins.size():
 		var coin := coins[i]

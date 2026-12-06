@@ -138,6 +138,21 @@ const COLOR_LIGHT_BLUE := Color("#73eff7")
 @export var coin_heart_pulse_duration: float = 0.12
 ## Small "+value" at the heart for every coin collected by hand
 @export var coin_heart_number_enabled: bool = true
+## Little hop up before the flight (anticipation), px and seconds. Keep the
+## time >= coin_pop_duration: the stretch starts after the pop.
+@export var coin_hop_height: float = 6.0
+@export var coin_hop_duration: float = 0.12
+## Vertical stretch while flying: +coin_stretch_max at coin_stretch_full_speed
+## px/s vertical speed (narrower by half as much). Only vertical, so the pixel
+## art never rotates; the drop into the heart is vertical anyway.
+@export var coin_stretch_max: float = 0.3
+@export var coin_stretch_full_speed: float = 700.0
+## Sparkle trail: one pixel every coin_sparkle_spacing px of flight, fades in
+## coin_sparkle_lifetime s and sinks coin_sparkle_sink px; some are white
+@export var coin_sparkle_spacing: float = 8.0
+@export var coin_sparkle_lifetime: float = 0.3
+@export var coin_sparkle_sink: float = 3.0
+@export_range(0.0, 1.0) var coin_sparkle_white_chance: float = 0.25
 @export_group("")
 #endregion
 
@@ -243,6 +258,33 @@ func coin_pickup(sprite: Node2D) -> void:
 	player.stream = coin_sound
 	player.pitch_scale = _coin_pitch
 	player.play()
+
+
+## Seconds of the hop before a coin's flight (0 with the coin juice off)
+func get_coin_hop_time() -> float:
+	return coin_hop_duration if _is_on(coin_juice_enabled) and coin_hop_height > 0.0 else 0.0
+
+
+## One sparkle of a flying coin's trail: a 1 px (sometimes 2 px) square in
+## yellow or white at pos (global, whole pixels, ±2 px), sinking and fading
+func coin_sparkle(parent: Node, pos: Vector2) -> void:
+	if not _is_on(coin_juice_enabled) or parent == null or not is_instance_valid(parent):
+		return
+	var dot := ColorRect.new()
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var white := randf() < coin_sparkle_white_chance
+	dot.color = COLOR_WHITE if white else COLOR_YELLOW
+	var px := 2.0 if randf() < 0.3 else 1.0
+	dot.size = Vector2(px, px)
+	dot.z_index = 4 # below the coin (5)
+	parent.add_child(dot)
+	var at := (pos + Vector2(randi_range(-2, 2), randi_range(-2, 2))).round()
+	dot.global_position = at
+	var tween := dot.create_tween().set_parallel()
+	tween.tween_method(func(y: float) -> void: dot.global_position.y = roundf(y),
+			at.y, at.y + coin_sparkle_sink, coin_sparkle_lifetime)
+	tween.tween_property(dot, "modulate:a", 0.0, coin_sparkle_lifetime).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(dot.queue_free)
 
 
 ## Current pitch of the coin pickup sound (1 = no combo)

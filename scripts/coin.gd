@@ -97,9 +97,11 @@ func _process(delta: float) -> void:
 ## Flies to target (global) on a quadratic Bezier arc whose control point is
 ## arc_height px above the higher of start and target, straight above the
 ## target: the coin rises, then drops vertically into the heart, speeding up
-## towards the end. Emits collected on arrival. Physics and
-## picking are off from the start (workers drop their claim on it), the arc
-## starts after delay seconds (flight_started).
+## strongly towards the end (cubic ease in). Before the arc a little hop
+## (anticipation, Juice.coin_hop_*), during it a vertical stretch and a sparkle
+## trail. Emits collected on arrival. Physics and picking are off from the
+## start (workers drop their claim on it), the hop starts after delay seconds
+## (flight_started: pop and sound).
 func collect_to(target: Vector2, duration: float, arc_height: float, delay: float = 0.0) -> void:
 	if is_flying:
 		return
@@ -118,15 +120,48 @@ func collect_to(target: Vector2, duration: float, arc_height: float, delay: floa
 	var tween := create_tween()
 	if delay > 0.0:
 		tween.tween_interval(delay)
+	tween.tween_callback(func() -> void: flight_started.emit(self))
+	var hop_time := Juice.get_coin_hop_time()
+	if hop_time > 0.0:
+		var hop_from := global_position.y
+		tween.tween_method(func(y: float) -> void: global_position.y = roundf(y),
+				hop_from, hop_from - Juice.coin_hop_height, hop_time) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_callback(func() -> void:
 		_flight_start = global_position
-		_flight_control = Vector2(target.x, minf(_flight_start.y, target.y) - arc_height)
-		flight_started.emit(self))
+		_flight_prev = global_position
+		_sparkle_distance = 0.0
+		_flight_control = Vector2(target.x, minf(_flight_start.y, target.y) - arc_height))
 	tween.tween_method(_set_flight_t, 0.0, 1.0, maxf(duration, 0.01)) \
-			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.tween_callback(func() -> void: collected.emit(self))
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void:
+		sprite.scale = Vector2.ONE
+		collected.emit(self))
+
+var _flight_prev := Vector2.ZERO
+var _sparkle_distance : float = 0.0
 
 func _set_flight_t(t: float) -> void:
 	var a := _flight_start.lerp(_flight_control, t)
 	var b := _flight_control.lerp(_flight_target, t)
-	global_position = a.lerp(b, t).round()
+	var pos := a.lerp(b, t)
+	global_position = pos.round()
+	var step := pos - _flight_prev
+	_flight_prev = pos
+	_update_stretch(step)
+	_sparkle_distance += step.length()
+	var spacing := maxf(Juice.coin_sparkle_spacing, 1.0)
+	if _sparkle_distance >= spacing:
+		_sparkle_distance = fmod(_sparkle_distance, spacing)
+		Juice.coin_sparkle(get_parent(), global_position)
+
+## Vertical stretch by the vertical speed of this frame (Juice.coin_stretch_*)
+func _update_stretch(step: Vector2) -> void:
+	if not (Juice.enabled and Juice.coin_juice_enabled and Juice.squash_enabled):
+		return
+	var delta := get_process_delta_time()
+	if delta <= 0.0:
+		return
+	var amount := clampf(absf(step.y) / delta / maxf(Juice.coin_stretch_full_speed, 1.0), 0.0, 1.0) \
+			* Juice.coin_stretch_max
+	sprite.scale = Vector2(1.0 - amount * 0.5, 1.0 + amount)
