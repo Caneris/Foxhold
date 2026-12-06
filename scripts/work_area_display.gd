@@ -1,7 +1,7 @@
 extends Node2D
 class_name WorkAreaDisplay
 ## Half transparent band on the floor that shows the work area of the workers
-## of a house (house x ± PlayerStats.worker_work_radius). Child of the house,
+## of a house (house x ± house.get_work_radius()). Child of the house,
 ## whose origin is on the floor. Shown while the house is focused and while a
 ## house is being placed. Redraws on its own when the radius changes (upgrades).
 
@@ -15,12 +15,20 @@ var _drawn_radius: float = -1.0
 
 
 func _process(_delta: float) -> void:
-	if visible and WorkerFoxling.get_work_radius() != _drawn_radius:
+	if visible and _get_radius() != _drawn_radius:
 		queue_redraw()
 
 
+## Radius of the parent house (tree house bonus), else the global one
+func _get_radius() -> float:
+	var house := get_parent()
+	if house and house.has_method("get_work_radius"):
+		return house.get_work_radius()
+	return WorkerFoxling.get_work_radius()
+
+
 func _draw() -> void:
-	var r: float = WorkerFoxling.get_work_radius()
+	var r: float = _get_radius()
 	_drawn_radius = r
 	if r <= 0.0:
 		return

@@ -1,8 +1,8 @@
 extends BaseFoxling
 class_name WorkerFoxling
 ## Worker foxling - economy and repair, inside a fixed work area around its
-## house (home_position.x ± GameManager.player_stats.worker_work_radius,
-## horizontal only). Everything outside the work area is ignored. Priorities:
+## house (home_position.x ± the house's work radius: PlayerStats.worker_work_radius
+## plus the tree house bonus, horizontal only). Everything outside the work area is ignored. Priorities:
 ## 1. a carried coin is always brought to the heart first (wherever it is)
 ## 2. the heart is repaired, if its center is in the work area
 ## 3. the nearest damaged wall in the work area is repaired
@@ -17,6 +17,9 @@ signal coin_deposited(coin)
 ## Patrol radius as a share of the work area radius (so idle workers walk
 ## further when the work area grows; replaces the scene's patrol_radius)
 @export_range(0.0, 1.0) var patrol_fraction: float = 0.8
+## The house that spawned this worker (its work area radius, see
+## get_my_work_radius). null = the global radius.
+var home_house: Node2D = null
 ## Horizontal distance to the heart's center at which a carried coin is deposited
 @export var deposit_distance: float = 30.0
 
@@ -74,7 +77,7 @@ func _on_foxling_ready() -> void:
 	heart_reference = get_tree().current_scene.get_node("%Heart")
 	add_to_group("workers")
 	# first patrol already follows the work area (base _ready used the scene value)
-	patrol_radius = get_work_radius() * patrol_fraction
+	patrol_radius = get_my_work_radius() * patrol_fraction
 	current_patrol_radius = patrol_radius * randf_range(0.95, 1.05)
 
 
@@ -88,7 +91,7 @@ func _get_loop_animation() -> StringName:
 func _process_state(delta: float) -> void:
 	# follows the work area (upgrades apply at once, patrol() picks it up at
 	# its next turn)
-	patrol_radius = get_work_radius() * patrol_fraction
+	patrol_radius = get_my_work_radius() * patrol_fraction
 	match current_state:
 		State.IDLE:
 			_state_idle(delta)
@@ -108,15 +111,24 @@ func _process_state(delta: float) -> void:
 
 # --- Work area ----------------------------------------------------------------
 
-## Radius of the work area, read every time (upgrades apply at once)
+## Global base radius of the work area, read every time (upgrades apply at
+## once). A house adds its own bonus on top (tree house), see get_my_work_radius.
 static func get_work_radius() -> float:
 	return maxf(GameManager.player_stats.worker_work_radius, 0.0)
+
+
+## Work area radius of this worker: the one of its house, else the global one
+func get_my_work_radius() -> float:
+	if is_instance_valid(home_house) and not home_house.is_queued_for_deletion() \
+			and home_house.has_method("get_work_radius"):
+		return maxf(home_house.get_work_radius(), 0.0)
+	return get_work_radius()
 
 
 ## Whether a point lies in this worker's work area (around its house: the
 ## worker is spawned above the house, so home_position.x is the house's x)
 func is_in_work_area(point: Vector2) -> bool:
-	return absf(point.x - home_position.x) <= get_work_radius()
+	return absf(point.x - home_position.x) <= get_my_work_radius()
 
 
 # --- States -------------------------------------------------------------------

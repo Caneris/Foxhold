@@ -13,6 +13,9 @@ const TREEHOUSE_SPRITE_POS := Vector2(0, -38)
 const TREEHOUSE_SHAPE_SIZE := Vector2(58, 74)
 const TREEHOUSE_SHAPE_POS := Vector2(0, -37)
 const TREEHOUSE_COUNT_OFFSET_TOP : float = -86.0
+## Added to the workers' work area radius (PlayerStats.worker_work_radius) of
+## this house once it is a tree house: the bigger house gets a bigger area
+@export var treehouse_work_radius_bonus: float = 24.0
 var game_world : Node2D
 
 # id in the structures array in main.gd
@@ -108,6 +111,15 @@ func set_focused(is_focused: bool) -> void:
 func set_placing(is_placing: bool) -> void:
 	placing = is_placing
 	_update_work_area_display()
+
+
+## Work area radius of this house's workers: the global radius (cards apply to
+## every house), plus treehouse_work_radius_bonus from the tree house level on
+func get_work_radius() -> float:
+	var radius := WorkerFoxling.get_work_radius()
+	if level >= TREEHOUSE_LEVEL:
+		radius += treehouse_work_radius_bonus
+	return radius
 
 
 func _update_work_area_display() -> void:
@@ -226,6 +238,8 @@ func _spawn_foxling(type : String) -> void:
 	foxling.item_type = type
 	foxling.game_world = game_world
 	foxling.global_position = global_position + Vector2(0, -10)  # Spawn at the door
+	if "home_house" in foxling:
+		foxling.home_house = self  # workers read the work area radius of their house
 	# get_tree().current_scene.add_child(foxling)
 	game_world.add_child(foxling)
 	var foxling_sprite := foxling.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
