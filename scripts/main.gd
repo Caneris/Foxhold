@@ -138,6 +138,8 @@ var _debug_label: Label
 @export_group("")
 ## Physics layer of the enemy click areas
 const ENEMY_CLICK_MASK: int = 4
+# layer of the coins' PickArea (scenes/coin.tscn), only used for picking
+const COIN_PICK_MASK: int = 128
 # next enemy type of the debug spawn key (E)
 var _debug_enemy_index: int = 0
 var _auto_click_held: bool = false
@@ -306,6 +308,24 @@ func _notification(what: int) -> void:
 
 func _physics_process(delta: float) -> void:
 	_process_auto_click(delta)
+	_update_cursor_world_state()
+
+
+func _exit_tree() -> void:
+	CursorManager.set_world_hover(false, false)
+
+
+## Tells CursorManager what is under the cursor in the game world (enemy or
+## grabbable coin = hover, no click charge during a wave = disabled). Runs in
+## the physics step because of the space state queries.
+func _update_cursor_world_state() -> void:
+	if building_mode or upgrade_choice_open \
+			or not _is_mouse_over_game_world() or _is_mouse_over_ui(ui_layer):
+		CursorManager.set_world_hover(false, false)
+		return
+	var no_charge: bool = enemy_spawner.wave_in_progress and click_charges.charges <= 0
+	var hover: bool = not no_charge and (_get_enemy_under_mouse() != null or _is_coin_under_mouse())
+	CursorManager.set_world_hover(hover, no_charge)
 
 
 ## Press / release of the left mouse button (from _input, before the press
@@ -383,6 +403,20 @@ func _get_enemy_under_mouse() -> Node2D:
 				or (enemy.z_index == best.z_index and enemy.is_greater_than(best)):
 			best = enemy
 	return best
+
+
+## Whether a grabbable coin (PickArea with input_pickable) is under the cursor
+func _is_coin_under_mouse() -> bool:
+	var query := PhysicsPointQueryParameters2D.new()
+	query.position = game_world.get_global_mouse_position()
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	query.collision_mask = COIN_PICK_MASK
+	for hit in game_world.get_world_2d().direct_space_state.intersect_point(query, 8):
+		var area := hit.collider as Area2D
+		if area and area.input_pickable:
+			return true
+	return false
 
 
 func _enemy_from_click_collider(collider: Object) -> Node2D:
