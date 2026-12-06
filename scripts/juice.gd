@@ -105,7 +105,8 @@ const COLOR_LIGHT_BLUE := Color("#73eff7")
 @export_group("Hitstop")
 ## Engine.time_scale while frozen.
 @export var hitstop_time_scale: float = 0.05
-@export var hitstop_elite: float = 0.08
+## Elite kills: 0 = no hitstop (the shake hides a short freeze, the boss keeps it special)
+@export var hitstop_elite: float = 0.0
 @export var hitstop_boss: float = 0.2
 ## Real seconds after a hitstop ends in which a new one is reduced.
 @export var hitstop_cooldown: float = 0.3
