@@ -169,7 +169,9 @@ func _find_blocking_structure(dir: Vector2) -> Node2D:
 			result = col
 			break
 		if col.is_in_group("wall") or col.is_in_group("walls"):
-			if col.is_destroyed:
+			# destroyed (also while being rebuilt), or finished while this
+			# enemy stood inside it (walks on, see wall.lets_pass)
+			if col.is_destroyed or (col.has_method("lets_pass") and col.lets_pass(self)):
 				sight.add_exception(col)
 				continue
 			result = col

@@ -20,6 +20,18 @@ var level := 0
 
 var is_destroyed: bool = false
 
+## Alpha of the intact sprite while a destroyed wall is being rebuilt (it only
+## blocks again at full health). Not used if the SpriteFrames have a
+## "repairing" animation (scaffold, hook for a later sprite).
+@export var repair_ghost_alpha := 0.5
+## Extra px around the wall rect: enemies standing in the wall when it is
+## finished may walk on through it (see lets_pass)
+const PASS_MARGIN := 4.0
+const REPAIRING_ANIMATION := &"repairing"
+# enemies standing in the wall when it was finished (they walk on through it)
+var _pass_through: Array[Node2D] = []
+var _heal_flash_tween: Tween
+
 @onready var animated_sprite: AnimatedSprite2D = $Sprite2D
 @onready var health_bar: StructureHealthBar = %HealthBar
 ## The painted wall is not centred in its 64x64 frame: x of its middle pixel
@@ -161,11 +173,81 @@ func take_damage(amount: int, attacker: Node = null):
 func _set_destroyed(destroyed: bool):
 	is_destroyed = destroyed
 	# $CollisionShape2D.set_deferred("disabled", destroyed)
+	_update_visual()
 
-	if destroyed:
-		$Sprite2D.play("destroyed")
+
+## A destroyed wall that is being rebuilt: some health, but it does not block,
+## take damage or stop projectiles until it is fully repaired
+func is_under_repair() -> bool:
+	return is_destroyed and health_bar.value > 0
+
+
+## The one rule for destroyed walls: they only stand again at full health
+## (call after every health change). Also refreshes the sprite.
+func _update_repair_state() -> void:
+	if is_destroyed and health_bar.value >= max_health:
+		_set_destroyed(false)
+		_let_enemies_inside_pass()
+		Juice.squash_building(animated_sprite)
 	else:
-		$Sprite2D.play("default")  # or "intact"/"normal"
+		_update_visual()
+
+
+## Animation and alpha for the state: destroyed (rubble), being rebuilt
+## ("repairing" animation if there is one, else the intact sprite half
+## transparent) or intact
+func _update_visual() -> void:
+	var anim := &"default"
+	if is_under_repair():
+		if animated_sprite.sprite_frames.has_animation(REPAIRING_ANIMATION):
+			anim = REPAIRING_ANIMATION
+	elif is_destroyed:
+		anim = &"destroyed"
+	if animated_sprite.animation != anim or not animated_sprite.is_playing():
+		animated_sprite.play(anim)
+	animated_sprite.modulate.a = _get_base_alpha()
+
+
+func _get_base_alpha() -> float:
+	if is_under_repair() and not animated_sprite.sprite_frames.has_animation(REPAIRING_ANIMATION):
+		return repair_ghost_alpha
+	return 1.0
+
+
+## Green flash on heal / repair, back to the current base alpha
+func _flash_heal() -> void:
+	if _heal_flash_tween and _heal_flash_tween.is_valid():
+		_heal_flash_tween.kill()
+	var alpha := _get_base_alpha()
+	_heal_flash_tween = create_tween()
+	_heal_flash_tween.tween_property(animated_sprite, "modulate", Color(0.5, 1.5, 0.5, alpha), 0.1)
+	_heal_flash_tween.tween_property(animated_sprite, "modulate", Color(1, 1, 1, alpha), 0.1)
+
+
+## Enemies standing in the wall when it is finished walk on through it instead
+## of getting stuck inside (see lets_pass)
+func _let_enemies_inside_pass() -> void:
+	_pass_through.clear()
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if enemy is Node2D and _is_inside(enemy):
+			_pass_through.append(enemy)
+
+
+## Whether this wall lets enemy pass although it is intact: the enemy stood in
+## the wall when it was finished and has not left it yet. Asked by the enemies'
+## sight ray (ground_enemy.gd).
+func lets_pass(enemy: Node2D) -> bool:
+	if not enemy in _pass_through:
+		return false
+	if is_instance_valid(enemy) and _is_inside(enemy):
+		return true
+	_pass_through.erase(enemy)
+	return false
+
+
+func _is_inside(node: Node2D) -> bool:
+	var rect: Rect2 = main_scene.get_structure_world_rect(self).grow(PASS_MARGIN)
+	return node.global_position.x >= rect.position.x and node.global_position.x <= rect.end.x
 
 
 ## cost_data items refunded when this wall is torn down, scaled by its health
@@ -195,21 +277,16 @@ func repair(amount: int):
 ## Heal the wall by a specific amount (used by Worker foxlings)
 func heal(amount: int) -> void:
 	health_bar.value = min(health_bar.value + amount, max_health)
-
-	if is_destroyed and health_bar.value > 0:
-		_set_destroyed(false)
-
-	# Flash green to indicate healing
-	var tween = create_tween()
-	tween.tween_property(animated_sprite, "modulate", Color(0.5, 1.5, 0.5, 1), 0.1)
-	tween.tween_property(animated_sprite, "modulate", Color(1, 1, 1, 1), 0.1)
+	_update_repair_state()
+	_flash_heal()
 
 
-## Raises the max health and heals by the same amount (Bulwark card)
+## Raises the max health and heals by the same amount (Bulwark card). A wall
+## being rebuilt must then be repaired up to the new maximum.
 func add_max_health(amount: int) -> void:
 	max_health += amount
 	health_bar.max_value = max_health
-	heal(amount)
+	heal(amount) # heal() applies the repair rule
 	if focused:
 		main_scene.update_focused_wall_labels()
 
@@ -231,6 +308,7 @@ func rebuild():
 	if is_destroyed:
 		health_bar.value = max_health
 		_set_destroyed(false)
+		_let_enemies_inside_pass()
 
 
 func destroy() -> void: # destroyed by player not enemy
@@ -241,12 +319,6 @@ func destroy() -> void: # destroyed by player not enemy
 func repair_wall() -> void:
 	var repair_amount = int(repair_perc * max_health)
 	health_bar.value = min(health_bar.value + repair_amount, max_health)
-
-	# If wall was destroyed, restore it
-	if is_destroyed and health_bar.value > 0:
-		_set_destroyed(false)  # This already calls animated_sprite.play("default")
-
-	# Flash green to indicate repair
-	var tween = create_tween()
-	tween.tween_property(animated_sprite, "modulate", Color(0.5, 1.5, 0.5, 1), 0.1)
-	tween.tween_property(animated_sprite, "modulate", Color(1, 1, 1, 1), 0.1)
+	# a destroyed wall only stands again at full health
+	_update_repair_state()
+	_flash_heal()
