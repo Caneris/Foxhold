@@ -24,6 +24,7 @@ config/icon="res://icon.svg"
 GameManager="*res://scripts/game_manager.gd"
 GameEvents="*res://scripts/game_events.gd"
 Telemetry="*res://scripts/telemetry.gd"
+CursorManager="*res://scripts/cursor_manager.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]
