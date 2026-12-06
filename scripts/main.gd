@@ -285,6 +285,7 @@ func _ready() -> void:
 	# roguelite upgrade cards (the player stats were reset for this run above)
 	heart.sync_max_health()
 	upgrade_choice_screen.get_stacks = upgrade_manager.get_stacks
+	upgrade_choice_screen.effects_bar = ui.active_effects_bar
 	upgrade_choice_screen.upgrade_chosen.connect(upgrade_manager.choose)
 	upgrade_manager.upgrade_applied.connect(_on_upgrade_applied)
 	upgrade_manager.offer_finished.connect(_on_upgrade_offer_finished)

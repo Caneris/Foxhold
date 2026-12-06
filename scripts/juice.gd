@@ -451,7 +451,9 @@ func ui_punch(target: Control, scale_peak: float = 1.3, duration: float = 0.15,
 	target.modulate = Color.WHITE
 	if label:
 		label.remove_theme_color_override(&"font_color")
-	target.pivot_offset_ratio = Vector2(0.5, 0.5)
+	# centre pivot (pivot_offset adds to the ratio: keep a custom one as it is)
+	if target.pivot_offset == Vector2.ZERO:
+		target.pivot_offset_ratio = Vector2(0.5, 0.5)
 
 	var tween := target.create_tween().set_ignore_time_scale(true)
 	target.set_meta(&"juice_punch_tween", tween)
@@ -577,6 +579,7 @@ func coin_heart_pulse(heart_sprite: Node2D) -> void:
 ##   z_index: int           overrides the preset's (sparks and death 12: above the
 ##                          enemies (EnemyContainer 10), coin glitter 6, dust 3)
 ##   extents: Vector2       rectangle emission with these half extents
+##   velocity_mult: float   factor on the preset's start velocity
 ## Pixel size = the preset's scale_amount (1 = 1 px with the 1x1 texture).
 ## Inherits the parent's process mode (pauses with the game) and slows down in
 ## a hitstop like everything else.
@@ -607,6 +610,10 @@ func burst(preset: StringName, parent: Node, pos: Vector2, options: Dictionary =
 	if options.has(&"extents"):
 		particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 		particles.emission_rect_extents = options[&"extents"]
+	if options.has(&"velocity_mult"):
+		var mult := float(options[&"velocity_mult"])
+		particles.initial_velocity_min *= mult
+		particles.initial_velocity_max *= mult
 
 	parent.add_child(particles)
 	particles.global_position = pos.round()

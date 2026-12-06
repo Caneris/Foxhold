@@ -29,6 +29,12 @@ const SCREEN_MARGIN: float = 16.0
 var _tiles: Dictionary = {}
 ## UpgradeEffect -> Time.get_ticks_msec() of the last flash
 var _last_flash: Dictionary = {}
+## UpgradeEffect -> stacks at the last refresh (a raised stack punches its tile)
+var _shown_stacks: Dictionary = {}
+## Punch of a tile that appears or gets a stack (Juice.ui_punch)
+const PUNCH_SCALE: float = 1.3
+const PUNCH_DURATION: float = 0.2
+const PUNCH_FLASH := Color(2.0, 1.8, 1.2)
 
 var _hover_panel: PanelContainer
 var _hover_title: Label
@@ -60,6 +66,7 @@ func add_effect(effect: UpgradeEffect) -> void:
 	_tiles[effect] = tile
 	effect.triggered.connect(_on_effect_triggered)
 	refresh()
+	Juice.ui_punch(tile, PUNCH_SCALE, PUNCH_DURATION, PUNCH_FLASH)
 
 
 ## Updates the stack counts (after every card taken)
@@ -69,6 +76,9 @@ func refresh() -> void:
 			var label: Label = _tiles[effect].get_meta("stacks_label")
 			label.text = "×%d" % effect.stacks
 			label.visible = effect.stacks > 1
+			if _shown_stacks.has(effect) and effect.stacks > _shown_stacks[effect]:
+				Juice.ui_punch(_tiles[effect], PUNCH_SCALE, PUNCH_DURATION, PUNCH_FLASH)
+			_shown_stacks[effect] = effect.stacks
 	if _hovered:
 		_show_hover(_hovered)
 
@@ -117,8 +127,27 @@ func _create_tile(effect: UpgradeEffect) -> PanelContainer:
 	tile.set_meta("stacks_label", stacks)
 
 	# scale around the center when flashing
-	tile.resized.connect(func(): tile.pivot_offset = tile.size / 2.0)
+	tile.pivot_offset_ratio = Vector2(0.5, 0.5)
 	return tile
+
+
+## Global rect a chosen card flies to: the tile of this card if it was taken
+## before, else where its new tile will appear (the bar is right aligned, a new
+## tile comes last: right end of the last row)
+func get_drop_target(upgrade: UpgradeData) -> Rect2:
+	var last_tile: Control = null
+	for effect in _tiles:
+		if not is_instance_valid(effect):
+			continue
+		var tile: Control = _tiles[effect]
+		if effect.upgrade == upgrade or (effect.upgrade and effect.upgrade.id == upgrade.id):
+			return tile.get_global_rect()
+		if last_tile == null or tile.get_index() > last_tile.get_index():
+			last_tile = tile
+	var tile_size := Vector2.ONE * (ICON_SIZE + 2.0 * (ART_PIXEL * 2.0 + TILE_PADDING))
+	var bar_rect := get_global_rect()
+	var top := last_tile.get_global_rect().position.y if last_tile else bar_rect.position.y
+	return Rect2(Vector2(bar_rect.end.x - tile_size.x, top), tile_size)
 
 
 ## Rarity coloured line, one art pixel wide, inside the dark wood frame
