@@ -1,0 +1,161 @@
+extends Node
+## Game feel ("juice") autoload "Juice": damage number styling, squash & stretch,
+## hit flash, screenshake and hitstop. All tuning values live here, callers only
+## pass what differs per call site.
+##
+## Rule for every effect: kill the running tween of the same effect on the same
+## node, reset the value to its base, then start again. Otherwise fast repeated
+## calls fight each other and leave nodes stretched or tinted.
+##
+## Pixel-perfect: the world renders at 640x360 with snapped transforms, so all
+## offsets and drifts are rounded to whole pixels, and scale effects always end
+## exactly on the node's base scale and position.
+##
+## Autoload is the scene scenes/juice.tscn (not this script), so switches and
+## tuning values can be set in its inspector before playing. Values changed
+## there override the defaults below.
+##
+## Must be registered after GameEvents (connects to its signals in _ready).
+
+#region Switches
+@export_group("Switches")
+## Master switch: false turns every effect off.
+@export var enabled: bool = true
+@export var damage_numbers_enabled: bool = true
+@export var squash_enabled: bool = true
+## Squash enemies on foxling/projectile hits too (off: too busy with many foxlings).
+@export var squash_on_foxling_hits: bool = false
+@export var flash_enabled: bool = true
+@export var shake_enabled: bool = true
+@export var hitstop_enabled: bool = true
+#endregion
+
+#region Damage numbers (step 2)
+@export_group("Damage numbers")
+const NUMBER_FONT: Font = preload("res://fonts/Minecraft.ttf")
+## Minecraft.ttf is only sharp at 8 or 16.
+const NUMBER_FONT_SIZE: int = 8
+const NUMBER_FONT_SIZE_CRIT: int = 16
+const NUMBER_OUTLINE_SIZE: int = 2
+const NUMBER_OUTLINE_COLOR := Color.BLACK
+
+# Sweetie 16 palette
+const COLOR_YELLOW := Color("#ffcd75")
+const COLOR_ORANGE := Color("#ef7d57")
+const COLOR_RED := Color("#b13e53")
+const COLOR_WHITE := Color("#f4f4f4")
+const COLOR_LIGHT_BLUE := Color("#73eff7")
+
+## Total lifetime of a number in seconds.
+@export var number_lifetime: float = 0.6
+## Pixels the number rises over its lifetime.
+@export var number_rise: float = 12.0
+## Random sideways drift range in pixels (sign is random too).
+@export var number_drift_min: float = 3.0
+@export var number_drift_max: float = 6.0
+## Pop: start scale shrinks to 1.0 in number_pop_duration (TRANS_BACK, EASE_OUT).
+@export var number_pop_duration: float = 0.12
+@export var number_pop_normal: float = 1.6
+@export var number_pop_strong: float = 1.8
+@export var number_pop_kill: float = 2.0
+## Effect card numbers (DamageNumber.spawn) and "BLOCK".
+@export var number_pop_effect: float = 1.4
+## A click hit counts as strong at this fraction of the enemy's max health.
+@export var strong_hit_fraction: float = 0.3
+#endregion
+
+#region Squash & stretch (step 3)
+@export_group("Squash & stretch")
+@export var squash_enemy_amount := Vector2(1.2, 0.8)
+@export var squash_enemy_duration: float = 0.15
+@export var squash_building_amount := Vector2(1.3, 0.7)
+@export var squash_building_duration: float = 0.25
+## Foxling spawn "pop out": starts at spawn_start, overshoots to spawn_overshoot, ends at (1, 1).
+@export var squash_spawn_start := Vector2(0.6, 1.4)
+@export var squash_spawn_overshoot := Vector2(1.2, 0.85)
+@export var squash_spawn_duration: float = 0.25
+## Share of the duration spent going into the squash; the rest springs back.
+@export var squash_in_ratio: float = 0.35
+#endregion
+
+#region Hit flash (step 4)
+@export_group("Hit flash")
+@export var flash_duration: float = 0.1
+## A new flash while the old one is still above this value is shorter and weaker,
+## so enemies under many foxlings flicker instead of staying white.
+@export var flash_busy_threshold: float = 0.5
+@export var flash_busy_strength: float = 0.7
+@export var flash_busy_duration: float = 0.05
+#endregion
+
+#region Screenshake (step 5)
+@export_group("Screenshake")
+@export var shake_kill_click: float = 0.1
+@export var shake_kill_elite: float = 0.3
+@export var shake_kill_boss: float = 0.6
+## Heart hit trauma = clamp(amount / max_health * factor, min, max)
+@export var shake_heart_factor: float = 5.0
+@export var shake_heart_min: float = 0.1
+@export var shake_heart_max: float = 0.6
+## No new heart shake within this many (real) seconds after the last one.
+@export var shake_heart_cooldown: float = 0.4
+#endregion
+
+#region Hitstop (step 6)
+@export_group("Hitstop")
+## Engine.time_scale while frozen.
+@export var hitstop_time_scale: float = 0.05
+@export var hitstop_elite: float = 0.05
+@export var hitstop_boss: float = 0.12
+## Real seconds after a hitstop ends in which a new one is reduced.
+@export var hitstop_cooldown: float = 0.3
+## Hitstop length during the cooldown; 0 = none.
+@export var hitstop_during_cooldown: float = 0.0
+@export_group("")
+#endregion
+
+
+func _ready() -> void:
+	# Hitstop must be able to restore the time scale, and the shake to keep
+	# running, regardless of pause state.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	GameEvents.enemy_killed.connect(_on_enemy_killed)
+	GameEvents.heart_damaged.connect(_on_heart_damaged)
+
+
+## Squash & stretch: scales target to base_scale * amount, then springs back.
+## bottom_offset: distance from the node origin down to its bottom edge (unscaled,
+## positive = down) for nodes not pivoted at the feet, keeps the bottom on the ground.
+@warning_ignore("unused_parameter")
+func squash(target: Node2D, amount: Vector2 = Vector2(1.3, 0.7), duration: float = 0.2, bottom_offset: float = 0.0) -> void:
+	pass # step 3
+
+
+## White hit flash through the "flash" uniform of shaders/outline.gdshader.
+@warning_ignore("unused_parameter")
+func flash(target: CanvasItem, strength: float = 1.0, duration: float = 0.1) -> void:
+	pass # step 4
+
+
+## Adds trauma (0..1) to the camera shake (camera.gd, group "camera").
+@warning_ignore("unused_parameter")
+func shake(trauma: float) -> void:
+	pass # step 5
+
+
+## Freezes the game briefly (Engine.time_scale), then restores GameManager.debug_time_scale.
+@warning_ignore("unused_parameter")
+func hitstop(duration: float = 0.05) -> void:
+	pass # step 6
+
+
+func _is_on(effect_switch: bool) -> bool:
+	return enabled and effect_switch
+
+
+func _on_enemy_killed(_enemy: Node, _source: StringName) -> void:
+	pass # shake (step 5) and hitstop (step 6) rules
+
+
+func _on_heart_damaged(_amount: float, _attacker: Node) -> void:
+	pass # heart shake (step 5)
