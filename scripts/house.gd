@@ -243,6 +243,7 @@ func _spawn_foxling(type : String) -> void:
 		foxling.home_house = self  # workers read the work area radius of their house
 	# get_tree().current_scene.add_child(foxling)
 	game_world.add_child(foxling)
+	Sfx.play(&"fx01")
 	var foxling_sprite := foxling.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 	if foxling_sprite:
 		Juice.pop_in(foxling_sprite, Juice.sprite_bottom_offset(foxling_sprite))

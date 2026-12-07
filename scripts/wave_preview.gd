@@ -55,7 +55,9 @@ var _slide_tween: Tween
 func _ready() -> void:
 	_rest_y = position.y
 	hide()
-	start_wave_button.pressed.connect(start_wave_pressed.emit)
+	start_wave_button.pressed.connect(func() -> void:
+		Sfx.play(&"ui02")
+		start_wave_pressed.emit())
 
 
 ## Number of symbols for a type with the given share (0..1) of the wave

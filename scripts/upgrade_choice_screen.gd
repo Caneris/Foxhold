@@ -226,6 +226,7 @@ func choose(upgrade: UpgradeData) -> void:
 	if _chosen:
 		return
 	_chosen = true
+	Sfx.play(&"ka03")
 	var chosen_card: Button = null
 	for card in _cards:
 		if is_instance_valid(card) and card.get_meta(&"upgrade", null) == upgrade:

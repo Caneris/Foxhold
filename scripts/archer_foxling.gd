@@ -248,6 +248,7 @@ func _throw_at(target: BaseEnemy) -> void:
 	projectile.damage = damage * GameManager.player_stats.archer_damage_mult
 	game_world.add_child(projectile)
 	projectile.global_position = origin
+	Sfx.play(&"fx04")
 
 
 ## Arc shot with lead and spread:

@@ -165,6 +165,7 @@ func take_damage(amount: int, attacker: Node = null):
 
 	if health_bar.value <= 0:
 		_set_destroyed(true)
+		Sfx.play(&"ba07")
 
 	if focused:
 		main_scene.update_focused_wall_labels()

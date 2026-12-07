@@ -302,6 +302,7 @@ func _ready() -> void:
 	# click charges (limited click attacks)
 	ui.click_charge_display.click_charges = click_charges
 	click_charges.charge_denied.connect(ui.click_charge_display.flash_denied)
+	click_charges.charge_denied.connect(func() -> void: Sfx.play(&"kp05"))
 	
 	#intersect_params = PhysicsPointQueryParameters2D.new()
 	heart.menu_item_selected.connect(_selected_menu_item)
@@ -802,6 +803,7 @@ func _update_debug_label() -> void:
 
 
 func _on_wave_starting() -> void:
+	Sfx.play(&"we01")
 	Telemetry.on_wave_started()
 	_update_wave_count_label()
 	_update_all_cost_labels()
@@ -960,6 +962,7 @@ func _on_pause_resume_pressed() -> void:
 
 
 func _on_heart_destroyed() -> void:
+	Sfx.play(&"he04")
 	# not in debug mode with game over off: the heart cannot die there anyway
 	if not GameManager.is_game_over_disabled():
 		Telemetry.end_run()
@@ -1281,6 +1284,7 @@ func _place_building() -> void:
 	_refresh_preview_overlap_state()
 	if is_overlapping:
 		print("Cannot place building here, overlapping with another structure.")
+		Sfx.play(&"ui05")
 		return
 
 	var placed_structure := building_preview
@@ -1339,6 +1343,10 @@ func _place_building() -> void:
 	bp_animated_sprite.play("default")
 	Juice.squash_building(bp_animated_sprite)
 	Juice.build_dust(bp_animated_sprite)
+	if building_type == "House":
+		Sfx.play(&"ba01")
+	elif building_type == "Wall":
+		Sfx.play(&"ba04")
 
 	# the purchase counts once the building is placed (cancel refunds it)
 	building_preview = null
@@ -1549,6 +1557,7 @@ func _selected_menu_item(cost : int, menu_item_type : String) -> void:
 	print("item signal reached main: " + str(cost) + " coins and " + str(menu_item_type) + " type!")
 	if cost > coin_count:
 		print("Not enough coins!")
+		Sfx.play(&"ui05")
 	else:
 		_create_item(cost, menu_item_type)
 
@@ -1557,6 +1566,7 @@ func _selected_house_menu_item(house_id: int, cost: int, menu_item_type: String)
 	print("House " + str(house_id) + " selected item: " + str(menu_item_type) + " with cost: " + str(cost))
 	if cost > coin_count:
 		print("Not enough coins!")
+		Sfx.play(&"ui05")
 	else:
 		_create_house_item(house_id, cost, menu_item_type)
 
@@ -1566,6 +1576,7 @@ func _selected_wall_menu_item(wall_id: int, cost: int, menu_item_type: String) -
 	# Destroying and moving cost nothing.
 	if menu_item_type != "Wall_Destroy" and menu_item_type != "Wall_Move" and cost > coin_count:
 		print("Not enough coins!")
+		Sfx.play(&"ui05")
 		return
 
 	match menu_item_type:
@@ -1666,6 +1677,7 @@ func _create_item(cost: int, type: String) -> void:
 				_create_building_preview()
 		"Heal":
 			if coin_count < cost:
+				Sfx.play(&"ui05")
 				return
 			if heart.health_bar.value >= heart.max_health:
 				print("Heart is already at full health!")
@@ -1674,6 +1686,7 @@ func _create_item(cost: int, type: String) -> void:
 			update_coin_count(-cost)
 		"Click_Upgrade":
 			if coin_count < cost:
+				Sfx.play(&"ui05")
 				return
 			update_coin_count(-cost)
 			GameManager.player_stats.click_damage += 1
@@ -1687,6 +1700,7 @@ func _create_house_item(house_id : int, cost: int, type: String) -> void:
 		"House_Upgrade":
 			if not can_upgrade_house(house):
 				print("Cannot upgrade house: not enough space!")
+				Sfx.play(&"ui05")
 				return
 			if coin_count >= cost:
 				update_coin_count(-cost)
@@ -1695,6 +1709,7 @@ func _create_house_item(house_id : int, cost: int, type: String) -> void:
 				_register_purchase("House_Upgrade")
 			else:
 				print("Not enough coins to upgrade house!")
+				Sfx.play(&"ui05")
 		"House_Move":
 			_start_moving_structure(house, "House")
 		"Knight_Foxling", "Worker_Foxling", "Archer_Foxling":
@@ -1704,6 +1719,7 @@ func _create_house_item(house_id : int, cost: int, type: String) -> void:
 				_register_purchase(type)
 			else:
 				print("Not enough coins or max foxlings reached!")
+				Sfx.play(&"ui05")
 		"House_Destroy":
 			# house, its upgrades and its foxlings
 			var refund : int = _take_back_purchases(house.get_refund_items())

@@ -24,6 +24,46 @@ func _ready() -> void:
 	# UI sounds must keep playing while the game tree is paused.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_players()
+	_connect_events()
+
+
+func _connect_events() -> void:
+	GameEvents.enemy_hit.connect(_on_enemy_hit)
+	GameEvents.enemy_killed.connect(_on_enemy_killed)
+	GameEvents.wall_damaged.connect(_on_wall_damaged)
+	GameEvents.heart_damaged.connect(_on_heart_damaged)
+	GameEvents.wave_completed.connect(_on_wave_completed)
+
+
+func _on_enemy_hit(enemy: Node, _amount: float, source: StringName) -> void:
+	if source != &"click":
+		return
+	if is_instance_valid(enemy) and enemy.get("last_hit_was_crit"):
+		play(&"kp03")
+	else:
+		play(&"kp02")
+
+
+func _on_enemy_killed(enemy: Node, _source: StringName) -> void:
+	var stats: EnemyStats = enemy.get("stats") if is_instance_valid(enemy) else null
+	if stats and stats.is_boss():
+		play(&"bo04")
+	elif stats and stats.is_elite():
+		play(&"ge02", 0.85)
+	else:
+		play(&"ge02")
+
+
+func _on_wall_damaged(_wall: Node, _amount: float, _attacker: Node) -> void:
+	play(&"ge03")
+
+
+func _on_heart_damaged(_amount: float, _attacker: Node) -> void:
+	play(&"he01")
+
+
+func _on_wave_completed(_wave_number: int) -> void:
+	play(&"we02")
 
 
 func _build_players() -> void:

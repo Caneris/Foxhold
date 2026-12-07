@@ -278,6 +278,7 @@ func _start_attack() -> void:
 			_is_attacking = false
 			return
 
+	Sfx.play(&"fx02")
 	_sword_tween.tween_callback(_end_attack)
 
 

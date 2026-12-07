@@ -349,6 +349,7 @@ func _start_busy_animation(anim: StringName) -> void:
 func _war_cry() -> void:
 	if stats == null:
 		return
+	Sfx.play(&"bo03")
 	var radius_sq: float = stats.warcry_radius * stats.warcry_radius
 	for node in get_tree().get_nodes_in_group("enemy"):
 		var other := node as BaseEnemy

@@ -22,6 +22,7 @@ static func link_vertical(buttons: Array[Button]) -> void:
 		button.focus_previous = previous_path
 		button.focus_next = next_path
 		button.mouse_entered.connect(button.grab_focus)
+		button.pressed.connect(func() -> void: Sfx.play(&"ui02"))
 
 
 ## Like link_vertical, for a row of buttons: left/right (and Tab) wrap around,

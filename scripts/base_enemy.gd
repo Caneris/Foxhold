@@ -98,6 +98,8 @@ func _ready() -> void:
 
 	# Child-specific setup
 	_on_enemy_ready()
+	if stats and stats.is_boss():
+		Sfx.play(&"bo02")
 
 
 ## Copies the EnemyStats values onto this enemy and sizes its shapes. New
