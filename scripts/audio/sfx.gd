@@ -12,7 +12,14 @@ const BUS_UI: StringName = &"UI"
 const BUS_MUSIC: StringName = &"Music"
 const BUS_AMBIENCE: StringName = &"Ambience"
 
+const SETTINGS_PATH: String = "user://settings.cfg"
+const SETTINGS_SECTION_AUDIO: String = "audio"
+const SETTINGS_KEY_SFX_VOLUME: String = "sfx_volume"
+const DEFAULT_SFX_VOLUME_PERCENT: float = 100.0
+
 @export var sounds: Array[SfxDef] = []
+
+var sfx_volume_percent: float = DEFAULT_SFX_VOLUME_PERCENT
 
 var _defs: Dictionary[StringName, SfxDef] = {}
 var _players: Dictionary[StringName, AudioStreamPlayer] = {}
@@ -23,6 +30,7 @@ var _warned_unknown_ids: Dictionary[StringName, bool] = {}
 func _ready() -> void:
 	# UI sounds must keep playing while the game tree is paused.
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	load_settings()
 	_build_players()
 	_connect_events()
 
@@ -124,3 +132,32 @@ func get_bus_volume_linear(bus: StringName) -> float:
 	if idx < 0 or AudioServer.is_bus_mute(idx):
 		return 0.0
 	return AudioServer.get_bus_volume_linear(idx)
+
+
+## Sets SFX bus volume in percent (0..100) and applies it immediately.
+func set_sfx_volume_percent(percent: float) -> void:
+	sfx_volume_percent = clampf(percent, 0.0, 100.0)
+	set_bus_volume_linear(BUS_SFX, sfx_volume_percent / 100.0)
+
+
+## Loads audio settings from user://settings.cfg and applies them immediately.
+func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS_PATH) == OK:
+		sfx_volume_percent = clampf(
+			float(cfg.get_value(SETTINGS_SECTION_AUDIO, SETTINGS_KEY_SFX_VOLUME, DEFAULT_SFX_VOLUME_PERCENT)),
+			0.0,
+			100.0
+		)
+	else:
+		sfx_volume_percent = DEFAULT_SFX_VOLUME_PERCENT
+	set_bus_volume_linear(BUS_SFX, sfx_volume_percent / 100.0)
+
+
+## Saves current audio settings to user://settings.cfg.
+func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	# Preserve other sections/keys if the file already exists.
+	cfg.load(SETTINGS_PATH)
+	cfg.set_value(SETTINGS_SECTION_AUDIO, SETTINGS_KEY_SFX_VOLUME, sfx_volume_percent)
+	cfg.save(SETTINGS_PATH)
