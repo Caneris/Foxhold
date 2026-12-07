@@ -15,6 +15,6 @@ stream_1/stream = ExtResource("3_yxlip")
 script = ExtResource("1_fviot")
 id = &"fx01"
 stream = SubResource("AudioStreamRandomizer_k62fi")
-volume_db = -2.0
+volume_db = -5.0
 max_voices = 2
 min_interval = 0.1
