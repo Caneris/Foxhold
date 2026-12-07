@@ -42,6 +42,16 @@ movie_writer/movie_file="/var/home/cates/godot_projects/godot_movies/foxhold.avi
 
 enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg")
 
+[importer_defaults]
+
+wav={
+"compress/mode": 2,
+"edit/loop_mode": 0,
+"edit/normalize": false,
+"edit/trim": false,
+"force/mono": false
+}
+
 [input]
 
 ui_left={
