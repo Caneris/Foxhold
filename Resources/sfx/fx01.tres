@@ -3,21 +3,13 @@
 [ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_fviot"]
 [ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/01_foxling_erscheint/fx01_01.wav" id="2_v4e03"]
 [ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/01_foxling_erscheint/fx01_02.wav" id="3_yxlip"]
-[ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/01_foxling_erscheint/fx01_03.wav" id="4_5mory"]
-[ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/01_foxling_erscheint/fx01_04.wav" id="5_ly4m6"]
-[ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/01_foxling_erscheint/fx01_05.wav" id="6_yiv15"]
-[ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/01_foxling_erscheint/fx01_06.wav" id="7_y36mk"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_k62fi"]
 random_pitch = 1.0594631
 random_volume_offset_db = 1.0
-streams_count = 6
+streams_count = 2
 stream_0/stream = ExtResource("2_v4e03")
 stream_1/stream = ExtResource("3_yxlip")
-stream_2/stream = ExtResource("4_5mory")
-stream_3/stream = ExtResource("5_ly4m6")
-stream_4/stream = ExtResource("6_yiv15")
-stream_5/stream = ExtResource("7_y36mk")
 
 [resource]
 script = ExtResource("1_fviot")
