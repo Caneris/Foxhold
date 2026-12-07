@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SfxDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_th1kh"]
+[ext_resource type="AudioStream" path="res://assets/sfx/04_Gegner/01_gegner_stirbt/ge02_01.wav" id="2_l8smc"]
+[ext_resource type="AudioStream" path="res://assets/sfx/04_Gegner/01_gegner_stirbt/ge02_02.wav" id="3_hv0g2"]
+[ext_resource type="AudioStream" path="res://assets/sfx/04_Gegner/01_gegner_stirbt/ge02_03.wav" id="4_4ndl5"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_j81r6"]
+random_pitch = 1.0905077
+random_volume_offset_db = 1.5
+streams_count = 3
+stream_0/stream = ExtResource("2_l8smc")
+stream_1/stream = ExtResource("3_hv0g2")
+stream_2/stream = ExtResource("4_4ndl5")
+
+[resource]
+script = ExtResource("1_th1kh")
+id = &"ge02"
+stream = SubResource("AudioStreamRandomizer_j81r6")
+volume_db = -2.0
+max_voices = 6

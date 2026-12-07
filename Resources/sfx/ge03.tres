@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SfxDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_but2x"]
+[ext_resource type="AudioStream" path="res://assets/sfx/04_Gegner/02_gegner_greift_mauer_an/ge03_01.wav" id="2_37o1e"]
+[ext_resource type="AudioStream" path="res://assets/sfx/04_Gegner/02_gegner_greift_mauer_an/ge03_02.wav" id="3_iapl6"]
+[ext_resource type="AudioStream" path="res://assets/sfx/04_Gegner/02_gegner_greift_mauer_an/ge03_03.wav" id="4_ia4fm"]
+[ext_resource type="AudioStream" path="res://assets/sfx/04_Gegner/02_gegner_greift_mauer_an/ge03_04.wav" id="5_prq88"]
+[ext_resource type="AudioStream" path="res://assets/sfx/04_Gegner/02_gegner_greift_mauer_an/ge03_05.wav" id="6_18q4t"]
+[ext_resource type="AudioStream" path="res://assets/sfx/04_Gegner/02_gegner_greift_mauer_an/ge03_06.wav" id="7_871jp"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_qp513"]
+random_pitch = 1.0905077
+random_volume_offset_db = 2.0
+streams_count = 6
+stream_0/stream = ExtResource("2_37o1e")
+stream_1/stream = ExtResource("3_iapl6")
+stream_2/stream = ExtResource("4_ia4fm")
+stream_3/stream = ExtResource("5_prq88")
+stream_4/stream = ExtResource("6_18q4t")
+stream_5/stream = ExtResource("7_871jp")
+
+[resource]
+script = ExtResource("1_but2x")
+id = &"ge03"
+stream = SubResource("AudioStreamRandomizer_qp513")
+volume_db = -8.0
+max_voices = 3
+min_interval = 0.12

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SfxDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_4tb87"]
+[ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/03_archer_thrower_schuss/fx04_01.wav" id="2_sp8g8"]
+[ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/03_archer_thrower_schuss/fx04_02.wav" id="3_pfm6c"]
+[ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/03_archer_thrower_schuss/fx04_03.wav" id="4_5eu3v"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_dfoha"]
+random_pitch = 1.0594631
+random_volume_offset_db = 2.0
+streams_count = 3
+stream_0/stream = ExtResource("2_sp8g8")
+stream_1/stream = ExtResource("3_pfm6c")
+stream_2/stream = ExtResource("4_5eu3v")
+
+[resource]
+script = ExtResource("1_4tb87")
+id = &"fx04"
+stream = SubResource("AudioStreamRandomizer_dfoha")
+volume_db = -6.0
+min_interval = 0.05

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SfxDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_ucf41"]
+[ext_resource type="AudioStream" path="res://assets/sfx/01_UI/01_button_bestaetigen/ui02_01.wav" id="2_fm6vl"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_f5jnr"]
+streams_count = 1
+stream_0/stream = ExtResource("2_fm6vl")
+
+[resource]
+script = ExtResource("1_ucf41")
+id = &"ui02"
+stream = SubResource("AudioStreamRandomizer_f5jnr")
+bus = &"UI"
+max_voices = 1
+min_interval = 0.05

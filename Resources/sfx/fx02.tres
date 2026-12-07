@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SfxDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_c7q2r"]
+[ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/02_knight_schwerthieb/fx02_01.wav" id="2_avlv4"]
+[ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/02_knight_schwerthieb/fx02_02.wav" id="3_y82is"]
+[ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/02_knight_schwerthieb/fx02_03.wav" id="4_jbsij"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_nkksa"]
+random_pitch = 1.0594631
+random_volume_offset_db = 2.0
+streams_count = 3
+stream_0/stream = ExtResource("2_avlv4")
+stream_1/stream = ExtResource("3_y82is")
+stream_2/stream = ExtResource("4_jbsij")
+
+[resource]
+script = ExtResource("1_c7q2r")
+id = &"fx02"
+stream = SubResource("AudioStreamRandomizer_nkksa")
+volume_db = -6.0
+min_interval = 0.05

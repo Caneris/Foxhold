@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SfxDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_48r1o"]
+[ext_resource type="AudioStream" path="res://assets/sfx/01_UI/02_aktion_verweigern/ui05_01.wav" id="2_2lcgl"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_v2kgh"]
+random_pitch = 1.0293022
+streams_count = 1
+stream_0/stream = ExtResource("2_2lcgl")
+
+[resource]
+script = ExtResource("1_48r1o")
+id = &"ui05"
+stream = SubResource("AudioStreamRandomizer_v2kgh")
+bus = &"UI"
+max_voices = 1
+min_interval = 0.15

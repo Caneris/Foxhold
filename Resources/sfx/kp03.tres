@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SfxDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_jgwr7"]
+[ext_resource type="AudioStream" path="res://assets/sfx/02_Kampf/02_kritische_treffer/kp03_01.wav" id="2_5et1t"]
+[ext_resource type="AudioStream" path="res://assets/sfx/02_Kampf/02_kritische_treffer/kp03_02.wav" id="3_51lbo"]
+[ext_resource type="AudioStream" path="res://assets/sfx/02_Kampf/02_kritische_treffer/kp03_03.wav" id="4_0sjhs"]
+[ext_resource type="AudioStream" path="res://assets/sfx/02_Kampf/02_kritische_treffer/kp03_04.wav" id="5_1lb3x"]
+[ext_resource type="AudioStream" path="res://assets/sfx/02_Kampf/02_kritische_treffer/kp03_05.wav" id="6_lf0nm"]
+[ext_resource type="AudioStream" path="res://assets/sfx/02_Kampf/02_kritische_treffer/kp03_06.wav" id="7_y0neb"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_phsp0"]
+random_pitch = 1.0293022
+random_volume_offset_db = 1.0
+streams_count = 6
+stream_0/stream = ExtResource("2_5et1t")
+stream_1/stream = ExtResource("3_51lbo")
+stream_2/stream = ExtResource("4_0sjhs")
+stream_3/stream = ExtResource("5_1lb3x")
+stream_4/stream = ExtResource("6_lf0nm")
+stream_5/stream = ExtResource("7_y0neb")
+
+[resource]
+script = ExtResource("1_jgwr7")
+id = &"kp03"
+stream = SubResource("AudioStreamRandomizer_phsp0")
+volume_db = 2.0
+max_voices = 3
+min_interval = 0.05

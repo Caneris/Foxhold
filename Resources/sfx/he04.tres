@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SfxDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_a14kj"]
+
+[resource]
+script = ExtResource("1_a14kj")
+id = &"he04"
+max_voices = 1
+min_interval = 0.5

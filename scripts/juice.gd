@@ -284,6 +284,7 @@ func _ready() -> void:
 	for i in maxi(coin_sound_voices, 1):
 		var player := AudioStreamPlayer.new()
 		player.name = "CoinVoice%d" % i
+		player.bus = Sfx.BUS_SFX
 		add_child(player)
 		_coin_players.append(player)
 
