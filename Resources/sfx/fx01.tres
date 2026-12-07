@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="SfxDef" format=3]
+[gd_resource type="Resource" script_class="SfxDef" format=3 uid="uid://bn2tnuidhuyfu"]
 
-[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_fviot"]
-[ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/01_foxling_erscheint/fx01_01.wav" id="2_v4e03"]
-[ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/01_foxling_erscheint/fx01_02.wav" id="3_yxlip"]
+[ext_resource type="Script" uid="uid://dtbf2xq0jqhc0" path="res://scripts/audio/sfx_def.gd" id="1_fviot"]
+[ext_resource type="AudioStream" uid="uid://dn672b8cqqw02" path="res://assets/sfx/03_Foxlings/01_foxling_erscheint/fx01_01.wav" id="2_v4e03"]
+[ext_resource type="AudioStream" uid="uid://dfmf88lha2dxq" path="res://assets/sfx/03_Foxlings/01_foxling_erscheint/fx01_02.wav" id="3_yxlip"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_k62fi"]
 random_pitch = 1.0594631
@@ -15,6 +15,6 @@ stream_1/stream = ExtResource("3_yxlip")
 script = ExtResource("1_fviot")
 id = &"fx01"
 stream = SubResource("AudioStreamRandomizer_k62fi")
-volume_db = -5.0
+volume_db = -10.0
 max_voices = 2
 min_interval = 0.1

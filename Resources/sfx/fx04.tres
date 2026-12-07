@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="SfxDef" format=3]
+[gd_resource type="Resource" script_class="SfxDef" format=3 uid="uid://dagsr7eva2it2"]
 
-[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_4tb87"]
-[ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/03_archer_thrower_schuss/fx04_01.wav" id="2_sp8g8"]
-[ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/03_archer_thrower_schuss/fx04_02.wav" id="3_pfm6c"]
-[ext_resource type="AudioStream" path="res://assets/sfx/03_Foxlings/03_archer_thrower_schuss/fx04_03.wav" id="4_5eu3v"]
+[ext_resource type="Script" uid="uid://dtbf2xq0jqhc0" path="res://scripts/audio/sfx_def.gd" id="1_4tb87"]
+[ext_resource type="AudioStream" uid="uid://b5q4ecgr26xep" path="res://assets/sfx/03_Foxlings/03_archer_thrower_schuss/fx04_01.wav" id="2_sp8g8"]
+[ext_resource type="AudioStream" uid="uid://n8oe0rbdwqs2" path="res://assets/sfx/03_Foxlings/03_archer_thrower_schuss/fx04_02.wav" id="3_pfm6c"]
+[ext_resource type="AudioStream" uid="uid://cf21656v3d4pl" path="res://assets/sfx/03_Foxlings/03_archer_thrower_schuss/fx04_03.wav" id="4_5eu3v"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_dfoha"]
 random_pitch = 1.0594631

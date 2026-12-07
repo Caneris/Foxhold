@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="SfxDef" format=3]
+[gd_resource type="Resource" script_class="SfxDef" format=3 uid="uid://bwwu2322u4w16"]
 
-[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_esejj"]
-[ext_resource type="AudioStream" path="res://assets/sfx/02_Kampf/01_klick_treffer/kp02_01.wav" id="2_mfcpp"]
-[ext_resource type="AudioStream" path="res://assets/sfx/02_Kampf/01_klick_treffer/kp02_02.wav" id="3_kha2a"]
-[ext_resource type="AudioStream" path="res://assets/sfx/02_Kampf/01_klick_treffer/kp02_03.wav" id="4_nfww6"]
-[ext_resource type="AudioStream" path="res://assets/sfx/02_Kampf/01_klick_treffer/kp02_04.wav" id="5_mgt3j"]
-[ext_resource type="AudioStream" path="res://assets/sfx/02_Kampf/01_klick_treffer/kp02_05.wav" id="6_qmtpd"]
-[ext_resource type="AudioStream" path="res://assets/sfx/02_Kampf/01_klick_treffer/kp02_06.wav" id="7_vdp6k"]
+[ext_resource type="Script" uid="uid://dtbf2xq0jqhc0" path="res://scripts/audio/sfx_def.gd" id="1_esejj"]
+[ext_resource type="AudioStream" uid="uid://cp4cqma0ojuxl" path="res://assets/sfx/02_Kampf/01_klick_treffer/kp02_01.wav" id="2_mfcpp"]
+[ext_resource type="AudioStream" uid="uid://dsin8ecmnsy2o" path="res://assets/sfx/02_Kampf/01_klick_treffer/kp02_02.wav" id="3_kha2a"]
+[ext_resource type="AudioStream" uid="uid://bu6b0f23d1syj" path="res://assets/sfx/02_Kampf/01_klick_treffer/kp02_03.wav" id="4_nfww6"]
+[ext_resource type="AudioStream" uid="uid://mqk31nij3557" path="res://assets/sfx/02_Kampf/01_klick_treffer/kp02_04.wav" id="5_mgt3j"]
+[ext_resource type="AudioStream" uid="uid://dkptq0peqq64p" path="res://assets/sfx/02_Kampf/01_klick_treffer/kp02_05.wav" id="6_qmtpd"]
+[ext_resource type="AudioStream" uid="uid://dci1b4pybg10k" path="res://assets/sfx/02_Kampf/01_klick_treffer/kp02_06.wav" id="7_vdp6k"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_dt18g"]
 random_pitch = 1.0594631

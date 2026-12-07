@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="SfxDef" format=3]
+[gd_resource type="Resource" script_class="SfxDef" format=3 uid="uid://choev1dqql7cd"]
 
-[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_65rji"]
-[ext_resource type="AudioStream" path="res://assets/sfx/02_Kampf/03_klickladung_leer/kp05_01.wav" id="2_x5nrw"]
+[ext_resource type="Script" uid="uid://dtbf2xq0jqhc0" path="res://scripts/audio/sfx_def.gd" id="1_65rji"]
+[ext_resource type="AudioStream" uid="uid://ckvluhaxsm18e" path="res://assets/sfx/02_Kampf/03_klickladung_leer/kp05_01.wav" id="2_x5nrw"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_f43hr"]
 random_pitch = 1.0293022
