@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="SfxDef" format=3]
+[gd_resource type="Resource" script_class="SfxDef" format=3 uid="uid://dwp6ghmr11jha"]
 
-[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_aao64"]
-[ext_resource type="AudioStream" path="res://assets/sfx/05_Boss/03_war_chief_stirbt/bo04_01.wav" id="2_2w4kv"]
+[ext_resource type="Script" uid="uid://dtbf2xq0jqhc0" path="res://scripts/audio/sfx_def.gd" id="1_aao64"]
+[ext_resource type="AudioStream" uid="uid://bkn6ryjq6cqm" path="res://assets/sfx/05_Boss/03_war_chief_stirbt/bo04_01.wav" id="2_2w4kv"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_ew0l8"]
 streams_count = 1

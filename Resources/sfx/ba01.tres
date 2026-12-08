@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="SfxDef" format=3]
+[gd_resource type="Resource" script_class="SfxDef" format=3 uid="uid://b6vxlja1bfdsm"]
 
-[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_wal8x"]
-[ext_resource type="AudioStream" path="res://assets/sfx/08_Bauen/01_haus_bauen/ba01_01.wav" id="2_m302n"]
-[ext_resource type="AudioStream" path="res://assets/sfx/08_Bauen/01_haus_bauen/ba01_02.wav" id="3_ystt8"]
+[ext_resource type="Script" uid="uid://dtbf2xq0jqhc0" path="res://scripts/audio/sfx_def.gd" id="1_wal8x"]
+[ext_resource type="AudioStream" uid="uid://ckosvn58e32ub" path="res://assets/sfx/08_Bauen/01_haus_bauen/ba01_01.wav" id="2_m302n"]
+[ext_resource type="AudioStream" uid="uid://dbm5ecpcata4m" path="res://assets/sfx/08_Bauen/01_haus_bauen/ba01_02.wav" id="3_ystt8"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rpa4x"]
 random_pitch = 1.04

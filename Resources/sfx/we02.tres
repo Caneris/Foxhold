@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="SfxDef" format=3]
+[gd_resource type="Resource" script_class="SfxDef" format=3 uid="uid://b0rr84u6oc1f2"]
 
-[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_045ra"]
-[ext_resource type="AudioStream" path="res://assets/sfx/10_Wellen/02_welle_geschafft/we02_01.wav" id="2_lhfso"]
+[ext_resource type="Script" uid="uid://dtbf2xq0jqhc0" path="res://scripts/audio/sfx_def.gd" id="1_045ra"]
+[ext_resource type="AudioStream" uid="uid://cfyhutppq6ovn" path="res://assets/sfx/10_Wellen/02_welle_geschafft/we02_01.wav" id="2_lhfso"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_wwk0t"]
 streams_count = 1

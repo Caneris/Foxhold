@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="SfxDef" format=3]
+[gd_resource type="Resource" script_class="SfxDef" format=3 uid="uid://bhdikambjhyaw"]
 
-[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_r4sij"]
-[ext_resource type="AudioStream" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_01.wav" id="2_jib5x"]
-[ext_resource type="AudioStream" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_02.wav" id="3_u0hyc"]
-[ext_resource type="AudioStream" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_03.wav" id="4_liol4"]
-[ext_resource type="AudioStream" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_04.wav" id="5_al8ug"]
-[ext_resource type="AudioStream" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_05.wav" id="6_e3t6f"]
-[ext_resource type="AudioStream" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_06.wav" id="7_vwo4f"]
+[ext_resource type="Script" uid="uid://dtbf2xq0jqhc0" path="res://scripts/audio/sfx_def.gd" id="1_r4sij"]
+[ext_resource type="AudioStream" uid="uid://bpfsuufsbrtwx" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_01.wav" id="2_jib5x"]
+[ext_resource type="AudioStream" uid="uid://dpvicnuui2dcq" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_02.wav" id="3_u0hyc"]
+[ext_resource type="AudioStream" uid="uid://be5lllm8fshdi" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_03.wav" id="4_liol4"]
+[ext_resource type="AudioStream" uid="uid://rh7jrga60itw" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_04.wav" id="5_al8ug"]
+[ext_resource type="AudioStream" uid="uid://bm1f1wbnc3s0y" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_05.wav" id="6_e3t6f"]
+[ext_resource type="AudioStream" uid="uid://1soap3iybl11" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_06.wav" id="7_vwo4f"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_qsd5j"]
 random_pitch = 1.06

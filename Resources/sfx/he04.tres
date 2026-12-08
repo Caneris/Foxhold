@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="SfxDef" format=3]
+[gd_resource type="Resource" script_class="SfxDef" format=3 uid="uid://h47lr8kp5edk"]
 
-[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_a14kj"]
-[ext_resource type="AudioStream" path="res://assets/sfx/09_Herz/02_herz_zerstoert_game_over/he04_01.wav" id="2_oainq"]
+[ext_resource type="Script" uid="uid://dtbf2xq0jqhc0" path="res://scripts/audio/sfx_def.gd" id="1_a14kj"]
+[ext_resource type="AudioStream" uid="uid://d0c0luex5rh3g" path="res://assets/sfx/09_Herz/02_herz_zerstoert_game_over/he04_01.wav" id="2_oainq"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_whxb1"]
 streams_count = 1
