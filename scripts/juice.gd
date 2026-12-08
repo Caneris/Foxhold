@@ -167,6 +167,8 @@ const COLOR_DARK_GREY := Color("#333c57")
 @export var coin_pitch_max: float = 1.6
 ## Players of the pickup sound (fast coins do not cut each other off)
 @export var coin_sound_voices: int = 4
+## Minimum real seconds between two coin pickup sounds (prevents stacking on sweeps)
+@export var coin_sound_min_interval: float = 0.06
 ## Heart squash when a coin flies in
 @export var coin_heart_pulse_amount := Vector2(1.1, 0.9)
 @export var coin_heart_pulse_duration: float = 0.12
@@ -363,6 +365,8 @@ func coin_pickup(sprite: Node2D) -> void:
 		_play_scale(sprite, Vector2.ONE, [Vector2.ONE * coin_pop_scale, Vector2.ONE], [half, half],
 				[Tween.TRANS_QUAD, Tween.TRANS_QUAD], 0.0)
 	var now := Time.get_ticks_msec()
+	if now - _coin_last_msec < int(coin_sound_min_interval * 1000.0):
+		return
 	if now - _coin_last_msec <= int(coin_combo_window * 1000.0):
 		_coin_pitch = minf(_coin_pitch + coin_pitch_step, coin_pitch_max)
 	else:

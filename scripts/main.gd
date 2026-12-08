@@ -165,9 +165,9 @@ var _debug_label: Label
 @export var wave_end_reveal_delay: float = 1.0
 ## Wave end: coins still lying fly to the heart one by one, nearest first,
 ## every this many seconds (PlayerStats.end_of_wave_coin_factor of their value)
-@export var end_of_wave_coin_stagger: float = 0.05
+@export var end_of_wave_coin_stagger: float = 0.10
 ## With many coins the stagger shrinks, so all of them arrive within this time
-@export var end_of_wave_collect_max_duration: float = 1.5
+@export var end_of_wave_collect_max_duration: float = 2.2
 @export_group("")
 ## Physics layer of the enemy click areas
 const ENEMY_CLICK_MASK: int = 4
