@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://bb6vuqp1lo2j6"]
 
 [ext_resource type="Script" uid="uid://b4k8yo06ww22o" path="res://scripts/juice.gd" id="1_juice"]
+[ext_resource type="AudioStream" uid="uid://c0dk27tmd8kbo" path="res://assets/sfx/06_Muenzen/01_muenze_einsammeln_pitch_combo/mz02_01.wav" id="2_coin"]
 
 [node name="Juice" type="Node" unique_id=122492722]
 script = ExtResource("1_juice")
+coin_sound = ExtResource("2_coin")

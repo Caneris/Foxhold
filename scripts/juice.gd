@@ -160,6 +160,7 @@ const COLOR_DARK_GREY := Color("#333c57")
 @export var coin_pop_duration: float = 0.1
 ## Pickup sound (empty = silent, the pitch mechanic still runs)
 @export var coin_sound: AudioStream
+@export_range(-40.0, 12.0, 0.5) var coin_sound_volume_db: float = -6.0
 ## Coins within this many seconds of the previous one raise the pitch
 @export var coin_combo_window: float = 0.4
 @export var coin_pitch_step: float = 0.06
@@ -285,6 +286,7 @@ func _ready() -> void:
 		var player := AudioStreamPlayer.new()
 		player.name = "CoinVoice%d" % i
 		player.bus = Sfx.BUS_SFX
+		player.volume_db = coin_sound_volume_db
 		add_child(player)
 		_coin_players.append(player)
 
