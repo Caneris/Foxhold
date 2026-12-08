@@ -1,9 +1,20 @@
 [gd_resource type="Resource" script_class="SfxDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_wal8x"]
+[ext_resource type="AudioStream" path="res://assets/sfx/08_Bauen/01_haus_bauen/ba01_01.wav" id="2_m302n"]
+[ext_resource type="AudioStream" path="res://assets/sfx/08_Bauen/01_haus_bauen/ba01_02.wav" id="3_ystt8"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rpa4x"]
+random_pitch = 1.04
+random_volume_offset_db = 1.0
+streams_count = 2
+stream_0/stream = ExtResource("2_m302n")
+stream_1/stream = ExtResource("3_ystt8")
 
 [resource]
 script = ExtResource("1_wal8x")
 id = &"ba01"
+stream = SubResource("AudioStreamRandomizer_rpa4x")
+volume_db = -4.0
 max_voices = 2
 min_interval = 0.08

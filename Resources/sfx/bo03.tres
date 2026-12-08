@@ -1,9 +1,17 @@
 [gd_resource type="Resource" script_class="SfxDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_5jnh6"]
+[ext_resource type="AudioStream" path="res://assets/sfx/05_Boss/02_war_chief_warcry/bo03_01.wav" id="2_t8qb0"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_4gdbb"]
+random_pitch = 1.03
+streams_count = 1
+stream_0/stream = ExtResource("2_t8qb0")
 
 [resource]
 script = ExtResource("1_5jnh6")
 id = &"bo03"
+stream = SubResource("AudioStreamRandomizer_4gdbb")
+volume_db = -2.0
 max_voices = 1
-min_interval = 0.2
+min_interval = 1.0

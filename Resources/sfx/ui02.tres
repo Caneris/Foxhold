@@ -1,16 +1,23 @@
-[gd_resource type="Resource" script_class="SfxDef" format=3 uid="uid://dav0dr16qrlo7"]
+[gd_resource type="Resource" script_class="SfxDef" format=3]
 
-[ext_resource type="Script" uid="uid://dtbf2xq0jqhc0" path="res://scripts/audio/sfx_def.gd" id="1_ucf41"]
-[ext_resource type="AudioStream" uid="uid://4244plifujl5" path="res://assets/sfx/01_UI/01_button_bestaetigen/ui02_01.wav" id="2_fm6vl"]
+[ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_ucf41"]
+[ext_resource type="AudioStream" path="res://assets/sfx/01_UI/01_button_bestaetigen/ui02_01.wav" id="2_fm6vl"]
+[ext_resource type="AudioStream" path="res://assets/sfx/01_UI/01_button_bestaetigen/ui02_02.wav" id="3_f5jnr"]
+[ext_resource type="AudioStream" path="res://assets/sfx/01_UI/01_button_bestaetigen/ui02_03.wav" id="4_6innk"]
 
-[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_f5jnr"]
-streams_count = 1
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_tsmgn"]
+random_pitch = 1.08
+random_volume_offset_db = 1.0
+streams_count = 3
 stream_0/stream = ExtResource("2_fm6vl")
+stream_1/stream = ExtResource("3_f5jnr")
+stream_2/stream = ExtResource("4_6innk")
 
 [resource]
 script = ExtResource("1_ucf41")
 id = &"ui02"
-stream = SubResource("AudioStreamRandomizer_f5jnr")
+stream = SubResource("AudioStreamRandomizer_tsmgn")
 bus = &"UI"
-max_voices = 1
+volume_db = -7.0
+max_voices = 2
 min_interval = 0.05

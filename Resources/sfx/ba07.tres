@@ -1,9 +1,28 @@
 [gd_resource type="Resource" script_class="SfxDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_r4sij"]
+[ext_resource type="AudioStream" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_01.wav" id="2_jib5x"]
+[ext_resource type="AudioStream" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_02.wav" id="3_u0hyc"]
+[ext_resource type="AudioStream" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_03.wav" id="4_liol4"]
+[ext_resource type="AudioStream" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_04.wav" id="5_al8ug"]
+[ext_resource type="AudioStream" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_05.wav" id="6_e3t6f"]
+[ext_resource type="AudioStream" path="res://assets/sfx/08_Bauen/03_mauer_zerstoert_durch_gegner/ba07_06.wav" id="7_vwo4f"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_qsd5j"]
+random_pitch = 1.06
+random_volume_offset_db = 1.5
+streams_count = 6
+stream_0/stream = ExtResource("2_jib5x")
+stream_1/stream = ExtResource("3_u0hyc")
+stream_2/stream = ExtResource("4_liol4")
+stream_3/stream = ExtResource("5_al8ug")
+stream_4/stream = ExtResource("6_e3t6f")
+stream_5/stream = ExtResource("7_vwo4f")
 
 [resource]
 script = ExtResource("1_r4sij")
 id = &"ba07"
+stream = SubResource("AudioStreamRandomizer_qsd5j")
+volume_db = -3.0
 max_voices = 2
 min_interval = 0.1

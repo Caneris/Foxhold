@@ -1,9 +1,28 @@
 [gd_resource type="Resource" script_class="SfxDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_cki7e"]
+[ext_resource type="AudioStream" path="res://assets/sfx/09_Herz/01_herz_getroffen/he01_01.wav" id="2_1limx"]
+[ext_resource type="AudioStream" path="res://assets/sfx/09_Herz/01_herz_getroffen/he01_02.wav" id="3_2l16o"]
+[ext_resource type="AudioStream" path="res://assets/sfx/09_Herz/01_herz_getroffen/he01_03.wav" id="4_agw7g"]
+[ext_resource type="AudioStream" path="res://assets/sfx/09_Herz/01_herz_getroffen/he01_04.wav" id="5_0ukl2"]
+[ext_resource type="AudioStream" path="res://assets/sfx/09_Herz/01_herz_getroffen/he01_05.wav" id="6_63j6x"]
+[ext_resource type="AudioStream" path="res://assets/sfx/09_Herz/01_herz_getroffen/he01_06.wav" id="7_tkq38"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_y67be"]
+random_pitch = 1.06
+random_volume_offset_db = 1.5
+streams_count = 6
+stream_0/stream = ExtResource("2_1limx")
+stream_1/stream = ExtResource("3_2l16o")
+stream_2/stream = ExtResource("4_agw7g")
+stream_3/stream = ExtResource("5_0ukl2")
+stream_4/stream = ExtResource("6_63j6x")
+stream_5/stream = ExtResource("7_tkq38")
 
 [resource]
 script = ExtResource("1_cki7e")
 id = &"he01"
+stream = SubResource("AudioStreamRandomizer_y67be")
+volume_db = -2.0
 max_voices = 2
 min_interval = 0.15

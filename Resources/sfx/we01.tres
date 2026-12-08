@@ -1,9 +1,16 @@
 [gd_resource type="Resource" script_class="SfxDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_f1qek"]
+[ext_resource type="AudioStream" path="res://assets/sfx/10_Wellen/01_welle_startet/we01_01.wav" id="2_rghpn"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_8re7g"]
+streams_count = 1
+stream_0/stream = ExtResource("2_rghpn")
 
 [resource]
 script = ExtResource("1_f1qek")
 id = &"we01"
+stream = SubResource("AudioStreamRandomizer_8re7g")
+volume_db = -3.0
 max_voices = 1
 min_interval = 0.2

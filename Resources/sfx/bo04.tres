@@ -1,9 +1,15 @@
 [gd_resource type="Resource" script_class="SfxDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/audio/sfx_def.gd" id="1_aao64"]
+[ext_resource type="AudioStream" path="res://assets/sfx/05_Boss/03_war_chief_stirbt/bo04_01.wav" id="2_2w4kv"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_ew0l8"]
+streams_count = 1
+stream_0/stream = ExtResource("2_2w4kv")
 
 [resource]
 script = ExtResource("1_aao64")
 id = &"bo04"
+stream = SubResource("AudioStreamRandomizer_ew0l8")
 max_voices = 1
-min_interval = 0.2
+min_interval = 0.5
