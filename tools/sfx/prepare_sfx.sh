@@ -70,9 +70,10 @@ declare -A FOLDER_TO_ID=(
 	["10_Wellen/02_welle_geschafft"]="we02"
 )
 
-# Preserve existing .import files? No: clear output cleanly; Godot reimports assets/sfx/.
-rm -rf "$DST_ROOT"
+# Keep existing .import files so Godot preserves UIDs across reimports;
+# only remove old WAVs before regenerating.
 mkdir -p "$DST_ROOT"
+find "$DST_ROOT" -type f -iname '*.wav' -delete
 
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
@@ -223,6 +224,15 @@ for category in "${CATEGORIES[@]}"; do
 		done
 	done < <(find "$cat_dir" -mindepth 1 -maxdepth 1 -type d -print0 | LC_ALL=C sort -z)
 done
+
+# Remove orphaned .import files whose WAV no longer exists
+while IFS= read -r -d '' imp_file; do
+	wav_file="${imp_file%.import}"
+	if [[ ! -f "$wav_file" ]]; then
+		rm -f "$imp_file"
+	fi
+done < <(find "$DST_ROOT" -type f -name '*.import' -print0)
+find "$DST_ROOT" -type d -empty -delete
 
 printf "%-44s | %-38s | %7s | %-17s | %-17s\n" \
 	"Source" "Output" "Dur" "Before (RMS/Peak)" "After (RMS/Peak)"
