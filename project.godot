@@ -25,9 +25,9 @@ GameManager="*res://scripts/game_manager.gd"
 GameEvents="*res://scripts/game_events.gd"
 Sfx="*res://scenes/sfx.tscn"
 Telemetry="*res://scripts/telemetry.gd"
-_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 CursorManager="*res://scripts/cursor_manager.gd"
 Juice="*res://scenes/juice.tscn"
+_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]
 
